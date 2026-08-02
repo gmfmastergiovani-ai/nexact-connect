@@ -1,17 +1,42 @@
 # NEXACT Connect
 
-Repositório oficial de documentação e, nas fases posteriores, implementação do NEXACT Connect — a camada colaborativa da Plataforma NEXACT.
+Camada colaborativa da Plataforma NEXACT para conectar pessoas, organizações, projetos, documentos e aplicações com contexto, segurança e rastreabilidade.
 
-## Estado atual
+## Estado
 
-- Fase ativa: **Fase 00 — Planejamento Estratégico**
-- Implementação funcional: **não iniciada**
-- Fonte normativa: [`docs/phase-00/INDEX.md`](docs/phase-00/INDEX.md)
-- Roadmap: [`docs/phase-00/NEX-CON-04-ROADMAP.md`](docs/phase-00/NEX-CON-04-ROADMAP.md)
-- Backlog: [`docs/BACKLOG.md`](docs/BACKLOG.md)
-- Registro da execução: [`docs/records/FASE-00-EXECUCAO.md`](docs/records/FASE-00-EXECUCAO.md)
+- Fase 00 — Planejamento Estratégico: concluída
+- Fase 01 — Fundação da Plataforma: em execução
+- Implementação atual: backend base
 
-## Regra de precedência
+## Desenvolvimento local
 
-Em caso de divergência, prevalecem: ADRs aceitos, Arquitetura de Segurança, Arquitetura Geral, Modelo de Dados, Documento Mestre e Roadmap/Backlog. A divergência deve ser registrada e resolvida por ADR antes de qualquer implementação.
+Requisitos: Node.js 22.13 ou superior.
+
+```bash
+npm ci
+npm run dev
+```
+
+O preview local é servido em `http://localhost:3000`.
+
+## Qualidade
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+npm test
+```
+
+## Documentação
+
+- [Índice da Fase 00](docs/phase-00/INDEX.md)
+- [Índice da Fase 01](docs/phase-01/INDEX.md)
+- [Roadmap oficial](docs/phase-00/NEX-CON-04-ROADMAP.md)
+- [Backlog oficial](docs/BACKLOG.md)
+- [Decisões arquitetônicas](docs/adr/README.md)
+
+## Arquitetura
+
+A aplicação usa Next.js/Vinext sobre Cloudflare Workers, organizada como monólito modular. Casos de uso e domínio não dependem de transporte ou persistência; integrações externas ficam atrás de portas e adaptadores.
 

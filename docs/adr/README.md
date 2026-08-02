@@ -10,6 +10,6 @@
 | [ADR-0006](ADR-0006-EVENTOS-OUTBOX.md) | Eventos de integração via outbox e entrega ao menos uma vez | Aceita |
 | [ADR-0007](ADR-0007-ARQUIVOS-CLOUD.md) | Binários no NEXACT Cloud; metadados no Connect | Aceita |
 | [ADR-0008](ADR-0008-REGIONALIZACAO.md) | Preparação para residência e operação multi-região | Aceita |
+| [ADR-0009](ADR-0009-STACK-WEB.md) | Stack web e runtime da fundação | Aceita |
 
 ADRs são imutáveis após aceitos. Uma decisão substituída recebe novo ADR e referência explícita ao anterior.
-

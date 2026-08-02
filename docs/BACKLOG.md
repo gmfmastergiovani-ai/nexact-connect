@@ -55,6 +55,7 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | SEC-011 | P2 | 01 | Refinar | Workflow de direitos LGPD e exclusão em derivados/backups |
 | SEC-012 | P2 | 08 | Refinar | JIT admin, segregação de funções e access reviews |
 | SEC-013 | P1 | 10 | Refinar | RIPD/threat model de IA, prompt injection e fornecedor |
+| SEC-014 | P1 | 01 | Refinar | Avaliar e corrigir avisos de segurança transitivos do runtime/starter antes da publicação |
 
 ## Identidade, organizações e workspaces
 
@@ -62,6 +63,7 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 |---|---|---:|---|---|
 | IDN-001 | P1 | 01 | Refinar | Contrato NEXACT ID, mock e testes contratuais |
 | IDN-002 | P1 | 01 | Refinar | Primeiro slice login → perfil → workspace privado → auditoria |
+| IDN-003 | P1 | 01 | Refinar | Confirmar discovery OIDC, JWKS, revogação, claims e SLA reais do NEXACT ID |
 | WKS-001 | P1 | 01 | Refinar | Resolver fronteira equivalente para DMs pessoais por ADR |
 | WKS-002 | P1 | 05 | Refinar | Memberships, convites, expiração e remoção/reconciliação |
 | WKS-003 | P1 | 05 | Refinar | Papéis escopados e políticas de projetos/arquivos/canais |
@@ -133,4 +135,3 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 ## Changelog
 
 - 1.0.0 — Backlog inicial derivado dos documentos NEX-CON-00 a 04.
-
