@@ -1,10 +1,14 @@
-let initialization: Promise<void> | undefined;
+const initializations = new WeakMap<object, Promise<void>>();
 
 export function ensureDatabase(connection: D1Database): Promise<void> {
-  initialization ??= initialize(connection).catch((error) => {
-    initialization = undefined;
+  const key = connection as unknown as object;
+  const existing = initializations.get(key);
+  if (existing) return existing;
+  const initialization = initialize(connection).catch((error) => {
+    initializations.delete(key);
     throw error;
   });
+  initializations.set(key, initialization);
   return initialization;
 }
 
@@ -70,6 +74,17 @@ async function initialize(connection: D1Database): Promise<void> {
       ON audit_events (actor_id, occurred_at)`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_audit_events_action_occurred
       ON audit_events (action, occurred_at)`),
+    connection.prepare(`CREATE TRIGGER IF NOT EXISTS trg_audit_events_no_update
+      BEFORE UPDATE ON audit_events BEGIN SELECT RAISE(ABORT, 'audit_events is append-only'); END`),
+    connection.prepare(`CREATE TRIGGER IF NOT EXISTS trg_audit_events_no_delete
+      BEFORE DELETE ON audit_events BEGIN SELECT RAISE(ABORT, 'audit_events is append-only'); END`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS rate_limit_buckets (
+      scope TEXT NOT NULL, key_hash TEXT NOT NULL, window_start INTEGER NOT NULL,
+      count INTEGER DEFAULT 1 NOT NULL, expires_at INTEGER NOT NULL,
+      PRIMARY KEY (scope,key_hash,window_start)
+    )`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_rate_limit_buckets_expires
+      ON rate_limit_buckets (expires_at)`),
     connection.prepare(`CREATE TABLE IF NOT EXISTS workspace_contexts (
       id TEXT PRIMARY KEY NOT NULL,
       owner_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,

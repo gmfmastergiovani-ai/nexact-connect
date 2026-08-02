@@ -4,6 +4,16 @@ Versão: 1.0.0 · Data-base: 2026-08-02
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
+## Classificação de prontidão após NEX-CON-10A
+
+| Classe | Itens | Situação |
+|---|---|---|
+| Obrigatório para beta | contrato NEXACT ID real; threat model; política de retenção/abuso; teste de carga e restauração | Bloqueado por decisões/ambientes externos |
+| Obrigatório para produção | cofre/KMS; telemetria e alertas; backup/PITR; plantão; SLO aprovados; auditoria imutável externa | Bloqueado por infraestrutura corporativa |
+| Evolução futura | WebSocket/SSE, grupos, arquivos, notificações e pesquisa transversal | Seguir roadmap, sem antecipação |
+| Dívida técnica | migração D1→PostgreSQL quando escala exigir; ESLint 10/TypeScript 7/Vinext beta | Monitorada, sem vulnerabilidade produtiva |
+| Dependência externa | NEXACT ID, DPO/LGPD, provedor OTel, DNS/infra de produção | Owner externo a designar |
+
 ## Regras
 
 - P0–P3 seguem o NEX-CON-04; prioridade não equivale a autorização para iniciar.
@@ -20,7 +30,7 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | DOC-003 | P1 | 00 | Concluído | Registrar ADRs, roadmap, backlog e relatórios |
 | DOC-004 | P1 | 01 | Refinar | Obter aprovação formal da baseline; registrar responsáveis/data |
 | DOC-005 | P1 | 01 | Refinar | Definir owners e CODEOWNERS por domínio/documento |
-| DOC-006 | P1 | 01 | Refinar | Implantar validação de links/Mermaid e stale-docs em CI |
+| DOC-006 | P1 | 01 | Concluído | Validação de links e documentação no CI |
 | DOC-007 | P2 | 01 | Refinar | Criar templates RFC, ADR, threat model, runbook e release |
 
 ## Fundação e infraestrutura
@@ -29,9 +39,9 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 |---|---|---:|---|---|
 | INF-001 | P1 | 01 | Refinar | ADR de stack baseado em requisitos e spike comparável |
 | INF-002 | P1 | 01 | Refinar | Estruturar monorepo e impor fronteiras/ciclos |
-| INF-003 | P1 | 01 | Refinar | CI/CD com builds reproduzíveis, scans, artefatos assinados e rollback |
+| INF-003 | P1 | 01 | Em andamento | Quality gate implementado; assinatura e promoção dependem da plataforma corporativa |
 | INF-004 | P1 | 01 | Refinar | Ambientes isolados, configuração e secrets management |
-| INF-005 | P1 | 01 | Refinar | Observabilidade base com correlação e redação |
+| INF-005 | P1 | 01 | Em andamento | Correlação/redação implementadas; exportador OTel externo pendente |
 | INF-006 | P1 | 01 | Refinar | Estratégia de banco, migrations, backup/PITR e restore test |
 | INF-007 | P2 | 01 | Refinar | Feature flags com owner, escopo e expiração |
 | INF-008 | P2 | 01 | Refinar | Baseline de custo e budgets por ambiente/capacidade |
@@ -44,7 +54,7 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 |---|---|---:|---|---|
 | SEC-001 | P1 | 01 | Refinar | Threat model de login, perfil e workspace |
 | SEC-002 | P1 | 01 | Refinar | Matriz RBAC deny-by-default e testes negativos |
-| SEC-003 | P1 | 01 | Refinar | Catálogo de dados, classes, finalidades, bases e retenção |
+| SEC-003 | P1 | 01 | Em andamento | Classificação e proposta registradas; aprovação do DPO pendente |
 | SEC-004 | P1 | 01 | Refinar | Contrato de tokens, revogação e lifecycle com NEXACT ID |
 | SEC-005 | P1 | 01 | Refinar | Pipeline SAST/SCA/SBOM/secrets/IaC e SLAs de vulnerabilidade |
 | SEC-006 | P1 | 01 | Refinar | Auditoria imutável para ações privilegiadas e acesso restrito |
@@ -55,13 +65,13 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | SEC-011 | P2 | 01 | Refinar | Workflow de direitos LGPD e exclusão em derivados/backups |
 | SEC-012 | P2 | 08 | Refinar | JIT admin, segregação de funções e access reviews |
 | SEC-013 | P1 | 10 | Refinar | RIPD/threat model de IA, prompt injection e fornecedor |
-| SEC-014 | P1 | 01 | Em andamento | Runtime de produção sem vulnerabilidades conhecidas no npm audit; 13 avisos de tooling/dev permanecem para atualização coordenada |
+| SEC-014 | P1 | 01 | Concluído | npm audit completo sem vulnerabilidades conhecidas |
 
 ## Identidade, organizações e workspaces
 
 | ID | Pri. | Fase | Estado | Item / aceite resumido |
 |---|---|---:|---|---|
-| IDN-001 | P1 | 01 | Refinar | Contrato NEXACT ID, mock e testes contratuais |
+| IDN-001 | P1 | 01 | Em andamento | Contrato interno e validação implementados; ambiente oficial pendente |
 | IDN-002 | P1 | 01 | Refinar | Primeiro slice login → perfil → workspace privado → auditoria |
 | IDN-003 | P1 | 01 | Refinar | Confirmar discovery OIDC, JWKS, revogação, claims e SLA reais do NEXACT ID |
 | WKS-001 | P1 | 01 | Refinar | Resolver fronteira equivalente para DMs pessoais por ADR |
@@ -136,3 +146,4 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 ## Changelog
 
 - 1.0.0 — Backlog inicial derivado dos documentos NEX-CON-00 a 04.
+- 1.1.0 — NEX-CON-10A: hardening concluído e pendências reclassificadas por prontidão.

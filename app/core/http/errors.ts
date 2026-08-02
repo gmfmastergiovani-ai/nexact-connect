@@ -34,3 +34,8 @@ export class NotFoundError extends AppError {
   }
 }
 
+export class RateLimitError extends AppError {
+  constructor(retryAfterSeconds: number) {
+    super("RATE_LIMITED", "Too many requests", 429, { retryAfterSeconds });
+  }
+}

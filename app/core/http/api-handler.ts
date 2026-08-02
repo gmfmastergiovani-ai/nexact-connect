@@ -17,6 +17,7 @@ export function withApiHandler(
 ): (request: Request) => Promise<Response> {
   return async (request) => {
     const context = createRequestContext(request);
+    request.headers.set("x-correlation-id", context.correlationId);
     try {
       const response = await handler(request);
       response.headers.set("x-correlation-id", context.correlationId);
@@ -38,7 +39,7 @@ export function withApiHandler(
         status,
         errorCode: known ? error.code : "INTERNAL_ERROR",
         errorName: error instanceof Error ? error.name : "UnknownError",
-        errorMessage: error instanceof Error ? error.message : "Unknown failure",
+        errorMessage: error instanceof Error ? error.message.slice(0, 500) : "Unknown failure",
       });
 
       const body: ApiFailure = {
@@ -58,8 +59,7 @@ export function withApiHandler(
 }
 
 export function ok<T>(data: T, request: Request, init?: ResponseInit): Response {
-  const correlationId =
-    request.headers.get("x-correlation-id") ?? crypto.randomUUID();
+  const correlationId = request.headers.get("x-correlation-id")!;
   const body: ApiSuccess<T> = { data, meta: { correlationId } };
   return Response.json(body, init);
 }

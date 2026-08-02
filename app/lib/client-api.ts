@@ -4,14 +4,29 @@ let sessionPromise: Promise<boolean> | null = null;
 
 export async function ensureSession(): Promise<boolean> {
   sessionPromise ??= establishSession();
-  return sessionPromise;
+  try {
+    return await sessionPromise;
+  } catch (error) {
+    sessionPromise = null;
+    throw error;
+  }
+}
+
+async function request(path: string, init?: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15_000);
+  try {
+    return await fetch(path, { ...init, signal: controller.signal, cache: "no-store" });
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 async function establishSession(): Promise<boolean> {
-  const current = await fetch("/api/v1/auth/session", { cache: "no-store" });
+  const current = await request("/api/v1/auth/session");
   if (current.ok) return true;
 
-  const response = await fetch("/api/v1/auth/session", {
+  const response = await request("/api/v1/auth/session", {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -31,14 +46,15 @@ async function establishSession(): Promise<boolean> {
 }
 
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  await ensureSession();
-  const response = await fetch(path, {
+  if (!(await ensureSession())) throw new Error("Não foi possível estabelecer uma sessão segura");
+  const response = await request(path, {
     ...init,
     headers: { "content-type": "application/json", ...init?.headers },
-    cache: "no-store",
   });
-  const body = (await response.json()) as T & { error?: { message?: string } };
+  const contentType = response.headers.get("content-type") ?? "";
+  const body = contentType.includes("application/json")
+    ? ((await response.json()) as T & { error?: { message?: string } })
+    : ({} as T & { error?: { message?: string } });
   if (!response.ok) throw new Error(body.error?.message ?? "Não foi possível concluir a operação");
   return body;
 }
-

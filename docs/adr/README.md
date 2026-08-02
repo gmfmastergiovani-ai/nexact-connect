@@ -16,5 +16,6 @@
 | [ADR-0012](ADR-0012-SEPARACAO-PERFIL-IDENTIDADE.md) | Separação entre identidade e perfil Connect | Aceita |
 | [ADR-0013](ADR-0013-DESIGN-SYSTEM-SHELL.md) | Design System e shell responsivo | Aceita |
 | [ADR-0014](ADR-0014-REALTIME-ADAPTATIVO.md) | Atualização adaptativa de conversas privadas | Aceita |
+| [ADR-0015](ADR-0015-HARDENING-PORTABILIDADE-E-CONTROLES.md) | Hardening, portabilidade e controles operacionais | Aceita |
 
 ADRs são imutáveis após aceitos. Uma decisão substituída recebe novo ADR e referência explícita ao anterior.

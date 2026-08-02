@@ -1,7 +1,8 @@
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import { createRemoteJWKSet, errors, jwtVerify } from "jose";
 import type { IdentityProvider } from "../application/ports";
 import type { NexactIdentity } from "../domain/identity";
 import { getConfig } from "@/app/core/config";
+import { log } from "@/app/core/observability/logger";
 
 const DEV_SUBJECT_HEADER = "x-nexact-development-subject";
 
@@ -13,11 +14,22 @@ export class NexactIdProvider implements IdentityProvider {
     const authorization = request.headers.get("authorization");
     if (authorization?.startsWith("Bearer ")) {
       const token = authorization.slice("Bearer ".length);
-      const { payload } = await jwtVerify(token, this.jwks, {
-        issuer: this.config.nexactId.issuer,
-        audience: this.config.nexactId.audience,
-        algorithms: ["RS256", "ES256"],
-      });
+      let payload;
+      try {
+        ({ payload } = await jwtVerify(token, this.jwks, {
+          issuer: this.config.nexactId.issuer,
+          audience: this.config.nexactId.audience,
+          algorithms: this.config.nexactId.algorithms,
+          clockTolerance: this.config.nexactId.clockToleranceSeconds,
+          maxTokenAge: this.config.nexactId.maxTokenAge,
+        }));
+      } catch (error) {
+        if (error instanceof errors.JOSEError) {
+          log("warn", "identity.token.rejected", { errorCode: error.code });
+          return null;
+        }
+        throw error;
+      }
       if (!payload.sub || typeof payload.email !== "string") return null;
 
       return {
@@ -29,7 +41,7 @@ export class NexactIdProvider implements IdentityProvider {
         avatarUrl: typeof payload.picture === "string" ? payload.picture : null,
         locale: typeof payload.locale === "string" ? payload.locale : "pt-BR",
         roles: Array.isArray(payload.roles)
-          ? payload.roles.filter((role): role is string => typeof role === "string")
+          ? payload.roles.filter((role: unknown): role is string => typeof role === "string")
           : ["user"],
       };
     }
@@ -60,4 +72,3 @@ export class NexactIdProvider implements IdentityProvider {
     return url.href;
   }
 }
-

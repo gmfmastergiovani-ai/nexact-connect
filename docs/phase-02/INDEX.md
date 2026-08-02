@@ -6,6 +6,7 @@ Data-base: 2026-08-02
 | Prompt | Entrega | Estado |
 |---|---|---|
 | NEX-CON-10 | Conversas Privadas | Concluído |
+| NEX-CON-10A | Hardening da Plataforma | Concluído |
 | NEX-CON-11 | Grupos | Pendente |
 | NEX-CON-12 | Compartilhamento de Arquivos | Pendente |
 | NEX-CON-13 | Notificações | Pendente |

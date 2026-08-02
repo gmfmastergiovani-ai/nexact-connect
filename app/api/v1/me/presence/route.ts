@@ -1,6 +1,6 @@
 import { ok, withApiHandler } from "@/app/core/http/api-handler";
 import { createRequestContext } from "@/app/core/observability/request-context";
-import { requireSession } from "@/app/modules/identity/application/require-session";
+import { requireSession } from "@/app/modules/identity/api/require-session";
 import { userSettingsContainer } from "@/app/modules/users/api/container";
 import type { PresenceInput } from "@/app/modules/users/domain/user-settings";
 
@@ -16,4 +16,3 @@ export const PATCH = withApiHandler(async (request) => {
   const { service } = await userSettingsContainer();
   return ok({ presence: await service.updatePresence(session.userId, input, createRequestContext(request).correlationId) }, request);
 });
-

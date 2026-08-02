@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CheckCheck, Edit3, MessageCircle, Plus, Reply, Search, Send, Trash2, X } from "lucide-react";
 import { api } from "@/app/lib/client-api";
 import { Button } from "../ui/Button";
-import { CONVERSATION_SYNC_INTERVAL_MS } from "@/app/modules/conversations/realtime/adaptive-sync";
+import { AdaptivePollingTransport } from "@/app/modules/conversations/realtime/adaptive-sync";
 
 type Conversation = { id:string; participant:{id:string;name:string;email:string;avatarUrl:string|null;presence:string}; lastMessage:string|null;lastMessageAt:string|null;unreadCount:number };
 type Message = { id:string;conversationId:string;senderUserId:string;senderName:string;body:string;replyToMessageId:string|null;version:number;editedAt:string|null;deletedAt:string|null;createdAt:string;readAt:string|null };
@@ -21,7 +21,7 @@ export function ConversationsPage() {
   const loadList=useCallback(async()=>{ const result=await api<{data:{conversations:Conversation[]}}>("/api/v1/conversations"); setConversations(result.data.conversations); setSelectedId((value)=>value ?? result.data.conversations[0]?.id ?? null); },[]);
   const loadMessages=useCallback(async(conversationId:string)=>{ const result=await api<{data:{messages:Message[];typing:{name:string}[]}}>(`/api/v1/conversations/${conversationId}/messages`); setMessages(result.data.messages); setTyping(result.data.typing.map((item)=>item.name)); const last=result.data.messages.at(-1); if(last) void api(`/api/v1/conversations/${conversationId}/read`,{method:"POST",body:JSON.stringify({messageId:last.id})}); },[]);
   useEffect(()=>{ void (async()=>{ const session=await api<{data:{session:{userId:string}}}>("/api/v1/auth/session"); setCurrentUserId(session.data.session.userId); await loadList(); })(); },[loadList]);
-  useEffect(()=>{ if(!selectedId)return; const initial=setTimeout(()=>void loadMessages(selectedId),0); const interval=setInterval(()=>{void loadMessages(selectedId);void loadList();},CONVERSATION_SYNC_INTERVAL_MS); return()=>{clearTimeout(initial);clearInterval(interval);}; },[selectedId,loadMessages,loadList]);
+  useEffect(()=>{ if(!selectedId)return; queueMicrotask(()=>void loadMessages(selectedId)); const transport=new AdaptivePollingTransport(); return transport.start(()=>{void loadMessages(selectedId);void loadList();}); },[selectedId,loadMessages,loadList]);
   useEffect(()=>{ endRef.current?.scrollIntoView({behavior:"smooth"}); },[messages.length]);
   useEffect(()=>{ if(!newOpen)return; const timer=setTimeout(()=>{void api<{data:{users:User[]}}>(`/api/v1/users?query=${encodeURIComponent(contactQuery)}`).then((r)=>setContacts(r.data.users));},200); return()=>clearTimeout(timer); },[newOpen,contactQuery]);
 

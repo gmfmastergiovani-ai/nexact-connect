@@ -91,6 +91,21 @@ export const auditEvents = sqliteTable(
   ],
 );
 
+export const rateLimitBuckets = sqliteTable(
+  "rate_limit_buckets",
+  {
+    scope: text("scope").notNull(),
+    keyHash: text("key_hash").notNull(),
+    windowStart: integer("window_start").notNull(),
+    count: integer("count").notNull().default(1),
+    expiresAt: integer("expires_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("uq_rate_limit_bucket").on(table.scope, table.keyHash, table.windowStart),
+    index("idx_rate_limit_buckets_expires").on(table.expiresAt),
+  ],
+);
+
 export const workspaceContexts = sqliteTable(
   "workspace_contexts",
   {

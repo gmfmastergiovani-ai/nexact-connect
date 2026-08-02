@@ -35,7 +35,7 @@ export class D1ConversationRepository implements ConversationRepositoryPort {
     }));
   }
 
-  async createDirect(userId: string, participantUserId: string) {
+  async createDirect(userId: string, participantUserId: string, correlationId: string) {
     if (!participantUserId || participantUserId === userId) throw new ValidationError("Selecione outro usuário");
     const target = await this.db.prepare("SELECT id FROM user_profiles WHERE id=? AND status='active'").bind(participantUserId).first();
     if (!target) throw new NotFoundError("User");
@@ -49,7 +49,7 @@ export class D1ConversationRepository implements ConversationRepositoryPort {
       this.db.prepare("INSERT INTO conversation_participants (conversation_id,user_id,joined_at) VALUES (?,?,?)").bind(id, userId, now),
       this.db.prepare("INSERT INTO conversation_participants (conversation_id,user_id,joined_at) VALUES (?,?,?)").bind(id, participantUserId, now),
     ]);
-    await this.audit(userId, "conversation.created", "conversation", id);
+    await this.audit(userId, "conversation.created", "conversation", id, correlationId);
     return id;
   }
 
@@ -79,7 +79,7 @@ export class D1ConversationRepository implements ConversationRepositoryPort {
     return { items, nextCursor: rows.length > limit ? items[0]?.createdAt ?? null : null };
   }
 
-  async send(conversationId: string, userId: string, body: string, replyToMessageId?: string | null) {
+  async send(conversationId: string, userId: string, body: string, replyToMessageId: string | null | undefined, correlationId: string) {
     await this.requireParticipant(conversationId, userId);
     const clean = body.trim();
     if (!clean || clean.length > 4000) throw new ValidationError("A mensagem deve conter entre 1 e 4000 caracteres");
@@ -89,7 +89,7 @@ export class D1ConversationRepository implements ConversationRepositoryPort {
       this.db.prepare("INSERT INTO messages (id,conversation_id,sender_user_id,body,reply_to_message_id,created_at) VALUES (?,?,?,?,?,?)").bind(id, conversationId, userId, clean, replyToMessageId ?? null, now),
       this.db.prepare("UPDATE conversations SET last_message_at=?,updated_at=? WHERE id=?").bind(now, now, conversationId),
     ]);
-    await this.audit(userId, "message.sent", "message", id);
+    await this.audit(userId, "message.sent", "message", id, correlationId);
     return (await this.messages(conversationId, userId, { after: now.slice(0, -1) })).items.find((message) => message.id === id)!;
   }
 
@@ -120,7 +120,7 @@ export class D1ConversationRepository implements ConversationRepositoryPort {
     return result.results;
   }
 
-  async edit(messageId: string, userId: string, body: string) {
+  async edit(messageId: string, userId: string, body: string, correlationId: string) {
     const current = await this.db.prepare("SELECT conversation_id AS conversationId,body,sender_user_id AS senderUserId,deleted_at AS deletedAt FROM messages WHERE id=?").bind(messageId).first<{ conversationId:string; body:string; senderUserId:string; deletedAt:string|null }>();
     if (!current) throw new NotFoundError("Message");
     if (current.senderUserId !== userId || current.deletedAt) throw new ForbiddenError();
@@ -130,15 +130,15 @@ export class D1ConversationRepository implements ConversationRepositoryPort {
       this.db.prepare("INSERT INTO message_revisions (id,message_id,editor_user_id,previous_body,created_at) VALUES (?,?,?,?,?)").bind(crypto.randomUUID(), messageId, userId, current.body, now),
       this.db.prepare("UPDATE messages SET body=?,version=version+1,edited_at=? WHERE id=?").bind(clean, now, messageId),
     ]);
-    await this.audit(userId, "message.edited", "message", messageId);
+    await this.audit(userId, "message.edited", "message", messageId, correlationId);
     return (await this.messages(current.conversationId, userId)).items.find((message) => message.id === messageId)!;
   }
 
-  async remove(messageId: string, userId: string) {
+  async remove(messageId: string, userId: string, correlationId: string) {
     const row = await this.db.prepare("SELECT conversation_id AS conversationId,sender_user_id AS senderUserId FROM messages WHERE id=?").bind(messageId).first<{conversationId:string;senderUserId:string}>();
     if (!row) throw new NotFoundError("Message"); if (row.senderUserId !== userId) throw new ForbiddenError();
     await this.db.prepare("UPDATE messages SET deleted_at=?,body='' WHERE id=?").bind(new Date().toISOString(), messageId).run();
-    await this.audit(userId, "message.deleted", "message", messageId);
+    await this.audit(userId, "message.deleted", "message", messageId, correlationId);
     return { id: messageId, deleted: true };
   }
 
@@ -154,9 +154,9 @@ export class D1ConversationRepository implements ConversationRepositoryPort {
     return result.results;
   }
 
-  private async audit(actorId: string, action: string, resourceType: string, resourceId: string) {
+  private async audit(actorId: string, action: string, resourceType: string, resourceId: string, correlationId: string) {
     await this.db.prepare(`INSERT INTO audit_events (id,actor_id,action,resource_type,resource_id,outcome,correlation_id,origin,context_json,occurred_at)
       VALUES (?,?,?,?,?,'success',?,'connect-api','{}',?)`)
-      .bind(crypto.randomUUID(), actorId, action, resourceType, resourceId, crypto.randomUUID(), new Date().toISOString()).run();
+      .bind(crypto.randomUUID(), actorId, action, resourceType, resourceId, correlationId, new Date().toISOString()).run();
   }
 }

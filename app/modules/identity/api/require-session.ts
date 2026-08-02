@@ -1,6 +1,6 @@
 import { UnauthorizedError } from "@/app/core/http/errors";
-import { identityContainer } from "../api/container";
-import { readSessionCookie } from "../api/session-cookie";
+import { identityContainer } from "./container";
+import { readSessionCookie } from "./session-cookie";
 
 export async function requireSession(request: Request) {
   const token = readSessionCookie(request);

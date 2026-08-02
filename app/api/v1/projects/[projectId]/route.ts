@@ -1,6 +1,6 @@
 import { ok, withApiHandler } from "@/app/core/http/api-handler";
 import { createRequestContext } from "@/app/core/observability/request-context";
-import { requireSession } from "@/app/modules/identity/application/require-session";
+import { requireSession } from "@/app/modules/identity/api/require-session";
 import { projectContainer } from "@/app/modules/projects/api/container";
 import type { CreateProjectInput } from "@/app/modules/projects/domain/project";
 

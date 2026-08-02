@@ -4,6 +4,8 @@ import { UnauthorizedError, ValidationError } from "@/app/core/http/errors";
 import { createRequestContext } from "@/app/core/observability/request-context";
 import { identityContainer } from "@/app/modules/identity/api/container";
 import { clearSessionCookie, createSessionCookie, readSessionCookie } from "@/app/modules/identity/api/session-cookie";
+import { enforceRateLimit } from "@/app/core/security/rate-limit";
+import { getRuntimeDatabase } from "@/app/infrastructure/persistence/runtime-database";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +14,8 @@ function correlationId(request: Request): string {
 }
 
 export const POST = withApiHandler(async (request) => {
+  const clientKey = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-nexact-development-subject") ?? "unknown";
+  await enforceRateLimit(await getRuntimeDatabase(), "auth.login", clientKey, 10, 60);
   const body = (await request.json().catch(() => null)) as
     | { device?: { fingerprint?: string; platform?: string; clientName?: string; approximateLocation?: string } }
     | null;

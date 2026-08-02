@@ -11,6 +11,9 @@ export interface AppConfig {
     audience: string;
     jwksUri: string;
     logoutUri: string;
+    algorithms: ("RS256" | "ES256")[];
+    clockToleranceSeconds: number;
+    maxTokenAge: string;
   };
 }
 
@@ -55,6 +58,15 @@ export function loadConfig(
   if (jwksUri.protocol !== "https:" || logoutUri.protocol !== "https:") {
     throw new Error("NEXACT ID endpoints must use HTTPS");
   }
+  const algorithms = (source.NEXACT_ID_ALGORITHMS ?? "RS256")
+    .split(",")
+    .map((value) => value.trim())
+    .filter((value): value is "RS256" | "ES256" => value === "RS256" || value === "ES256");
+  if (algorithms.length === 0) throw new Error("NEXACT_ID_ALGORITHMS must contain RS256 or ES256");
+  const clockToleranceSeconds = Number(source.NEXACT_ID_CLOCK_TOLERANCE_SECONDS ?? "30");
+  if (!Number.isInteger(clockToleranceSeconds) || clockToleranceSeconds < 0 || clockToleranceSeconds > 120) {
+    throw new Error("NEXACT_ID_CLOCK_TOLERANCE_SECONDS must be an integer between 0 and 120");
+  }
 
   return Object.freeze({
     appName: source.NEXACT_APP_NAME ?? "nexact-connect",
@@ -66,6 +78,9 @@ export function loadConfig(
       audience: source.NEXACT_ID_AUDIENCE ?? "nexact-connect",
       jwksUri: jwksUri.href,
       logoutUri: logoutUri.href,
+      algorithms,
+      clockToleranceSeconds,
+      maxTokenAge: source.NEXACT_ID_MAX_TOKEN_AGE ?? "15m",
     },
   });
 }
