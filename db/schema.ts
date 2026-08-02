@@ -91,3 +91,115 @@ export const auditEvents = sqliteTable(
   ],
 );
 
+export const workspaceContexts = sqliteTable(
+  "workspace_contexts",
+  {
+    id: text("id").primaryKey(),
+    ownerUserId: text("owner_user_id")
+      .notNull()
+      .references(() => userProfiles.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull().default("personal"),
+    name: text("name").notNull(),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [uniqueIndex("uq_workspace_contexts_owner_kind").on(table.ownerUserId, table.kind)],
+);
+
+export const projects = sqliteTable(
+  "projects",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspaceContexts.id, { onDelete: "restrict" }),
+    parentProjectId: text("parent_project_id"),
+    hierarchyType: text("hierarchy_type").notNull().default("project"),
+    name: text("name").notNull(),
+    description: text("description").notNull().default(""),
+    ownerUserId: text("owner_user_id")
+      .notNull()
+      .references(() => userProfiles.id, { onDelete: "restrict" }),
+    organizationId: text("organization_id"),
+    status: text("status").notNull().default("active"),
+    visibility: text("visibility").notNull().default("private"),
+    language: text("language").notNull().default("pt-BR"),
+    settingsJson: text("settings_json").notNull().default("{}"),
+    version: integer("version").notNull().default(1),
+    archivedAt: text("archived_at"),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    index("idx_projects_workspace_status_updated").on(table.workspaceId, table.status, table.updatedAt),
+    index("idx_projects_owner_updated").on(table.ownerUserId, table.updatedAt),
+    index("idx_projects_parent").on(table.parentProjectId),
+  ],
+);
+
+export const projectMemberships = sqliteTable(
+  "project_memberships",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userProfiles.id, { onDelete: "cascade" }),
+    role: text("role").notNull(),
+    status: text("status").notNull().default("active"),
+    expiresAt: text("expires_at"),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    uniqueIndex("uq_project_memberships_project_user").on(table.projectId, table.userId),
+    index("idx_project_memberships_user_status").on(table.userId, table.status),
+  ],
+);
+
+export const projectFolders = sqliteTable(
+  "project_folders",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    parentFolderId: text("parent_folder_id"),
+    name: text("name").notNull(),
+    kind: text("kind").notNull(),
+    position: integer("position").notNull(),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [uniqueIndex("uq_project_folders_project_parent_name").on(table.projectId, table.parentFolderId, table.name)],
+);
+
+export const projectMetadata = sqliteTable(
+  "project_metadata",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "cascade" }),
+    key: text("key").notNull(),
+    value: text("value").notNull(),
+    valueType: text("value_type").notNull().default("text"),
+    updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [uniqueIndex("uq_project_metadata_project_key").on(table.projectId, table.key)],
+);
+
+export const projectStatusHistory = sqliteTable(
+  "project_status_history",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id")
+      .notNull()
+      .references(() => projects.id, { onDelete: "restrict" }),
+    fromStatus: text("from_status"),
+    toStatus: text("to_status").notNull(),
+    actorUserId: text("actor_user_id").notNull(),
+    reason: text("reason"),
+    occurredAt: text("occurred_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [index("idx_project_status_history_project_occurred").on(table.projectId, table.occurredAt)],
+);

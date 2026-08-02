@@ -70,6 +70,84 @@ async function initialize(connection: D1Database): Promise<void> {
       ON audit_events (actor_id, occurred_at)`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_audit_events_action_occurred
       ON audit_events (action, occurred_at)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS workspace_contexts (
+      id TEXT PRIMARY KEY NOT NULL,
+      owner_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
+      kind TEXT DEFAULT 'personal' NOT NULL,
+      name TEXT NOT NULL,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+    )`),
+    connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_workspace_contexts_owner_kind
+      ON workspace_contexts (owner_user_id, kind)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS projects (
+      id TEXT PRIMARY KEY NOT NULL,
+      workspace_id TEXT NOT NULL REFERENCES workspace_contexts(id) ON DELETE RESTRICT,
+      parent_project_id TEXT,
+      hierarchy_type TEXT DEFAULT 'project' NOT NULL,
+      name TEXT NOT NULL,
+      description TEXT DEFAULT '' NOT NULL,
+      owner_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT,
+      organization_id TEXT,
+      status TEXT DEFAULT 'active' NOT NULL,
+      visibility TEXT DEFAULT 'private' NOT NULL,
+      language TEXT DEFAULT 'pt-BR' NOT NULL,
+      settings_json TEXT DEFAULT '{}' NOT NULL,
+      version INTEGER DEFAULT 1 NOT NULL,
+      archived_at TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+    )`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_projects_workspace_status_updated
+      ON projects (workspace_id, status, updated_at)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_projects_owner_updated
+      ON projects (owner_user_id, updated_at)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_projects_parent
+      ON projects (parent_project_id)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS project_memberships (
+      id TEXT PRIMARY KEY NOT NULL,
+      project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
+      role TEXT NOT NULL,
+      status TEXT DEFAULT 'active' NOT NULL,
+      expires_at TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+    )`),
+    connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_project_memberships_project_user
+      ON project_memberships (project_id, user_id)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_project_memberships_user_status
+      ON project_memberships (user_id, status)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS project_folders (
+      id TEXT PRIMARY KEY NOT NULL,
+      project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      parent_folder_id TEXT,
+      name TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      position INTEGER NOT NULL,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+    )`),
+    connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_project_folders_project_parent_name
+      ON project_folders (project_id, parent_folder_id, name)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS project_metadata (
+      id TEXT PRIMARY KEY NOT NULL,
+      project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+      key TEXT NOT NULL,
+      value TEXT NOT NULL,
+      value_type TEXT DEFAULT 'text' NOT NULL,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+    )`),
+    connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_project_metadata_project_key
+      ON project_metadata (project_id, key)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS project_status_history (
+      id TEXT PRIMARY KEY NOT NULL,
+      project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE RESTRICT,
+      from_status TEXT,
+      to_status TEXT NOT NULL,
+      actor_user_id TEXT NOT NULL,
+      reason TEXT,
+      occurred_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+    )`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_project_status_history_project_occurred
+      ON project_status_history (project_id, occurred_at)`),
   ]);
   await connection.prepare("PRAGMA optimize").run();
 }
