@@ -1,6 +1,6 @@
 # Fase 01 — Fundação da Plataforma
 
-Status: em execução  
+Status: concluída  
 Data-base: 2026-08-02
 
 | Prompt | Entrega | Estado |
@@ -9,9 +9,9 @@ Data-base: 2026-08-02
 | NEX-CON-06 | Integração com NEXACT ID | Concluído |
 | NEX-CON-07 | Estrutura Base de Projetos | Concluído |
 | NEX-CON-08 | Perfil e Configurações | Concluído |
-| NEX-CON-09 | Application Shell | Pendente |
+| NEX-CON-09 | Application Shell | Concluído |
 
-NEX-CON-10 pertence à Fase 02 e será tratado após o gate da Fase 01.
+O gate técnico da Fase 01 foi atendido. NEX-CON-10 inicia a Fase 02.
 
 ## Painel executivo
 

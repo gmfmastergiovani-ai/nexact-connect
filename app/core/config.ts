@@ -24,7 +24,9 @@ const LOG_LEVELS = new Set<LogLevel>(["debug", "info", "warn", "error"]);
 export function loadConfig(
   source: Record<string, string | undefined> = process.env,
 ): AppConfig {
-  const environment = source.NEXACT_ENV ?? "development";
+  const environment =
+    source.NEXACT_ENV ??
+    (source.NODE_ENV === "development" ? "development" : "production");
   const logLevel = source.NEXACT_LOG_LEVEL ?? "info";
 
   if (!ENVIRONMENTS.has(environment as AppEnvironment)) {

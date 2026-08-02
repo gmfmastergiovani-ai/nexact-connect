@@ -1,20 +1,20 @@
 # Painel Executivo — NEXACT Connect
 
-Atualizado em: 2026-08-02 após NEX-CON-08
+Atualizado em: 2026-08-02 após NEX-CON-09
 
 ## Status geral
 
-- Fase atual: 01 — Fundação da Plataforma
+- Fase atual: 02 — Comunicação
 - Sprint atual: Sprint 03 — Experiência base
-- Prompt atual: NEX-CON-09 — Application Shell
-- Conclusão da Fase 01: 80% (4/5 prompts)
-- Conclusão macro do projeto: 15% (Fase 00 + 80% da Fase 01, em 12 fases)
+- Prompt atual: NEX-CON-10 — Conversas Privadas
+- Conclusão da Fase 01: 100% (5/5 prompts)
+- Conclusão macro do projeto: 17% (Fases 00 e 01, em 12 fases)
 
 ## Roadmap
 
 - ✅ Fase 00 — Planejamento Estratégico
-- 🔄 Fase 01 — Fundação da Plataforma
-- ⏳ Fase 02 — Comunicação
+- ✅ Fase 01 — Fundação da Plataforma
+- 🔄 Fase 02 — Comunicação
 - ⏳ Fase 03 — NEXACT Cloud
 - ⏳ Fase 04 — Comunidades
 - ⏳ Fase 05 — Projetos e Workspaces
@@ -31,7 +31,7 @@ Atualizado em: 2026-08-02 após NEX-CON-08
 |---|---|---|---|---:|
 | 01 | Backend e identidade | 05, 06 | Concluída | 100% |
 | 02 | Domínios fundamentais | 07, 08 | Concluída | 100% |
-| 03 | Experiência base | 09 | Em andamento | 0% |
+| 03 | Experiência base | 09 | Concluída | 100% |
 
 ## Prompts
 
@@ -39,7 +39,7 @@ Atualizado em: 2026-08-02 após NEX-CON-08
 - ✅ NEX-CON-06 — Integração com NEXACT ID
 - ✅ NEX-CON-07 — Estrutura Base de Projetos
 - ✅ NEX-CON-08 — Perfil e Configurações
-- 🔄 NEX-CON-09 — Application Shell
+- ✅ NEX-CON-09 — Application Shell
 
 ## Backlog e riscos
 
@@ -53,11 +53,11 @@ Atualizado em: 2026-08-02 após NEX-CON-08
 
 ## Indicadores
 
-- Prompts concluídos no projeto: 9 (NEX-CON-00 a 08)
-- Prompts conhecidos restantes até NEX-CON-14: 6
-- Testes automatizados: 3 aprovados
+- Prompts concluídos no projeto: 10 (NEX-CON-00 a 09)
+- Prompts conhecidos restantes até NEX-CON-14: 5
+- Testes automatizados: 4 aprovados
 - Erros críticos conhecidos na implementação: 0
 
 ## Próximo passo
 
-Implementar NEX-CON-09: Application Shell responsivo, navegação, dashboard, temas, componentes reutilizáveis, estados de feedback e telas funcionais para Projetos e Configurações.
+Implementar NEX-CON-10: conversas privadas, mensagens persistidas, atualização sem recarga, busca e indicadores de leitura.

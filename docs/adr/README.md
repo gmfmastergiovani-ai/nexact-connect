@@ -14,5 +14,6 @@
 | [ADR-0010](ADR-0010-SESSAO-OPAQUE.md) | Sessão opaca sobre identidade NEXACT ID | Aceita |
 | [ADR-0011](ADR-0011-WORKSPACE-PESSOAL-MINIMO.md) | Contexto pessoal mínimo para Projetos | Aceita |
 | [ADR-0012](ADR-0012-SEPARACAO-PERFIL-IDENTIDADE.md) | Separação entre identidade e perfil Connect | Aceita |
+| [ADR-0013](ADR-0013-DESIGN-SYSTEM-SHELL.md) | Design System e shell responsivo | Aceita |
 
 ADRs são imutáveis após aceitos. Uma decisão substituída recebe novo ADR e referência explícita ao anterior.
