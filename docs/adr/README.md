@@ -15,5 +15,6 @@
 | [ADR-0011](ADR-0011-WORKSPACE-PESSOAL-MINIMO.md) | Contexto pessoal mínimo para Projetos | Aceita |
 | [ADR-0012](ADR-0012-SEPARACAO-PERFIL-IDENTIDADE.md) | Separação entre identidade e perfil Connect | Aceita |
 | [ADR-0013](ADR-0013-DESIGN-SYSTEM-SHELL.md) | Design System e shell responsivo | Aceita |
+| [ADR-0014](ADR-0014-REALTIME-ADAPTATIVO.md) | Atualização adaptativa de conversas privadas | Aceita |
 
 ADRs são imutáveis após aceitos. Uma decisão substituída recebe novo ADR e referência explícita ao anterior.

@@ -198,6 +198,43 @@ async function initialize(connection: D1Database): Promise<void> {
       ON organization_memberships (organization_id, user_id)`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_organization_memberships_user_status
       ON organization_memberships (user_id, status)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS conversations (
+      id TEXT PRIMARY KEY NOT NULL, kind TEXT DEFAULT 'direct' NOT NULL, status TEXT DEFAULT 'active' NOT NULL,
+      direct_key TEXT NOT NULL UNIQUE, created_by TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT,
+      last_message_at TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+    )`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_conversations_updated ON conversations (updated_at)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS conversation_participants (
+      conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
+      joined_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL, last_read_message_id TEXT, last_read_at TEXT, archived_at TEXT,
+      UNIQUE(conversation_id, user_id)
+    )`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_conversation_participants_user ON conversation_participants (user_id)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS messages (
+      id TEXT PRIMARY KEY NOT NULL, conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+      sender_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT, body TEXT NOT NULL,
+      reply_to_message_id TEXT, version INTEGER DEFAULT 1 NOT NULL, edited_at TEXT, deleted_at TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+    )`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_messages_conversation_created ON messages (conversation_id, created_at)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_messages_sender_created ON messages (sender_user_id, created_at)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS message_revisions (
+      id TEXT PRIMARY KEY NOT NULL, message_id TEXT NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
+      editor_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT,
+      previous_body TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+    )`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS typing_indicators (
+      conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE, expires_at TEXT NOT NULL,
+      UNIQUE(conversation_id, user_id)
+    )`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS message_receipts (
+      message_id TEXT NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
+      delivered_at TEXT NOT NULL, read_at TEXT, UNIQUE(message_id,user_id)
+    )`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_message_receipts_user_read ON message_receipts (user_id,read_at)`),
   ]);
   await connection.prepare("PRAGMA optimize").run();
 }

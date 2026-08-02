@@ -42,7 +42,7 @@ test("server-renders product routes inside the shared shell", async () => {
   assert.equal(settings.status, 200);
   assert.match(await settings.text(), /Experiência pessoal/);
   assert.equal(conversations.status, 200);
-  assert.match(await conversations.text(), /Estrutura preparada/);
+  assert.match(await conversations.text(), /Conversas privadas/);
 });
 
 test("exposes versioned health and readiness endpoints", async () => {
@@ -69,4 +69,16 @@ test("removes every temporary starter surface", async () => {
   assert.doesNotMatch(layout, /codex-preview|Starter Project/);
   assert.doesNotMatch(packageJson, /react-loading-skeleton/);
   await assert.rejects(access(new URL("../app/_sites-preview", projectRoot)));
+});
+
+test("keeps private messaging contracts and migration versioned", async () => {
+  const [repository, migration] = await Promise.all([
+    readFile(new URL("../app/modules/conversations/infrastructure/d1-conversation-repository.ts", import.meta.url), "utf8"),
+    readFile(new URL("../drizzle/0003_closed_nemesis.sql", import.meta.url), "utf8"),
+  ]);
+  assert.match(repository, /createDirect/);
+  assert.match(repository, /message_revisions/);
+  assert.match(repository, /last_read_at/);
+  assert.match(migration, /CREATE TABLE `conversations`/);
+  assert.match(migration, /CREATE TABLE `messages`/);
 });

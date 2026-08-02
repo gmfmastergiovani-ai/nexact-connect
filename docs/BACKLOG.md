@@ -55,7 +55,7 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | SEC-011 | P2 | 01 | Refinar | Workflow de direitos LGPD e exclusão em derivados/backups |
 | SEC-012 | P2 | 08 | Refinar | JIT admin, segregação de funções e access reviews |
 | SEC-013 | P1 | 10 | Refinar | RIPD/threat model de IA, prompt injection e fornecedor |
-| SEC-014 | P1 | 01 | Refinar | Avaliar e corrigir avisos de segurança transitivos do runtime/starter antes da publicação |
+| SEC-014 | P1 | 01 | Em andamento | Runtime de produção sem vulnerabilidades conhecidas no npm audit; 13 avisos de tooling/dev permanecem para atualização coordenada |
 
 ## Identidade, organizações e workspaces
 
@@ -75,11 +75,12 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 
 | ID | Pri. | Fase | Estado | Item / aceite resumido |
 |---|---|---:|---|---|
-| COM-001 | P1 | 02 | Refinar | DMs e grupos com ordenação, idempotência e paginação |
-| COM-002 | P1 | 02 | Refinar | Realtime com reconnect, authorization refresh e fallback |
-| COM-003 | P1 | 02 | Refinar | Replies, reações, edição/tombstone e histórico |
+| COM-001 | P1 | 02 | Em andamento | DMs concluídas; grupos e paginação avançada permanecem para prompts posteriores |
+| COM-002 | P1 | 02 | Em andamento | Atualização adaptativa sem recarga por polling; WebSocket/SSE e reconnect avançado pendentes |
+| COM-003 | P1 | 02 | Em andamento | Replies, edição/tombstone e revisões concluídos; reações permanecem futuras |
 | COM-004 | P1 | 02 | Refinar | Notificações preferenciáveis com conteúdo mínimo |
-| COM-005 | P2 | 02 | Refinar | Busca básica com ACL e reindexação |
+| COM-005 | P2 | 02 | Concluído | Busca básica de mensagens limitada às conversas do participante |
+| COM-007 | P1 | 02 | Concluído | Participantes, não lidas, recibos de leitura e indicador de digitação para DMs |
 | COM-006 | P2 | 02 | Refinar | Testes de fan-out, hot conversation, soak e backpressure |
 | UX-001 | P1 | 01 | Refinar | Design system base, tokens, acessibilidade e localização |
 | UX-002 | P1 | 01 | Refinar | Jornada responsiva de login/onboarding/workspace |

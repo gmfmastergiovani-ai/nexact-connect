@@ -5,10 +5,10 @@ Atualizado em: 2026-08-02 após NEX-CON-09
 ## Status geral
 
 - Fase atual: 02 — Comunicação
-- Sprint atual: Sprint 03 — Experiência base
+- Sprint atual: Sprint 04 — Comunicação privada
 - Prompt atual: NEX-CON-10 — Conversas Privadas
 - Conclusão da Fase 01: 100% (5/5 prompts)
-- Conclusão macro do projeto: 17% (Fases 00 e 01, em 12 fases)
+- Conclusão macro do projeto: 18% (Fases 00 e 01 + primeiro corte da Fase 02)
 
 ## Roadmap
 
@@ -33,6 +33,14 @@ Atualizado em: 2026-08-02 após NEX-CON-09
 | 02 | Domínios fundamentais | 07, 08 | Concluída | 100% |
 | 03 | Experiência base | 09 | Concluída | 100% |
 
+## Sprint atual — Fase 02
+
+| Sprint | Objetivo | Prompts | Estado | Progresso |
+|---|---|---|---|---:|
+| 04 | Comunicação privada e fundação realtime | 10 | Concluída | 100% |
+| 05 | Colaboração em grupos e arquivos | 11, 12 | Pendente | 0% |
+| 06 | Notificações e pesquisa transversal | 13, 14 | Pendente | 0% |
+
 ## Prompts
 
 - ✅ NEX-CON-05 — Backend Base
@@ -40,6 +48,11 @@ Atualizado em: 2026-08-02 após NEX-CON-09
 - ✅ NEX-CON-07 — Estrutura Base de Projetos
 - ✅ NEX-CON-08 — Perfil e Configurações
 - ✅ NEX-CON-09 — Application Shell
+- ✅ NEX-CON-10 — Conversas Privadas
+- ⏳ NEX-CON-11 — Grupos
+- ⏳ NEX-CON-12 — Compartilhamento de Arquivos
+- ⏳ NEX-CON-13 — Notificações
+- ⏳ NEX-CON-14 — Pesquisa
 
 ## Backlog e riscos
 
@@ -48,16 +61,18 @@ Atualizado em: 2026-08-02 após NEX-CON-09
 - Novo: política de consistência e privacidade para presença em tempo real.
 - Melhoria: integrar preferências de tema e acessibilidade ao Application Shell.
 - Débito controlado: D1 no protótipo requer repositories portáveis ao PostgreSQL oficial.
+- Débito controlado: polling de um segundo deve migrar para transporte push antes de escala produtiva.
+- Risco: mensagens privadas exigem política de retenção, abuso e resposta a incidentes antes de beta.
 - Risco: dependências transitivas do starter reportam avisos de segurança; avaliar antes da publicação.
 - Melhoria: adicionar OpenTelemetry/exportadores quando o destino corporativo for definido.
 
 ## Indicadores
 
-- Prompts concluídos no projeto: 10 (NEX-CON-00 a 09)
-- Prompts conhecidos restantes até NEX-CON-14: 5
-- Testes automatizados: 4 aprovados
+- Prompts concluídos no projeto: 11 (NEX-CON-00 a 10)
+- Prompts conhecidos restantes até NEX-CON-14: 4
+- Testes automatizados: 5 aprovados
 - Erros críticos conhecidos na implementação: 0
 
 ## Próximo passo
 
-Implementar NEX-CON-10: conversas privadas, mensagens persistidas, atualização sem recarga, busca e indicadores de leitura.
+Preparar NEX-CON-11 — Grupos: participantes, papéis, convites, lifecycle e autorização contextual, sem iniciá-lo até o prompt oficial ser fornecido.

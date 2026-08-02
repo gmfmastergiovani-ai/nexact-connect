@@ -275,3 +275,76 @@ export const organizationMemberships = sqliteTable(
     index("idx_organization_memberships_user_status").on(table.userId, table.status),
   ],
 );
+
+export const conversations = sqliteTable(
+  "conversations",
+  {
+    id: text("id").primaryKey(),
+    kind: text("kind").notNull().default("direct"),
+    status: text("status").notNull().default("active"),
+    directKey: text("direct_key").notNull(),
+    createdBy: text("created_by").notNull().references(() => userProfiles.id, { onDelete: "restrict" }),
+    lastMessageAt: text("last_message_at"),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [uniqueIndex("uq_conversations_direct_key").on(table.directKey), index("idx_conversations_updated").on(table.updatedAt)],
+);
+
+export const conversationParticipants = sqliteTable(
+  "conversation_participants",
+  {
+    conversationId: text("conversation_id").notNull().references(() => conversations.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull().references(() => userProfiles.id, { onDelete: "cascade" }),
+    joinedAt: text("joined_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+    lastReadMessageId: text("last_read_message_id"),
+    lastReadAt: text("last_read_at"),
+    archivedAt: text("archived_at"),
+  },
+  (table) => [uniqueIndex("uq_conversation_participants_pair").on(table.conversationId, table.userId), index("idx_conversation_participants_user").on(table.userId)],
+);
+
+export const messages = sqliteTable(
+  "messages",
+  {
+    id: text("id").primaryKey(),
+    conversationId: text("conversation_id").notNull().references(() => conversations.id, { onDelete: "cascade" }),
+    senderUserId: text("sender_user_id").notNull().references(() => userProfiles.id, { onDelete: "restrict" }),
+    body: text("body").notNull(),
+    replyToMessageId: text("reply_to_message_id"),
+    version: integer("version").notNull().default(1),
+    editedAt: text("edited_at"),
+    deletedAt: text("deleted_at"),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [index("idx_messages_conversation_created").on(table.conversationId, table.createdAt), index("idx_messages_sender_created").on(table.senderUserId, table.createdAt)],
+);
+
+export const messageRevisions = sqliteTable("message_revisions", {
+  id: text("id").primaryKey(),
+  messageId: text("message_id").notNull().references(() => messages.id, { onDelete: "cascade" }),
+  editorUserId: text("editor_user_id").notNull().references(() => userProfiles.id, { onDelete: "restrict" }),
+  previousBody: text("previous_body").notNull(),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const typingIndicators = sqliteTable(
+  "typing_indicators",
+  {
+    conversationId: text("conversation_id").notNull().references(() => conversations.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull().references(() => userProfiles.id, { onDelete: "cascade" }),
+    expiresAt: text("expires_at").notNull(),
+  },
+  (table) => [uniqueIndex("uq_typing_conversation_user").on(table.conversationId, table.userId)],
+);
+
+export const messageReceipts = sqliteTable(
+  "message_receipts",
+  {
+    messageId: text("message_id").notNull().references(() => messages.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull().references(() => userProfiles.id, { onDelete: "cascade" }),
+    deliveredAt: text("delivered_at").notNull(),
+    readAt: text("read_at"),
+  },
+  (table) => [uniqueIndex("uq_message_receipts_message_user").on(table.messageId, table.userId), index("idx_message_receipts_user_read").on(table.userId, table.readAt)],
+);
