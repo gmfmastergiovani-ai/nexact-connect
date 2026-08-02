@@ -37,6 +37,8 @@ export function withApiHandler(
         path: new URL(request.url).pathname,
         status,
         errorCode: known ? error.code : "INTERNAL_ERROR",
+        errorName: error instanceof Error ? error.name : "UnknownError",
+        errorMessage: error instanceof Error ? error.message : "Unknown failure",
       });
 
       const body: ApiFailure = {
@@ -61,4 +63,3 @@ export function ok<T>(data: T, request: Request, init?: ResponseInit): Response 
   const body: ApiSuccess<T> = { data, meta: { correlationId } };
   return Response.json(body, init);
 }
-

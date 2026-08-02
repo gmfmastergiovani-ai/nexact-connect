@@ -36,7 +36,7 @@ Resultado: base executável segura, observável e apta a receber capacidades.
 Inclui: monorepo, backend base, clientes/interface base, NEXACT ID por contrato, perfil, estrutura de módulos, persistência inicial, CI/CD, ambientes, telemetria, segurança e design system mínimos.  
 Gate: autenticação e autorização-base testadas; isolamento de workspace demonstrado; deploy/rollback, backup/restore e SLO inicial exercitados; sem vulnerabilidade crítica aberta.
 
-Estado em 2026-08-02: **em execução — NEX-CON-05 concluído (20%)**.
+Estado em 2026-08-02: **em execução — NEX-CON-05 e 06 concluídos (40%)**.
 
 ### Fase 02 — Comunicação
 

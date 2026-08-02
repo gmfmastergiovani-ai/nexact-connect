@@ -9,6 +9,8 @@ export interface AppConfig {
   nexactId: {
     issuer: string;
     audience: string;
+    jwksUri: string;
+    logoutUri: string;
   };
 }
 
@@ -43,6 +45,15 @@ export function loadConfig(
     throw new Error("NEXACT_ID_ISSUER must use HTTPS");
   }
 
+  const jwksUri = new URL(
+    source.NEXACT_ID_JWKS_URI ?? "/.well-known/jwks.json",
+    issuerUrl,
+  );
+  const logoutUri = new URL(source.NEXACT_ID_LOGOUT_URI ?? "/logout", issuerUrl);
+  if (jwksUri.protocol !== "https:" || logoutUri.protocol !== "https:") {
+    throw new Error("NEXACT ID endpoints must use HTTPS");
+  }
+
   return Object.freeze({
     appName: source.NEXACT_APP_NAME ?? "nexact-connect",
     appVersion: source.NEXACT_APP_VERSION ?? "0.1.0",
@@ -51,6 +62,8 @@ export function loadConfig(
     nexactId: {
       issuer: issuerUrl.origin,
       audience: source.NEXACT_ID_AUDIENCE ?? "nexact-connect",
+      jwksUri: jwksUri.href,
+      logoutUri: logoutUri.href,
     },
   });
 }
@@ -61,4 +74,3 @@ export function getConfig(): AppConfig {
   cachedConfig ??= loadConfig();
   return cachedConfig;
 }
-

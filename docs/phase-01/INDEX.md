@@ -6,7 +6,7 @@ Data-base: 2026-08-02
 | Prompt | Entrega | Estado |
 |---|---|---|
 | NEX-CON-05 | Backend Base | Concluído |
-| NEX-CON-06 | Integração com NEXACT ID | Pendente |
+| NEX-CON-06 | Integração com NEXACT ID | Concluído |
 | NEX-CON-07 | Estrutura Base de Projetos | Pendente |
 | NEX-CON-08 | Perfil e Configurações | Pendente |
 | NEX-CON-09 | Application Shell | Pendente |
