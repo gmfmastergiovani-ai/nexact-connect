@@ -15,6 +15,13 @@
       "when": 1785674752151,
       "tag": "0001_fluffy_anthem",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1785675236244,
+      "tag": "0002_windy_northstar",
+      "breakpoints": true
     }
   ]
 }

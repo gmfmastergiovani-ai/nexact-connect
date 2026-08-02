@@ -203,3 +203,75 @@ export const projectStatusHistory = sqliteTable(
   },
   (table) => [index("idx_project_status_history_project_occurred").on(table.projectId, table.occurredAt)],
 );
+
+export const connectProfiles = sqliteTable("connect_profiles", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => userProfiles.id, { onDelete: "cascade" }),
+  professionalTitle: text("professional_title").notNull().default(""),
+  professionalBio: text("professional_bio").notNull().default(""),
+  specialtiesJson: text("specialties_json").notNull().default("[]"),
+  availability: text("availability").notNull().default("available"),
+  preferredLocale: text("preferred_locale").notNull().default("pt-BR"),
+  timezone: text("timezone").notNull().default("America/Sao_Paulo"),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const userPreferences = sqliteTable("user_preferences", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => userProfiles.id, { onDelete: "cascade" }),
+  theme: text("theme").notNull().default("system"),
+  language: text("language").notNull().default("pt-BR"),
+  accessibilityJson: text("accessibility_json").notNull().default("{}"),
+  notificationsJson: text("notifications_json").notNull().default("{}"),
+  privacyJson: text("privacy_json").notNull().default("{}"),
+  interfaceJson: text("interface_json").notNull().default("{}"),
+  homePage: text("home_page").notNull().default("dashboard"),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const userPresence = sqliteTable("user_presence", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => userProfiles.id, { onDelete: "cascade" }),
+  state: text("state").notNull().default("offline"),
+  statusMessage: text("status_message"),
+  visible: integer("visible", { mode: "boolean" }).notNull().default(true),
+  lastActiveAt: text("last_active_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
+
+export const organizations = sqliteTable(
+  "organizations",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    kind: text("kind").notNull(),
+    slug: text("slug").notNull(),
+    countryCode: text("country_code").notNull().default("BR"),
+    status: text("status").notNull().default("active"),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [uniqueIndex("uq_organizations_slug").on(table.slug)],
+);
+
+export const organizationMemberships = sqliteTable(
+  "organization_memberships",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userProfiles.id, { onDelete: "cascade" }),
+    role: text("role").notNull().default("member"),
+    status: text("status").notNull().default("active"),
+    joinedAt: text("joined_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    uniqueIndex("uq_organization_memberships_org_user").on(table.organizationId, table.userId),
+    index("idx_organization_memberships_user_status").on(table.userId, table.status),
+  ],
+);

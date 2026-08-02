@@ -148,6 +148,56 @@ async function initialize(connection: D1Database): Promise<void> {
     )`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_project_status_history_project_occurred
       ON project_status_history (project_id, occurred_at)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS connect_profiles (
+      user_id TEXT PRIMARY KEY NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
+      professional_title TEXT DEFAULT '' NOT NULL,
+      professional_bio TEXT DEFAULT '' NOT NULL,
+      specialties_json TEXT DEFAULT '[]' NOT NULL,
+      availability TEXT DEFAULT 'available' NOT NULL,
+      preferred_locale TEXT DEFAULT 'pt-BR' NOT NULL,
+      timezone TEXT DEFAULT 'America/Sao_Paulo' NOT NULL,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+    )`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS user_preferences (
+      user_id TEXT PRIMARY KEY NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
+      theme TEXT DEFAULT 'system' NOT NULL,
+      language TEXT DEFAULT 'pt-BR' NOT NULL,
+      accessibility_json TEXT DEFAULT '{}' NOT NULL,
+      notifications_json TEXT DEFAULT '{}' NOT NULL,
+      privacy_json TEXT DEFAULT '{}' NOT NULL,
+      interface_json TEXT DEFAULT '{}' NOT NULL,
+      home_page TEXT DEFAULT 'dashboard' NOT NULL,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+    )`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS user_presence (
+      user_id TEXT PRIMARY KEY NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
+      state TEXT DEFAULT 'offline' NOT NULL,
+      status_message TEXT,
+      visible INTEGER DEFAULT 1 NOT NULL,
+      last_active_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+    )`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS organizations (
+      id TEXT PRIMARY KEY NOT NULL,
+      name TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      slug TEXT NOT NULL UNIQUE,
+      country_code TEXT DEFAULT 'BR' NOT NULL,
+      status TEXT DEFAULT 'active' NOT NULL,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+    )`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS organization_memberships (
+      id TEXT PRIMARY KEY NOT NULL,
+      organization_id TEXT NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
+      role TEXT DEFAULT 'member' NOT NULL,
+      status TEXT DEFAULT 'active' NOT NULL,
+      joined_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+    )`),
+    connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_organization_memberships_org_user
+      ON organization_memberships (organization_id, user_id)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_organization_memberships_user_status
+      ON organization_memberships (user_id, status)`),
   ]);
   await connection.prepare("PRAGMA optimize").run();
 }
