@@ -1,0 +1,136 @@
+# Backlog Oficial — NEXACT Connect
+
+Versão: 1.0.0 · Data-base: 2026-08-02  
+Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
+Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
+
+## Regras
+
+- P0–P3 seguem o NEX-CON-04; prioridade não equivale a autorização para iniciar.
+- Todo item deve pertencer a uma fase, ter owner antes de `Pronto` e critérios verificáveis.
+- Mudança material registra data/motivo no changelog.
+- IDs não são reutilizados.
+
+## Planejamento e documentação
+
+| ID | Pri. | Fase | Estado | Item / aceite resumido |
+|---|---|---:|---|---|
+| DOC-001 | P1 | 00 | Concluído | Consolidar Documento Mestre e índice |
+| DOC-002 | P1 | 00 | Concluído | Consolidar arquitetura, dados, segurança e diagramas |
+| DOC-003 | P1 | 00 | Concluído | Registrar ADRs, roadmap, backlog e relatórios |
+| DOC-004 | P1 | 01 | Refinar | Obter aprovação formal da baseline; registrar responsáveis/data |
+| DOC-005 | P1 | 01 | Refinar | Definir owners e CODEOWNERS por domínio/documento |
+| DOC-006 | P1 | 01 | Refinar | Implantar validação de links/Mermaid e stale-docs em CI |
+| DOC-007 | P2 | 01 | Refinar | Criar templates RFC, ADR, threat model, runbook e release |
+
+## Fundação e infraestrutura
+
+| ID | Pri. | Fase | Estado | Item / aceite resumido |
+|---|---|---:|---|---|
+| INF-001 | P1 | 01 | Refinar | ADR de stack baseado em requisitos e spike comparável |
+| INF-002 | P1 | 01 | Refinar | Estruturar monorepo e impor fronteiras/ciclos |
+| INF-003 | P1 | 01 | Refinar | CI/CD com builds reproduzíveis, scans, artefatos assinados e rollback |
+| INF-004 | P1 | 01 | Refinar | Ambientes isolados, configuração e secrets management |
+| INF-005 | P1 | 01 | Refinar | Observabilidade base com correlação e redação |
+| INF-006 | P1 | 01 | Refinar | Estratégia de banco, migrations, backup/PITR e restore test |
+| INF-007 | P2 | 01 | Refinar | Feature flags com owner, escopo e expiração |
+| INF-008 | P2 | 01 | Refinar | Baseline de custo e budgets por ambiente/capacidade |
+| INF-009 | P2 | 01 | Refinar | Teste de filas/outbox/inbox e reconciliação |
+| INF-010 | P3 | 05 | Refinar | Desenhar células multi-região e migração de workspace |
+
+## Segurança e privacidade
+
+| ID | Pri. | Fase | Estado | Item / aceite resumido |
+|---|---|---:|---|---|
+| SEC-001 | P1 | 01 | Refinar | Threat model de login, perfil e workspace |
+| SEC-002 | P1 | 01 | Refinar | Matriz RBAC deny-by-default e testes negativos |
+| SEC-003 | P1 | 01 | Refinar | Catálogo de dados, classes, finalidades, bases e retenção |
+| SEC-004 | P1 | 01 | Refinar | Contrato de tokens, revogação e lifecycle com NEXACT ID |
+| SEC-005 | P1 | 01 | Refinar | Pipeline SAST/SCA/SBOM/secrets/IaC e SLAs de vulnerabilidade |
+| SEC-006 | P1 | 01 | Refinar | Auditoria imutável para ações privilegiadas e acesso restrito |
+| SEC-007 | P1 | 02 | Refinar | Modelo de abuso, spam, enumeração e segurança realtime |
+| SEC-008 | P1 | 03 | Refinar | Quarentena, scan, preview isolado e share seguro |
+| SEC-009 | P1 | 01 | Refinar | Plano de incidentes, contatos, severidades e primeiro tabletop |
+| SEC-010 | P1 | 01 | Refinar | Definir SLO/RTO/RPO e exercício restore/failover |
+| SEC-011 | P2 | 01 | Refinar | Workflow de direitos LGPD e exclusão em derivados/backups |
+| SEC-012 | P2 | 08 | Refinar | JIT admin, segregação de funções e access reviews |
+| SEC-013 | P1 | 10 | Refinar | RIPD/threat model de IA, prompt injection e fornecedor |
+
+## Identidade, organizações e workspaces
+
+| ID | Pri. | Fase | Estado | Item / aceite resumido |
+|---|---|---:|---|---|
+| IDN-001 | P1 | 01 | Refinar | Contrato NEXACT ID, mock e testes contratuais |
+| IDN-002 | P1 | 01 | Refinar | Primeiro slice login → perfil → workspace privado → auditoria |
+| WKS-001 | P1 | 01 | Refinar | Resolver fronteira equivalente para DMs pessoais por ADR |
+| WKS-002 | P1 | 05 | Refinar | Memberships, convites, expiração e remoção/reconciliação |
+| WKS-003 | P1 | 05 | Refinar | Papéis escopados e políticas de projetos/arquivos/canais |
+| WKS-004 | P2 | 05 | Refinar | Cotas, home region e configurações por workspace |
+| ORG-001 | P1 | 08 | Refinar | Organizações, domínio verificado e lifecycle de membros |
+| ORG-002 | P2 | 08 | Refinar | Departamentos, cargos, equipes e delegação administrativa |
+
+## Comunicação, comunidades e UX/UI
+
+| ID | Pri. | Fase | Estado | Item / aceite resumido |
+|---|---|---:|---|---|
+| COM-001 | P1 | 02 | Refinar | DMs e grupos com ordenação, idempotência e paginação |
+| COM-002 | P1 | 02 | Refinar | Realtime com reconnect, authorization refresh e fallback |
+| COM-003 | P1 | 02 | Refinar | Replies, reações, edição/tombstone e histórico |
+| COM-004 | P1 | 02 | Refinar | Notificações preferenciáveis com conteúdo mínimo |
+| COM-005 | P2 | 02 | Refinar | Busca básica com ACL e reindexação |
+| COM-006 | P2 | 02 | Refinar | Testes de fan-out, hot conversation, soak e backpressure |
+| UX-001 | P1 | 01 | Refinar | Design system base, tokens, acessibilidade e localização |
+| UX-002 | P1 | 01 | Refinar | Jornada responsiva de login/onboarding/workspace |
+| UX-003 | P2 | 02 | Refinar | Estados offline/rede degradada e resolução de reenvio |
+| CMT-001 | P1 | 04 | Refinar | Política, ferramentas e appeals de moderação |
+| CMT-002 | P2 | 04 | Refinar | Comunidades, categorias, descoberta e métricas de saúde |
+
+## Arquivos, projetos e contexto técnico
+
+| ID | Pri. | Fase | Estado | Item / aceite resumido |
+|---|---|---:|---|---|
+| CLD-001 | P1 | 03 | Refinar | Contrato NEXACT Cloud, mocks, eventos e reconciliação |
+| CLD-002 | P1 | 03 | Refinar | Arquivo lógico + versões imutáveis + URLs temporárias |
+| CLD-003 | P1 | 03 | Refinar | Lifecycle, quotas, custo, backup e restore de objetos |
+| CLD-004 | P1 | 03 | Refinar | Compartilhamento externo revogável, expirável e auditado |
+| PRJ-001 | P1 | 05 | Refinar | Projetos, membros, estados e histórico dentro do workspace |
+| TEC-001 | P1 | 06 | Refinar | Semântica de comentário, revisão e aprovação técnica |
+| TEC-002 | P1 | 06 | Refinar | Evidência/versionamento e vínculo conversa–artefato–decisão |
+
+## Integrações e marketplace
+
+| ID | Pri. | Fase | Estado | Item / aceite resumido |
+|---|---|---:|---|---|
+| INT-001 | P1 | 07 | Refinar | Contrato versionado e autorização Connect–NexactCAD |
+| INT-002 | P1 | 07 | Refinar | DNX, comentários e revisão com compatibilidade/degradação |
+| INT-003 | P1 | 09 | Refinar | Modelo scopes, instalação, revogação e webhooks de apps |
+| INT-004 | P1 | 09 | Refinar | Contrato Partner Hub e responsabilidades comerciais |
+| INT-005 | P2 | 09 | Refinar | Catálogo/revisão de apps e processo de incidentes de parceiro |
+| INT-006 | P2 | 01 | Refinar | Padrão de contratos REST/eventos, versionamento e depreciação |
+
+## IA e evolução futura
+
+| ID | Pri. | Fase | Estado | Item / aceite resumido |
+|---|---|---:|---|---|
+| AI-001 | P1 | 10 | Refinar | Gateway/model aliases, quotas, metering e kill switch |
+| AI-002 | P1 | 10 | Refinar | Context retrieval respeitando autorização e versões |
+| AI-003 | P1 | 10 | Refinar | Avaliação de qualidade/safety, transparência e feedback |
+| AI-004 | P2 | 10 | Refinar | Resumos, busca e organização por experimentos controlados |
+| AI-005 | P2 | 10 | Refinar | Automações com aprovação, limites e trilha de ações |
+| COL-001 | P1 | 11 | Refinar | Modelo de coautoria, conflito, presença e recuperação |
+| COL-002 | P1 | 11 | Refinar | Sincronização multi-produto e SLO ponta a ponta |
+
+## Performance e débitos técnicos previstos
+
+| ID | Pri. | Fase | Estado | Item / aceite resumido |
+|---|---|---:|---|---|
+| PERF-001 | P1 | 02 | Refinar | Budgets de latência/carga e dataset sintético representativo |
+| PERF-002 | P2 | 03 | Refinar | Plano de particionamento baseado em métricas reais |
+| PERF-003 | P2 | 05 | Refinar | Cache tenant-aware com invalidação e testes de vazamento |
+| DEBT-001 | P2 | contínua | Refinar | Budget de manutenção, dependências e remoção de flags |
+| DEBT-002 | P2 | contínua | Refinar | Dashboard de dívida com owner, custo e prazo |
+
+## Changelog
+
+- 1.0.0 — Backlog inicial derivado dos documentos NEX-CON-00 a 04.
+

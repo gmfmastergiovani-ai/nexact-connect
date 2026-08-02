@@ -1,0 +1,15 @@
+# Architecture Decision Records
+
+| ADR | Decisão | Status |
+|---|---|---|
+| [ADR-0001](ADR-0001-MONOLITO-MODULAR.md) | Iniciar como monólito modular evolutivo | Aceita |
+| [ADR-0002](ADR-0002-WORKSPACE-FRONTEIRA.md) | Workspace como fronteira de colaboração e autorização | Aceita |
+| [ADR-0003](ADR-0003-PERSISTENCIA-POLIGLOTA.md) | PostgreSQL como sistema de registro e persistência complementar | Aceita |
+| [ADR-0004](ADR-0004-IDENTIDADE-FEDERADA.md) | NEXACT ID como autoridade de identidade | Aceita |
+| [ADR-0005](ADR-0005-RBAC-ABAC.md) | RBAC com evolução controlada para ABAC | Aceita |
+| [ADR-0006](ADR-0006-EVENTOS-OUTBOX.md) | Eventos de integração via outbox e entrega ao menos uma vez | Aceita |
+| [ADR-0007](ADR-0007-ARQUIVOS-CLOUD.md) | Binários no NEXACT Cloud; metadados no Connect | Aceita |
+| [ADR-0008](ADR-0008-REGIONALIZACAO.md) | Preparação para residência e operação multi-região | Aceita |
+
+ADRs são imutáveis após aceitos. Uma decisão substituída recebe novo ADR e referência explícita ao anterior.
+
