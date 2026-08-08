@@ -27,7 +27,7 @@ export class D1ConversationRepository implements ConversationRepositoryPort {
       JOIN conversation_participants theirs ON theirs.conversation_id=c.id AND theirs.user_id<>?
       JOIN user_profiles other ON other.id=theirs.user_id
       LEFT JOIN user_presence pres ON pres.user_id=other.id
-      WHERE mine.archived_at IS NULL ORDER BY COALESCE(c.last_message_at,c.created_at) DESC`)
+      WHERE c.kind='direct' AND mine.archived_at IS NULL ORDER BY COALESCE(c.last_message_at,c.created_at) DESC`)
       .bind(userId, userId, userId).all<Record<string, unknown>>();
     return result.results.map((row) => ({
       id: String(row.id), participant: { id: String(row.participantId), name: String(row.participantName), email: String(row.participantEmail), avatarUrl: row.participantAvatarUrl ? String(row.participantAvatarUrl) : null, presence: String(row.participantPresence) },

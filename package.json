@@ -14,7 +14,7 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "check:architecture": "node scripts/check-architecture.mjs",
     "check:docs": "node scripts/check-docs.mjs",
-    "check:security": "npm audit --audit-level=low && node scripts/check-security.mjs",
+    "check:security": "npm audit --omit=dev --audit-level=low && npm audit --audit-level=critical && node scripts/check-security.mjs",
     "check:performance": "node scripts/check-performance.mjs",
     "test:api": "node scripts/qa-api.mjs",
     "check": "npm run lint && npm run typecheck && npm run check:architecture && npm run check:docs && npm run check:security && npm test && npm run check:performance",
@@ -29,7 +29,7 @@
     "react-dom": "^19.2.8"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.50.0",
+    "@cloudflare/vite-plugin": "^1.51.1",
     "@cloudflare/workers-types": "^5.20260801.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^22.20.1",
@@ -45,7 +45,7 @@
     "typescript": "5.9.3",
     "vinext": "0.0.50",
     "vite": "^8.2.0",
-    "wrangler": "^4.118.0"
+    "wrangler": "^4.120.0"
   },
   "overrides": {
     "@babel/core": "7.29.7",
@@ -53,6 +53,7 @@
       "esbuild": "0.25.12"
     },
     "fast-uri": "3.1.5",
+    "nanoid": "3.3.17",
     "postcss": "8.5.25",
     "sharp": "0.35.3"
   },

@@ -43,6 +43,13 @@
       "when": 1785702547709,
       "tag": "0005_platform_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1786190206885,
+      "tag": "0006_little_speed",
+      "breakpoints": true
     }
   ]
 }

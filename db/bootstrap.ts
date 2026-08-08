@@ -250,6 +250,38 @@ async function initialize(connection: D1Database): Promise<void> {
       delivered_at TEXT NOT NULL, read_at TEXT, UNIQUE(message_id,user_id)
     )`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_message_receipts_user_read ON message_receipts (user_id,read_at)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS groups (
+      id TEXT PRIMARY KEY NOT NULL, conversation_id TEXT NOT NULL UNIQUE REFERENCES conversations(id) ON DELETE RESTRICT,
+      name TEXT NOT NULL, description TEXT DEFAULT '' NOT NULL, image_url TEXT, category TEXT DEFAULT 'professional' NOT NULL,
+      privacy TEXT DEFAULT 'private' NOT NULL, settings_json TEXT DEFAULT '{}' NOT NULL,
+      owner_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT, status TEXT DEFAULT 'active' NOT NULL,
+      version INTEGER DEFAULT 1 NOT NULL, deleted_at TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+    )`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_groups_owner_status_updated ON groups (owner_user_id,status,updated_at)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS group_memberships (
+      id TEXT PRIMARY KEY NOT NULL, group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE, role TEXT DEFAULT 'member' NOT NULL,
+      status TEXT DEFAULT 'active' NOT NULL, joined_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL, left_at TEXT,
+      UNIQUE(group_id,user_id)
+    )`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_group_memberships_user_status ON group_memberships (user_id,status)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_group_memberships_group_role ON group_memberships (group_id,role)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS group_invitations (
+      id TEXT PRIMARY KEY NOT NULL, group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+      invitee_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
+      invited_by_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT,
+      role TEXT DEFAULT 'member' NOT NULL, status TEXT DEFAULT 'pending' NOT NULL, expires_at TEXT NOT NULL,
+      responded_at TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+    )`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_group_invitations_invitee_status ON group_invitations (invitee_user_id,status)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_group_invitations_group_status ON group_invitations (group_id,status)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS group_history (
+      id TEXT PRIMARY KEY NOT NULL, group_id TEXT NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+      actor_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT, action TEXT NOT NULL,
+      target_user_id TEXT, context_json TEXT DEFAULT '{}' NOT NULL, occurred_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+    )`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_group_history_group_occurred ON group_history (group_id,occurred_at)`),
   ]);
   await connection.prepare("PRAGMA optimize").run();
 }

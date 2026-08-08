@@ -65,7 +65,8 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | SEC-011 | P2 | 01 | Refinar | Workflow de direitos LGPD e exclusão em derivados/backups |
 | SEC-012 | P2 | 08 | Refinar | JIT admin, segregação de funções e access reviews |
 | SEC-013 | P1 | 10 | Refinar | RIPD/threat model de IA, prompt injection e fornecedor |
-| SEC-014 | P1 | 01 | Concluído | npm audit completo sem vulnerabilidades conhecidas |
+| SEC-014 | P1 | 01 | Em andamento | Árvore de produção sem vulnerabilidades; build auditado e exceção upstream rastreada em SEC-015 |
+| SEC-015 | P1 | contínua | Bloqueado | Aguardar correção upstream de `image-size` no Vinext; produção sem vulnerabilidades, risco limitado ao build com imagens locais confiáveis |
 
 ## Identidade, organizações e workspaces
 
@@ -85,12 +86,14 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 
 | ID | Pri. | Fase | Estado | Item / aceite resumido |
 |---|---|---:|---|---|
-| COM-001 | P1 | 02 | Em andamento | DMs concluídas; grupos e paginação avançada permanecem para prompts posteriores |
+| COM-001 | P1 | 02 | Em andamento | DMs e grupos concluídos; paginação avançada permanece para consolidação |
 | COM-002 | P1 | 02 | Em andamento | Atualização adaptativa sem recarga por polling; WebSocket/SSE e reconnect avançado pendentes |
 | COM-003 | P1 | 02 | Em andamento | Replies, edição/tombstone e revisões concluídos; reações permanecem futuras |
 | COM-004 | P1 | 02 | Refinar | Notificações preferenciáveis com conteúdo mínimo |
 | COM-005 | P2 | 02 | Concluído | Busca básica de mensagens limitada às conversas do participante |
 | COM-007 | P1 | 02 | Concluído | Participantes, não lidas, recibos de leitura e indicador de digitação para DMs |
+| COM-008 | P1 | 02 | Concluído | Grupos, memberships, convites, papéis, administração e isolamento contextual |
+| COM-009 | P2 | 02 | Refinar | Transferência de propriedade de grupo com aceite, auditoria e recuperação |
 | COM-006 | P2 | 02 | Refinar | Testes de fan-out, hot conversation, soak e backpressure |
 | UX-001 | P1 | 01 | Refinar | Design system base, tokens, acessibilidade e localização |
 | UX-002 | P1 | 01 | Refinar | Jornada responsiva de login/onboarding/workspace |
@@ -147,3 +150,5 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 
 - 1.0.0 — Backlog inicial derivado dos documentos NEX-CON-00 a 04.
 - 1.1.0 — NEX-CON-10A: hardening concluído e pendências reclassificadas por prontidão.
+- 1.2.0 — NEX-CON-11: grupos concluídos; transferência de propriedade registrada para evolução.
+- 1.2.1 — Dependências Cloudflare, `undici` e `nanoid` atualizadas; advisories sem correção de `image-size` classificados em SEC-015.

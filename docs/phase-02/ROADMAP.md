@@ -6,11 +6,11 @@ Data-base: 2026-08-02
 |---|---|---|
 | NEX-CON-10 | Conversas privadas e fundação realtime | Concluído |
 | NEX-CON-10A | Hardening arquitetural, segurança e operação | Concluído |
-| NEX-CON-11 | Grupos, participantes e papéis | Pendente |
+| NEX-CON-11 | Grupos, participantes e papéis | Concluído |
 | NEX-CON-12 | Compartilhamento de arquivos | Pendente |
 | NEX-CON-13 | Notificações | Pendente |
 | NEX-CON-14 | Pesquisa transversal | Pendente |
 
 ## Preparação do próximo prompt
 
-NEX-CON-11 deverá reutilizar identidade, memberships, mensagens, recibos, rate limiting e transporte realtime, adicionando autorização contextual e lifecycle de grupos. Nenhuma implementação de grupo foi antecipada no hardening.
+NEX-CON-12 deverá introduzir arquivo lógico, metadados D1 e objetos R2 por portas de storage, autorizando cada operação pelo contexto de projeto, conversa ou grupo. O módulo de grupos está pronto para receber anexos sem acoplamento ao provedor.

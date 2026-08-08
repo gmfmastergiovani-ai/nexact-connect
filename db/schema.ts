@@ -363,3 +363,78 @@ export const messageReceipts = sqliteTable(
   },
   (table) => [uniqueIndex("uq_message_receipts_message_user").on(table.messageId, table.userId), index("idx_message_receipts_user_read").on(table.userId, table.readAt)],
 );
+
+export const groups = sqliteTable(
+  "groups",
+  {
+    id: text("id").primaryKey(),
+    conversationId: text("conversation_id").notNull().references(() => conversations.id, { onDelete: "restrict" }),
+    name: text("name").notNull(),
+    description: text("description").notNull().default(""),
+    imageUrl: text("image_url"),
+    category: text("category").notNull().default("professional"),
+    privacy: text("privacy").notNull().default("private"),
+    settingsJson: text("settings_json").notNull().default("{}"),
+    ownerUserId: text("owner_user_id").notNull().references(() => userProfiles.id, { onDelete: "restrict" }),
+    status: text("status").notNull().default("active"),
+    version: integer("version").notNull().default(1),
+    deletedAt: text("deleted_at"),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    uniqueIndex("uq_groups_conversation").on(table.conversationId),
+    index("idx_groups_owner_status_updated").on(table.ownerUserId, table.status, table.updatedAt),
+  ],
+);
+
+export const groupMemberships = sqliteTable(
+  "group_memberships",
+  {
+    id: text("id").primaryKey(),
+    groupId: text("group_id").notNull().references(() => groups.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull().references(() => userProfiles.id, { onDelete: "cascade" }),
+    role: text("role").notNull().default("member"),
+    status: text("status").notNull().default("active"),
+    joinedAt: text("joined_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+    leftAt: text("left_at"),
+  },
+  (table) => [
+    uniqueIndex("uq_group_memberships_group_user").on(table.groupId, table.userId),
+    index("idx_group_memberships_user_status").on(table.userId, table.status),
+    index("idx_group_memberships_group_role").on(table.groupId, table.role),
+  ],
+);
+
+export const groupInvitations = sqliteTable(
+  "group_invitations",
+  {
+    id: text("id").primaryKey(),
+    groupId: text("group_id").notNull().references(() => groups.id, { onDelete: "cascade" }),
+    inviteeUserId: text("invitee_user_id").notNull().references(() => userProfiles.id, { onDelete: "cascade" }),
+    invitedByUserId: text("invited_by_user_id").notNull().references(() => userProfiles.id, { onDelete: "restrict" }),
+    role: text("role").notNull().default("member"),
+    status: text("status").notNull().default("pending"),
+    expiresAt: text("expires_at").notNull(),
+    respondedAt: text("responded_at"),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    index("idx_group_invitations_invitee_status").on(table.inviteeUserId, table.status),
+    index("idx_group_invitations_group_status").on(table.groupId, table.status),
+  ],
+);
+
+export const groupHistory = sqliteTable(
+  "group_history",
+  {
+    id: text("id").primaryKey(),
+    groupId: text("group_id").notNull().references(() => groups.id, { onDelete: "cascade" }),
+    actorUserId: text("actor_user_id").notNull().references(() => userProfiles.id, { onDelete: "restrict" }),
+    action: text("action").notNull(),
+    targetUserId: text("target_user_id"),
+    contextJson: text("context_json").notNull().default("{}"),
+    occurredAt: text("occurred_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [index("idx_group_history_group_occurred").on(table.groupId, table.occurredAt)],
+);

@@ -10,6 +10,7 @@ const navigation = [
   { href: "/", label: "Dashboard", icon: Gauge },
   { href: "/projects", label: "Projetos", icon: FolderKanban },
   { href: "/conversations", label: "Conversas", icon: MessageCircle },
+  { href: "/groups", label: "Grupos", icon: UsersRound },
   { href: "/communities", label: "Comunidades", icon: UsersRound },
   { href: "/files", label: "Arquivos", icon: Files },
   { href: "/companies", label: "Empresas", icon: Building2 },

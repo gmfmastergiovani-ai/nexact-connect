@@ -7,9 +7,9 @@ Data-base: 2026-08-02
 |---|---|---|
 | NEX-CON-10 | Conversas Privadas | Concluído |
 | NEX-CON-10A | Hardening da Plataforma | Concluído |
-| NEX-CON-11 | Grupos | Pendente |
+| NEX-CON-11 | Grupos | Concluído |
 | NEX-CON-12 | Compartilhamento de Arquivos | Pendente |
 | NEX-CON-13 | Notificações | Pendente |
 | NEX-CON-14 | Pesquisa | Pendente |
 
-Os próximos prompts da Fase 02 somente serão executados quando fornecidos/autorizados.
+NEX-CON-11 foi concluído com isolamento contextual validado. O próximo prompt autorizado é NEX-CON-12.
