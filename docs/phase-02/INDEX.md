@@ -9,8 +9,8 @@ Data-base: 2026-08-10
 | NEX-CON-10A | Hardening da Plataforma | Concluído |
 | NEX-CON-11 | Grupos | Concluído |
 | NEX-CON-12 | Compartilhamento de Arquivos | Concluído |
-| NEX-CON-13 | Notificações | Pendente |
+| NEX-CON-13 | Notificações | Concluído |
 | NEX-CON-14 | Pesquisa | Pendente |
 | NEX-CON-14A | Sprint de Consolidação | Pendente |
 
-NEX-CON-12 foi concluído com storage R2 privado e isolamento contextual validado. O próximo prompt autorizado é NEX-CON-13.
+NEX-CON-13 foi concluído com eventos idempotentes, preferências e Central in-app. O próximo prompt é NEX-CON-14.

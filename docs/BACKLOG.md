@@ -1,6 +1,6 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 1.0.0 · Data-base: 2026-08-02  
+Versão: 1.4.0 · Data-base: 2026-08-10
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
@@ -90,7 +90,10 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | COM-001 | P1 | 02 | Em andamento | DMs e grupos concluídos; paginação avançada permanece para consolidação |
 | COM-002 | P1 | 02 | Em andamento | Atualização adaptativa sem recarga por polling; WebSocket/SSE e reconnect avançado pendentes |
 | COM-003 | P1 | 02 | Em andamento | Replies, edição/tombstone e revisões concluídos; reações permanecem futuras |
-| COM-004 | P1 | 02 | Refinar | Notificações preferenciáveis com conteúdo mínimo |
+| COM-004 | P1 | 02 | Concluído | Notificações in-app preferenciáveis, idempotentes e com conteúdo mínimo |
+| COM-011 | P1 | 02 | Refinar | Migrar relay de notificações para fila/worker, retries e DLQ antes de alta escala |
+| COM-012 | P1 | 02 | Bloqueado | Definir retenção e expurgo de notificações com DPO/LGPD |
+| COM-013 | P2 | 02 | Refinar | Implementar providers Web Push, mobile, desktop e e-mail conforme estratégia corporativa |
 | COM-005 | P2 | 02 | Concluído | Busca básica de mensagens limitada às conversas do participante |
 | COM-007 | P1 | 02 | Concluído | Participantes, não lidas, recibos de leitura e indicador de digitação para DMs |
 | COM-008 | P1 | 02 | Concluído | Grupos, memberships, convites, papéis, administração e isolamento contextual |
@@ -156,3 +159,4 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 - 1.2.0 — NEX-CON-11: grupos concluídos; transferência de propriedade registrada para evolução.
 - 1.2.1 — Dependências Cloudflare, `undici` e `nanoid` atualizadas; advisories sem correção de `image-size` classificados em SEC-015.
 - 1.3.0 — NEX-CON-12: arquivos contextuais concluídos; scan corporativo e reconciliação registrados.
+- 1.4.0 — NEX-CON-13: eventos, preferências e Central de Notificações in-app concluídos; relay assíncrono e retenção registrados.

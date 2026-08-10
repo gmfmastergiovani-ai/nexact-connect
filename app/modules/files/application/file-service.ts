@@ -1,6 +1,7 @@
 import { NotFoundError, ValidationError } from "@/app/core/http/errors";
 import type { FileContextType, ValidatedUpload } from "../domain/file";
 import type { FileMetadataRepositoryPort, FileStoragePort } from "./ports";
+import { event, type EventPublisherPort } from "@/app/core/events/domain-event";
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const MIME_BY_EXTENSION: Record<string, string> = {
@@ -37,7 +38,7 @@ async function validateFile(file: File): Promise<ValidatedUpload> {
 }
 
 export class FileService {
-  constructor(private readonly repository: FileMetadataRepositoryPort, private readonly storage: FileStoragePort) {}
+  constructor(private readonly repository: FileMetadataRepositoryPort, private readonly storage: FileStoragePort, private readonly events?:EventPublisherPort) {}
 
   async upload(userId: string, contextType: FileContextType, contextId: string, file: File, correlationId: string) {
     if (!(["project", "conversation", "group"] as string[]).includes(contextType) || !contextId) throw new ValidationError("Contexto de arquivo inválido");
@@ -47,7 +48,9 @@ export class FileService {
     const storageKey = `files/${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, "0")}/${crypto.randomUUID()}.${upload.extension}`;
     await this.storage.put(storageKey, upload);
     try {
-      return await this.repository.create(userId, contextType, contextId, upload, this.storage.provider, storageKey, correlationId);
+      const created=await this.repository.create(userId, contextType, contextId, upload, this.storage.provider, storageKey, correlationId);
+      await this.events?.publish(event({id:`FileShared:${created.id}`,type:"FileShared",aggregateId:created.id,actorUserId:userId,correlationId,contextType,contextId}));
+      return created;
     } catch (error) {
       await this.storage.delete(storageKey).catch(() => undefined);
       throw error;
@@ -73,6 +76,7 @@ export class FileService {
 
   async remove(fileId: string, userId: string, correlationId: string) {
     const file = await this.repository.softDelete(fileId, userId, correlationId);
+    await this.events?.publish(event({id:`FileRemoved:${correlationId}`,type:"FileRemoved",aggregateId:fileId,actorUserId:userId,correlationId,contextType:file.contextType,contextId:file.contextId}));
     await this.storage.delete(file.storageKey);
     return { id: file.id, deleted: true as const };
   }

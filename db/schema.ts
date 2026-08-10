@@ -480,3 +480,26 @@ export const fileLinks = sqliteTable(
     index("idx_file_links_context_created").on(table.contextType, table.contextId, table.createdAt),
   ],
 );
+
+export const domainEvents = sqliteTable("domain_events", {
+  id:text("id").primaryKey(), eventType:text("event_type").notNull(), aggregateId:text("aggregate_id").notNull(),
+  actorUserId:text("actor_user_id").notNull().references(()=>userProfiles.id,{onDelete:"restrict"}), contextType:text("context_type").notNull(),
+  contextId:text("context_id").notNull(), payloadJson:text("payload_json").notNull().default("{}"), correlationId:text("correlation_id").notNull(),
+  status:text("status").notNull().default("pending"), occurredAt:text("occurred_at").notNull(), processedAt:text("processed_at"),
+}, table=>[index("idx_domain_events_status_occurred").on(table.status,table.occurredAt),index("idx_domain_events_aggregate").on(table.aggregateId,table.occurredAt)]);
+
+export const notifications = sqliteTable("notifications", {
+  id:text("id").primaryKey(), eventId:text("event_id").notNull().references(()=>domainEvents.id,{onDelete:"cascade"}),
+  recipientUserId:text("recipient_user_id").notNull().references(()=>userProfiles.id,{onDelete:"cascade"}), type:text("type").notNull(),
+  category:text("category").notNull(), origin:text("origin").notNull(), title:text("title").notNull(), summary:text("summary").notNull(),
+  contextType:text("context_type").notNull(), contextId:text("context_id").notNull(), href:text("href").notNull(), state:text("state").notNull().default("created"),
+  priority:text("priority").notNull().default("normal"), channel:text("channel").notNull().default("in_app"), idempotencyKey:text("idempotency_key").notNull(),
+  metadataJson:text("metadata_json").notNull().default("{}"), createdAt:text("created_at").notNull(), deliveredAt:text("delivered_at"), readAt:text("read_at"),
+}, table=>[uniqueIndex("uq_notifications_idempotency").on(table.idempotencyKey),index("idx_notifications_recipient_created").on(table.recipientUserId,table.createdAt),index("idx_notifications_recipient_read").on(table.recipientUserId,table.readAt)]);
+
+export const notificationPreferences = sqliteTable("notification_preferences", {
+  userId:text("user_id").primaryKey().references(()=>userProfiles.id,{onDelete:"cascade"}), messages:integer("messages",{mode:"boolean"}).notNull().default(true),
+  groups:integer("groups",{mode:"boolean"}).notNull().default(true), mentions:integer("mentions",{mode:"boolean"}).notNull().default(true), files:integer("files",{mode:"boolean"}).notNull().default(true),
+  invitations:integer("invitations",{mode:"boolean"}).notNull().default(true), administrative:integer("administrative",{mode:"boolean"}).notNull().default(true), inApp:integer("in_app",{mode:"boolean"}).notNull().default(true),
+  push:integer("push",{mode:"boolean"}).notNull().default(false), email:integer("email",{mode:"boolean"}).notNull().default(false), desktop:integer("desktop",{mode:"boolean"}).notNull().default(false), mobile:integer("mobile",{mode:"boolean"}).notNull().default(false), updatedAt:text("updated_at").notNull(),
+});

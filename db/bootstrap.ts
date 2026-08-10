@@ -299,6 +299,13 @@ async function initialize(connection: D1Database): Promise<void> {
       UNIQUE(file_id,context_type,context_id)
     )`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_file_links_context_created ON file_links (context_type,context_id,created_at)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS domain_events (id TEXT PRIMARY KEY NOT NULL,event_type TEXT NOT NULL,aggregate_id TEXT NOT NULL,actor_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT,context_type TEXT NOT NULL,context_id TEXT NOT NULL,payload_json TEXT DEFAULT '{}' NOT NULL,correlation_id TEXT NOT NULL,status TEXT DEFAULT 'pending' NOT NULL,occurred_at TEXT NOT NULL,processed_at TEXT)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_domain_events_status_occurred ON domain_events (status,occurred_at)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_domain_events_aggregate ON domain_events (aggregate_id,occurred_at)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS notifications (id TEXT PRIMARY KEY NOT NULL,event_id TEXT NOT NULL REFERENCES domain_events(id) ON DELETE CASCADE,recipient_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,type TEXT NOT NULL,category TEXT NOT NULL,origin TEXT NOT NULL,title TEXT NOT NULL,summary TEXT NOT NULL,context_type TEXT NOT NULL,context_id TEXT NOT NULL,href TEXT NOT NULL,state TEXT DEFAULT 'created' NOT NULL,priority TEXT DEFAULT 'normal' NOT NULL,channel TEXT DEFAULT 'in_app' NOT NULL,idempotency_key TEXT NOT NULL UNIQUE,metadata_json TEXT DEFAULT '{}' NOT NULL,created_at TEXT NOT NULL,delivered_at TEXT,read_at TEXT)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_notifications_recipient_created ON notifications (recipient_user_id,created_at)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_notifications_recipient_read ON notifications (recipient_user_id,read_at)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS notification_preferences (user_id TEXT PRIMARY KEY NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,messages INTEGER DEFAULT 1 NOT NULL,groups INTEGER DEFAULT 1 NOT NULL,mentions INTEGER DEFAULT 1 NOT NULL,files INTEGER DEFAULT 1 NOT NULL,invitations INTEGER DEFAULT 1 NOT NULL,administrative INTEGER DEFAULT 1 NOT NULL,in_app INTEGER DEFAULT 1 NOT NULL,push INTEGER DEFAULT 0 NOT NULL,email INTEGER DEFAULT 0 NOT NULL,desktop INTEGER DEFAULT 0 NOT NULL,mobile INTEGER DEFAULT 0 NOT NULL,updated_at TEXT NOT NULL)`),
   ]);
   await connection.prepare("PRAGMA optimize").run();
 }

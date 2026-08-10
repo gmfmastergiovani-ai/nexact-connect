@@ -1,14 +1,15 @@
 # Painel Executivo — NEXACT Connect
 
-Atualizado em: 2026-08-10 após NEX-CON-12
+Atualizado em: 2026-08-10 após NEX-CON-13
 
 ## Status geral
 
 - Fase atual: 02 — Comunicação
 - Sprint atual: Sprint 06 — Notificações e pesquisa transversal
-- Prompt atual: NEX-CON-12 — Compartilhamento de Arquivos (concluído)
+- Prompt atual: NEX-CON-13 — Notificações (concluído)
 - Conclusão da Fase 01: 100% (5/5 prompts)
-- Conclusão macro do projeto: 20% (Fases 00 e 01 + grupos e arquivos da Fase 02)
+- Conclusão da Fase 02: 71% (5/7 prompts, incluindo hardening)
+- Conclusão macro estimada do projeto: 21% (Fases 00 e 01 + cinco entregas da Fase 02)
 
 ## Roadmap
 
@@ -39,7 +40,7 @@ Atualizado em: 2026-08-10 após NEX-CON-12
 |---|---|---|---|---:|
 | 04 | Comunicação privada e fundação realtime | 10 | Concluída | 100% |
 | 05 | Colaboração em grupos e arquivos | 11, 12 | Concluída | 100% |
-| 06 | Notificações e pesquisa transversal | 13, 14 | Pendente | 0% |
+| 06 | Notificações e pesquisa transversal | 13, 14 | Em execução | 50% |
 
 ## Prompts
 
@@ -52,7 +53,7 @@ Atualizado em: 2026-08-10 após NEX-CON-12
 - ✅ NEX-CON-10A — Hardening da Plataforma
 - ✅ NEX-CON-11 — Grupos
 - ✅ NEX-CON-12 — Compartilhamento de Arquivos
-- ⏳ NEX-CON-13 — Notificações
+- ✅ NEX-CON-13 — Notificações
 - ⏳ NEX-CON-14 — Pesquisa
 
 ## Backlog e riscos
@@ -64,16 +65,18 @@ Atualizado em: 2026-08-10 após NEX-CON-12
 - Débito controlado: D1 no protótipo requer repositories portáveis ao PostgreSQL oficial.
 - Débito controlado: polling de um segundo deve migrar para transporte push antes de escala produtiva.
 - Risco: mensagens privadas exigem política de retenção, abuso e resposta a incidentes antes de beta.
+- Risco: relay síncrono de notificações deverá migrar para fila/worker antes de alta escala.
+- Dependência externa: retenção de notificações e canais push/e-mail dependem de DPO e infraestrutura corporativa.
 - Resolvido: auditoria npm completa, inclusive tooling, sem vulnerabilidades conhecidas.
 - Melhoria: adicionar OpenTelemetry/exportadores quando o destino corporativo for definido.
 
 ## Indicadores
 
-- Prompts concluídos no projeto: 14 (NEX-CON-00 a 12 + 10A)
-- Prompts conhecidos restantes até NEX-CON-14A: 3
+- Prompts concluídos no projeto: 15 (NEX-CON-00 a 13 + 10A)
+- Prompts conhecidos restantes até NEX-CON-14A: 2
 - Quality gate: lint, tipagem, arquitetura, documentação, segurança, build, testes e performance
 - Erros críticos conhecidos na implementação: 0
 
 ## Próximo passo
 
-Executar NEX-CON-13 — Notificações, com eventos idempotentes, preferências e central in-app.
+Executar NEX-CON-14 — Pesquisa transversal e contextual.

@@ -1,0 +1,39 @@
+import type { DomainEvent, EventPublisherPort } from "@/app/core/events/domain-event";
+import type { NotificationCategory, NotificationPreferences } from "../domain/notification";
+import type { NotificationDeliveryProvider, NotificationRepositoryPort } from "./ports";
+
+const descriptor: Record<DomainEvent["type"], { category: NotificationCategory; title: (actor:string)=>string; summary:string; priority:"low"|"normal"|"high" }> = {
+  MessageCreated: { category:"messages", title:(a)=>`${a} enviou uma mensagem`, summary:"Nova atividade em uma conversa autorizada.", priority:"normal" },
+  GroupCreated: { category:"groups", title:(a)=>`${a} criou um grupo`, summary:"Um novo contexto colaborativo foi criado.", priority:"low" },
+  GroupInviteCreated: { category:"invitations", title:(a)=>`${a} convidou você para um grupo`, summary:"Revise o convite no contexto de grupos.", priority:"high" },
+  GroupMemberAdded: { category:"groups", title:(a)=>`${a} entrou no grupo`, summary:"A composição do grupo foi atualizada.", priority:"normal" },
+  GroupRoleChanged: { category:"administrative", title:(a)=>`${a} alterou seu papel`, summary:"Suas permissões no grupo foram atualizadas.", priority:"high" },
+  GroupMemberRemoved: { category:"administrative", title:(a)=>`${a} removeu um participante`, summary:"A composição do grupo foi atualizada.", priority:"high" },
+  FileShared: { category:"files", title:(a)=>`${a} compartilhou um arquivo`, summary:"Novo arquivo disponível em um contexto autorizado.", priority:"normal" },
+  FileRemoved: { category:"files", title:(a)=>`${a} removeu um arquivo`, summary:"Um arquivo deixou de estar disponível.", priority:"low" },
+};
+
+const href = (event: DomainEvent) => event.contextType === "conversation" ? `/conversations?context=${event.contextId}` : event.contextType === "group" ? `/groups?context=${event.contextId}` : event.contextType === "project" ? `/projects?context=${event.contextId}` : "/settings";
+
+export class NotificationService implements EventPublisherPort {
+  constructor(private readonly repository: NotificationRepositoryPort, private readonly provider: NotificationDeliveryProvider) {}
+  async publish(domainEvent: DomainEvent) {
+    if (!(await this.repository.claim(domainEvent))) return;
+    const [actor, recipients] = await Promise.all([this.repository.actorName(domainEvent.actorUserId), this.repository.recipients(domainEvent)]);
+    const copy = descriptor[domainEvent.type];
+    for (const recipientUserId of recipients) {
+      const preferences = await this.repository.preferences(recipientUserId);
+      if (!preferences.inApp || !preferences[copy.category]) continue;
+      const id = await this.repository.create({ event:domainEvent, recipientUserId, category:copy.category, title:copy.title(actor), summary:copy.summary, href:href(domainEvent), priority:copy.priority });
+      if (!id) continue;
+      try { await this.provider.deliver(id); } catch { await this.repository.markFailed(id); }
+    }
+    await this.repository.completeEvent(domainEvent.id);
+  }
+  list = async (userId:string,cursor?:string,limit?:number) => ({ ...(await this.repository.list(userId,cursor,limit)), unreadCount:await this.repository.unreadCount(userId) });
+  unreadCount = (userId:string) => this.repository.unreadCount(userId);
+  markRead = (id:string,userId:string) => this.repository.markRead(id,userId);
+  markAllRead = (userId:string) => this.repository.markAllRead(userId);
+  preferences = (userId:string) => this.repository.preferences(userId);
+  updatePreferences = (userId:string,patch:Partial<NotificationPreferences>) => this.repository.updatePreferences(userId,patch);
+}

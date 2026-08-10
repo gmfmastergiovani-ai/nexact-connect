@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Building2, ChevronDown, CircleHelp, Files, FolderKanban, Gauge, LayoutGrid, MessageCircle, Moon, Search, Settings, ShieldCheck, Sparkles, Sun, UsersRound } from "lucide-react";
+import { Building2, ChevronDown, CircleHelp, Files, FolderKanban, Gauge, LayoutGrid, MessageCircle, Moon, Search, Settings, ShieldCheck, Sparkles, Sun, UsersRound } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { api } from "@/app/lib/client-api";
+import { NotificationCenter } from "@/app/components/notifications/NotificationCenter";
 
 const navigation = [
   { href: "/", label: "Dashboard", icon: Gauge },
@@ -86,7 +87,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="top-actions">
             <button className="icon-button" type="button" onClick={toggleTheme} aria-label={dark ? "Ativar tema claro" : "Ativar tema escuro"}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
             <button className="icon-button" type="button" aria-label="Ajuda"><CircleHelp size={18} /></button>
-            <button className="icon-button" type="button" aria-label="Notificações"><Bell size={18} /><span className="notification-dot" /></button>
+            <NotificationCenter />
           </div>
         </header>
         <main className="content">{children}</main>
