@@ -368,6 +368,7 @@ async function initialize(connection: D1Database): Promise<void> {
       WHERE lf.current_object_id IS NULL ON CONFLICT(provider,storage_key) DO NOTHING`),
     connection.prepare(`UPDATE logical_files SET cloud_space_id=(SELECT cloud_space_id FROM cloud_objects WHERE storage_key=logical_files.storage_key),current_object_id=(SELECT id FROM cloud_objects WHERE storage_key=logical_files.storage_key) WHERE current_object_id IS NULL`),
     connection.prepare(`UPDATE cloud_spaces SET used_bytes=COALESCE((SELECT SUM(size_bytes) FROM cloud_objects WHERE cloud_space_id=cloud_spaces.id AND status='active'),0),updated_at=?`).bind(migratedAt),
+    connection.prepare(`UPDATE logical_files SET metadata_json='{"classification":"internal"}' WHERE metadata_json IS NULL OR metadata_json='{}'`),
     connection.prepare(`INSERT INTO cloud_file_versions (id,file_id,object_id,version_number,size_bytes,checksum_sha256,mime_type,reason,created_by_user_id,created_at)
       SELECT 'initial-version-'||lf.id,lf.id,lf.current_object_id,1,lf.size_bytes,lf.checksum_sha256,lf.mime_type,'initial',lf.owner_user_id,lf.created_at
       FROM logical_files lf WHERE lf.current_object_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM cloud_file_versions v WHERE v.file_id=lf.id)`),

@@ -382,6 +382,10 @@ flowchart LR
 - O modelo é lógico; tipos e constraints finais dependem de benchmarks e stack da Fase 01.
 - NEXACT ID fornece sujeito global estável e eventos de lifecycle.
 - NEXACT Cloud fornece objeto imutável/endereço por versão e sinal de inspeção.
+
+## Implementação consolidada do Cloud Core
+
+`logical_files` é a identidade lógica e guarda proprietário, espaço, nome de exibição, MIME, tamanho, checksum, estado, classificação em metadados, contexto por `file_links` e objeto corrente. `cloud_objects` guarda provider, chave interna, tamanho, checksum, MIME e lifecycle físico. `cloud_spaces` isola escopo/produto/quota; o nome do usuário nunca determina a chave física. Operações idempotentes ficam em `cloud_sync_operations` e a auditoria é append-only.
 - DMs fora de workspace exigirão uma fronteira de contexto equivalente antes da implementação.
 - Conteúdo de mensagem pode evoluir de texto para documento estruturado versionado.
 
@@ -409,4 +413,3 @@ flowchart LR
 ## Changelog
 
 - 1.0.0 — Modelo lógico inicial com 61 entidades.
-

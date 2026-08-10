@@ -10,6 +10,7 @@ Data: 2026-08-10 · Estado: consolidado
 | overwrite/perda de evidência | objetos e versões imutáveis | ADR-0022 e testes restore |
 | lost update | `expectedVersion` e 409 | versionamento e sync |
 | retry duplicado | chave idempotente por espaço/cliente | replay testado |
+| retry duplicado de upload | `Idempotency-Key` + checksum; conflito para conteúdo diferente | Cloud e Connect Files |
 | divergência D1–R2 | `stat`, tamanho/checksum e registro degradado | integrity API |
 | escalada por share | ACL lógica, permissão, validade e revogação | matriz view/download/revoke |
 | vazamento de chave física | download mediado e provider encapsulado | CloudService/ports |

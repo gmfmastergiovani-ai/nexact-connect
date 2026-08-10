@@ -11,7 +11,17 @@ Estado: concluído
 - API autenticada de uso/quota;
 - migração progressiva de registros existentes sem duplicação de bytes;
 - Files do Connect delega o lifecycle físico ao Cloud e preserva autorização contextual, notificações e pesquisa.
+- uploads diretos e contextuais aceitam `Idempotency-Key`, fazem replay do mesmo resultado e rejeitam reutilização para conteúdo diferente;
+- downloads Cloud são autorizados em cada acesso, auditados e entregues com cache privado desabilitado;
+- classificação técnica inicial `internal` fica nos metadados, sem derivar identidade ou chave do nome;
+- lifecycle incompleto não é publicado: falhas compensam objeto/quota e ficam disponíveis para reconciliação.
 
 ## Limites
 
-O upload continua limitado a 20 MiB de arquivo e envelope HTTP de 21 MiB. Multipart resumable, scan de malware, quota comercial e provider corporativo permanecem pendentes e explícitos.
+O limite consolidado de upload permanece em **21 MiB para o envelope HTTP multipart**, reservando overhead do protocolo; o arquivo validado permanece em até **20 MiB**. Não houve aumento silencioso do perímetro. Multipart resumable, scan de malware, quota comercial e provider corporativo permanecem pendentes e explícitos.
+
+## Contratos
+
+- [API Cloud](CLOUD-API.md)
+- [ADR do Cloud Core](../adr/ADR-0020-NEXACT-CLOUD-CORE.md)
+- [Threat model da Fase 03](../security/THREAT-MODEL-FASE-03.md)

@@ -16,8 +16,9 @@
     "check:docs": "node scripts/check-docs.mjs",
     "check:security": "npm audit --omit=dev --audit-level=low && npm audit --audit-level=critical && node scripts/check-security.mjs",
     "check:performance": "node scripts/check-performance.mjs",
+    "check:cloud": "node scripts/check-cloud-contracts.mjs",
     "test:api": "node scripts/qa-api.mjs",
-    "check": "npm run lint && npm run typecheck && npm run check:architecture && npm run check:docs && npm run check:security && npm test && npm run check:performance",
+    "check": "npm run lint && npm run typecheck && npm run check:architecture && npm run check:docs && npm run check:security && npm run check:cloud && npm test && npm run check:performance",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {

@@ -1,6 +1,6 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 2.3.0 · Data-base: 2026-08-10
+Versão: 2.4.0 · Data-base: 2026-08-10
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
@@ -120,6 +120,7 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | CLD-004 | P1 | 03 | Em andamento | Share autenticado revogável, expirável e auditado concluído; link anônimo externo bloqueado por SEC-008/DPO |
 | CLD-005 | P1 | 03 | Em andamento | Reconciliação D1–provider e evidência de divergência concluídas; reparo/remoção de órfãos e alertas externos pendentes |
 | CLD-006 | P1 | 03 | Concluído | Catálogo hierárquico, move/rename, pesquisa, lixeira e restauração implementados com isolamento por espaço |
+| CLD-007 | P1 | 03 | Concluído | Compliance NEX-CON-15: idempotência de upload, auditoria de download, classificação e p50/p95/p99 consolidados |
 | PRJ-001 | P1 | 05 | Refinar | Projetos, membros, estados e histórico dentro do workspace |
 | TEC-001 | P1 | 06 | Refinar | Semântica de comentário, revisão e aprovação técnica |
 | TEC-002 | P1 | 06 | Refinar | Evidência/versionamento e vínculo conversa–artefato–decisão |
@@ -175,3 +176,4 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 - 2.1.0 — NEX-CON-18: sync idempotente, conflitos otimistas e reconciliação D1–R2 concluídos.
 - 2.2.0 — NEX-CON-19: ACL lógica e compartilhamento direto revogável/expirável concluídos.
 - 2.3.0 — NEX-CON-19A: threat model, matriz negativa, gate e documentação final da Fase 03 consolidados.
+- 2.4.0 — Revisão integral NEX-CON-15: evidências e controles de upload/download/observabilidade complementados.

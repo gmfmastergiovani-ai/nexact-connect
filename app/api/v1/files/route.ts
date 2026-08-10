@@ -25,6 +25,6 @@ export const POST = withApiHandler(async (request) => {
   const contextId = String(form.get("contextId") ?? "");
   const file = form.get("file");
   if (!(file instanceof File)) throw new ValidationError("Arquivo não informado");
-  const created = await (await fileContainer()).upload(session.userId, contextType, contextId, file, request.headers.get("x-correlation-id")!);
+  const created = await (await fileContainer()).upload(session.userId, contextType, contextId, file, request.headers.get("x-correlation-id")!,request.headers.get("idempotency-key"));
   return ok({ file: created }, request, { status: 201 });
 });

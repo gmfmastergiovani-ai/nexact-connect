@@ -14,3 +14,6 @@ Evoluir o modelo de arquivos do NEX-CON-12: `logical_files` permanece a identida
 - O adapter R2 pode ser substituído sem alterar domínio/aplicação.
 - Registros legados são reconciliados no bootstrap sem copiar bytes ou duplicar arquivos.
 - A quota inicial é configurável e não contém regra comercial definitiva.
+- O upload proxy aceita chave idempotente escopada por espaço/cliente; o mesmo conteúdo recebe replay e conteúdo divergente recebe conflito.
+- Acesso direto permanece privado e mediado; download gera auditoria e não usa URL pública permanente.
+- O limite de 21 MiB refere-se ao envelope multipart; 20 MiB ficam disponíveis ao arquivo após overhead.

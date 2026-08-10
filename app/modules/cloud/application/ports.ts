@@ -25,4 +25,8 @@ export interface CloudRepository {
   revokeShare(spaceId:string,userId:string,shareId:string,correlationId:string):Promise<void>;
   listSharedFiles(userId:string):Promise<CloudFile[]>;
   findSharedFile(userId:string,fileId:string,required:"view"|"download"):Promise<CloudFile|null>;
+  beginUpload(spaceId:string,userId:string,clientId:string,idempotencyKey:string,checksumSha256:string,correlationId:string):Promise<{fileId:string|null;replayed:boolean}>;
+  completeUpload(spaceId:string,userId:string,clientId:string,idempotencyKey:string,fileId:string,correlationId:string):Promise<void>;
+  failUpload(spaceId:string,userId:string,clientId:string,idempotencyKey:string,errorCode:string,correlationId:string):Promise<void>;
+  recordDownloadAccess(userId:string,fileId:string,correlationId:string,shared:boolean):Promise<void>;
 }
