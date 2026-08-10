@@ -18,5 +18,6 @@
 | [ADR-0014](ADR-0014-REALTIME-ADAPTATIVO.md) | Atualização adaptativa de conversas privadas | Aceita |
 | [ADR-0015](ADR-0015-HARDENING-PORTABILIDADE-E-CONTROLES.md) | Hardening, portabilidade e controles operacionais | Aceita |
 | [ADR-0016](ADR-0016-GRUPO-COMO-CONTEXTO-DE-CONVERSA.md) | Grupo como contexto colaborativo ligado a conversa | Aceita |
+| [ADR-0017](ADR-0017-ARQUIVO-LOGICO-E-STORAGE-PORT.md) | Arquivo lógico e storage privado por porta | Aceita |
 
 ADRs são imutáveis após aceitos. Uma decisão substituída recebe novo ADR e referência explícita ao anterior.

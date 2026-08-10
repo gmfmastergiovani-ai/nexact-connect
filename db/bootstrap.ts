@@ -282,6 +282,23 @@ async function initialize(connection: D1Database): Promise<void> {
       target_user_id TEXT, context_json TEXT DEFAULT '{}' NOT NULL, occurred_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
     )`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_group_history_group_occurred ON group_history (group_id,occurred_at)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS logical_files (
+      id TEXT PRIMARY KEY NOT NULL, owner_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT,
+      original_name TEXT NOT NULL, display_name TEXT NOT NULL, mime_type TEXT NOT NULL, extension TEXT NOT NULL,
+      size_bytes INTEGER NOT NULL, checksum_sha256 TEXT NOT NULL, storage_provider TEXT DEFAULT 'r2' NOT NULL,
+      storage_key TEXT NOT NULL UNIQUE, status TEXT DEFAULT 'active' NOT NULL,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL, deleted_at TEXT
+    )`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_logical_files_owner_status_created ON logical_files (owner_user_id,status,created_at)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_logical_files_checksum ON logical_files (checksum_sha256)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS file_links (
+      id TEXT PRIMARY KEY NOT NULL, file_id TEXT NOT NULL REFERENCES logical_files(id) ON DELETE CASCADE,
+      context_type TEXT NOT NULL, context_id TEXT NOT NULL,
+      created_by_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL, deleted_at TEXT,
+      UNIQUE(file_id,context_type,context_id)
+    )`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_file_links_context_created ON file_links (context_type,context_id,created_at)`),
   ]);
   await connection.prepare("PRAGMA optimize").run();
 }

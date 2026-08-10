@@ -10,12 +10,13 @@ const makeClient = (subject, name, email) => {
     return body.data;
   }
   async function raw(path, init = {}) {
-    const headers = { "content-type": "application/json", ...init.headers };
+    const headers = { ...init.headers };
+    if (!(init.body instanceof FormData)) headers["content-type"] = "application/json";
     if (cookie) headers.cookie = cookie;
     const response = await fetch(`${base}${path}`, { ...init, headers });
     const setCookie = response.headers.get("set-cookie");
     if (setCookie) cookie = setCookie.split(";")[0];
-    const body = await response.json();
+    const body = response.headers.get("content-type")?.includes("application/json") ? await response.json() : await response.text();
     return { response, body };
   }
   return { call, raw, login: () => call("/api/v1/auth/session", { method: "POST", headers: {
@@ -74,4 +75,26 @@ const outsiderUser = users.users.find((user) => user.email === `outsider-${suffi
 assert.ok(outsiderUser);
 const cancelledInvite = await alice.call(`/api/v1/groups/${groupId}/invitations`, { method: "POST", body: JSON.stringify({ inviteeUserId: outsiderUser.id, role: "guest" }) });
 await alice.call(`/api/v1/groups/invitations/${cancelledInvite.invitation.id}`, { method: "DELETE" });
-console.log("API QA: identity, projects, profiles, complete DM lifecycle, group roles, invitations and isolation OK");
+
+const uploadForm = new FormData();
+uploadForm.set("contextType", "group");
+uploadForm.set("contextId", groupId);
+uploadForm.set("file", new File([`arquivo-${suffix}`], `evidencia-${suffix}.txt`, { type: "text/plain" }));
+const uploaded = await alice.call("/api/v1/files", { method: "POST", body: uploadForm });
+assert.equal(uploaded.file.contextId, groupId);
+const bobFiles = await bob.call(`/api/v1/files?contextType=group&contextId=${groupId}`);
+assert.ok(bobFiles.files.some((item) => item.id === uploaded.file.id));
+const bobDownload = await bob.raw(`/api/v1/files/${uploaded.file.id}/content`);
+assert.equal(bobDownload.response.status, 200);
+assert.equal(bobDownload.body, `arquivo-${suffix}`);
+const outsiderFile = await outsider.raw(`/api/v1/files/${uploaded.file.id}`);
+assert.equal(outsiderFile.response.status, 404);
+const invalidForm = new FormData();
+invalidForm.set("contextType", "group"); invalidForm.set("contextId", groupId);
+invalidForm.set("file", new File(["MZ"], "malware.exe", { type: "application/octet-stream" }));
+const invalidUpload = await alice.raw("/api/v1/files", { method: "POST", body: invalidForm });
+assert.equal(invalidUpload.response.status, 400);
+await alice.call(`/api/v1/files/${uploaded.file.id}`, { method: "DELETE" });
+const deletedDownload = await bob.raw(`/api/v1/files/${uploaded.file.id}/content`);
+assert.equal(deletedDownload.response.status, 404);
+console.log("API QA: identity, DMs, groups, secure files, role checks and cross-user isolation OK");

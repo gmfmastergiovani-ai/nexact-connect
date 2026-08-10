@@ -67,6 +67,7 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | SEC-013 | P1 | 10 | Refinar | RIPD/threat model de IA, prompt injection e fornecedor |
 | SEC-014 | P1 | 01 | Em andamento | Árvore de produção sem vulnerabilidades; build auditado e exceção upstream rastreada em SEC-015 |
 | SEC-015 | P1 | contínua | Bloqueado | Aguardar correção upstream de `image-size` no Vinext; produção sem vulnerabilidades, risco limitado ao build com imagens locais confiáveis |
+| SEC-016 | P1 | 02 | Bloqueado | Integrar antivírus, quarentena e política de liberação de conteúdo antes do beta; depende de serviço corporativo |
 
 ## Identidade, organizações e workspaces
 
@@ -94,6 +95,7 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | COM-007 | P1 | 02 | Concluído | Participantes, não lidas, recibos de leitura e indicador de digitação para DMs |
 | COM-008 | P1 | 02 | Concluído | Grupos, memberships, convites, papéis, administração e isolamento contextual |
 | COM-009 | P2 | 02 | Refinar | Transferência de propriedade de grupo com aceite, auditoria e recuperação |
+| COM-010 | P1 | 02 | Concluído | Upload, download e exclusão de arquivos com autorização contextual e isolamento negativo |
 | COM-006 | P2 | 02 | Refinar | Testes de fan-out, hot conversation, soak e backpressure |
 | UX-001 | P1 | 01 | Refinar | Design system base, tokens, acessibilidade e localização |
 | UX-002 | P1 | 01 | Refinar | Jornada responsiva de login/onboarding/workspace |
@@ -106,9 +108,10 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | ID | Pri. | Fase | Estado | Item / aceite resumido |
 |---|---|---:|---|---|
 | CLD-001 | P1 | 03 | Refinar | Contrato NEXACT Cloud, mocks, eventos e reconciliação |
-| CLD-002 | P1 | 03 | Refinar | Arquivo lógico + versões imutáveis + URLs temporárias |
+| CLD-002 | P1 | 03 | Em andamento | Arquivo lógico e objeto privado concluídos; versões imutáveis e URLs temporárias permanecem |
 | CLD-003 | P1 | 03 | Refinar | Lifecycle, quotas, custo, backup e restore de objetos |
 | CLD-004 | P1 | 03 | Refinar | Compartilhamento externo revogável, expirável e auditado |
+| CLD-005 | P1 | 03 | Refinar | Reconciliar metadados D1 e objetos, remover órfãos e alertar divergências |
 | PRJ-001 | P1 | 05 | Refinar | Projetos, membros, estados e histórico dentro do workspace |
 | TEC-001 | P1 | 06 | Refinar | Semântica de comentário, revisão e aprovação técnica |
 | TEC-002 | P1 | 06 | Refinar | Evidência/versionamento e vínculo conversa–artefato–decisão |
@@ -152,3 +155,4 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 - 1.1.0 — NEX-CON-10A: hardening concluído e pendências reclassificadas por prontidão.
 - 1.2.0 — NEX-CON-11: grupos concluídos; transferência de propriedade registrada para evolução.
 - 1.2.1 — Dependências Cloudflare, `undici` e `nanoid` atualizadas; advisories sem correção de `image-size` classificados em SEC-015.
+- 1.3.0 — NEX-CON-12: arquivos contextuais concluídos; scan corporativo e reconciliação registrados.

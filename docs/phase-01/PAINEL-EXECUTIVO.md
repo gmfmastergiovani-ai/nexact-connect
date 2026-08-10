@@ -1,14 +1,14 @@
 # Painel Executivo — NEXACT Connect
 
-Atualizado em: 2026-08-08 após NEX-CON-11
+Atualizado em: 2026-08-10 após NEX-CON-12
 
 ## Status geral
 
 - Fase atual: 02 — Comunicação
-- Sprint atual: Sprint 05 — Colaboração em grupos e arquivos
-- Prompt atual: NEX-CON-11 — Grupos (concluído)
+- Sprint atual: Sprint 06 — Notificações e pesquisa transversal
+- Prompt atual: NEX-CON-12 — Compartilhamento de Arquivos (concluído)
 - Conclusão da Fase 01: 100% (5/5 prompts)
-- Conclusão macro do projeto: 18% (Fases 00 e 01 + primeiro corte da Fase 02)
+- Conclusão macro do projeto: 20% (Fases 00 e 01 + grupos e arquivos da Fase 02)
 
 ## Roadmap
 
@@ -38,7 +38,7 @@ Atualizado em: 2026-08-08 após NEX-CON-11
 | Sprint | Objetivo | Prompts | Estado | Progresso |
 |---|---|---|---|---:|
 | 04 | Comunicação privada e fundação realtime | 10 | Concluída | 100% |
-| 05 | Colaboração em grupos e arquivos | 11, 12 | Em andamento | 50% |
+| 05 | Colaboração em grupos e arquivos | 11, 12 | Concluída | 100% |
 | 06 | Notificações e pesquisa transversal | 13, 14 | Pendente | 0% |
 
 ## Prompts
@@ -51,7 +51,7 @@ Atualizado em: 2026-08-08 após NEX-CON-11
 - ✅ NEX-CON-10 — Conversas Privadas
 - ✅ NEX-CON-10A — Hardening da Plataforma
 - ✅ NEX-CON-11 — Grupos
-- ⏳ NEX-CON-12 — Compartilhamento de Arquivos
+- ✅ NEX-CON-12 — Compartilhamento de Arquivos
 - ⏳ NEX-CON-13 — Notificações
 - ⏳ NEX-CON-14 — Pesquisa
 
@@ -69,11 +69,11 @@ Atualizado em: 2026-08-08 após NEX-CON-11
 
 ## Indicadores
 
-- Prompts concluídos no projeto: 13 (NEX-CON-00 a 11 + 10A)
-- Prompts conhecidos restantes até NEX-CON-14A: 4
+- Prompts concluídos no projeto: 14 (NEX-CON-00 a 12 + 10A)
+- Prompts conhecidos restantes até NEX-CON-14A: 3
 - Quality gate: lint, tipagem, arquitetura, documentação, segurança, build, testes e performance
 - Erros críticos conhecidos na implementação: 0
 
 ## Próximo passo
 
-Executar NEX-CON-12 — Compartilhamento de Arquivos, preservando o vínculo lógico entre arquivo, storage e contexto autorizado.
+Executar NEX-CON-13 — Notificações, com eventos idempotentes, preferências e central in-app.

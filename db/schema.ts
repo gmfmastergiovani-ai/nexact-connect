@@ -438,3 +438,45 @@ export const groupHistory = sqliteTable(
   },
   (table) => [index("idx_group_history_group_occurred").on(table.groupId, table.occurredAt)],
 );
+
+export const logicalFiles = sqliteTable(
+  "logical_files",
+  {
+    id: text("id").primaryKey(),
+    ownerUserId: text("owner_user_id").notNull().references(() => userProfiles.id, { onDelete: "restrict" }),
+    originalName: text("original_name").notNull(),
+    displayName: text("display_name").notNull(),
+    mimeType: text("mime_type").notNull(),
+    extension: text("extension").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    checksumSha256: text("checksum_sha256").notNull(),
+    storageProvider: text("storage_provider").notNull().default("r2"),
+    storageKey: text("storage_key").notNull(),
+    status: text("status").notNull().default("active"),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+    deletedAt: text("deleted_at"),
+  },
+  (table) => [
+    uniqueIndex("uq_logical_files_storage_key").on(table.storageKey),
+    index("idx_logical_files_owner_status_created").on(table.ownerUserId, table.status, table.createdAt),
+    index("idx_logical_files_checksum").on(table.checksumSha256),
+  ],
+);
+
+export const fileLinks = sqliteTable(
+  "file_links",
+  {
+    id: text("id").primaryKey(),
+    fileId: text("file_id").notNull().references(() => logicalFiles.id, { onDelete: "cascade" }),
+    contextType: text("context_type").notNull(),
+    contextId: text("context_id").notNull(),
+    createdByUserId: text("created_by_user_id").notNull().references(() => userProfiles.id, { onDelete: "restrict" }),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+    deletedAt: text("deleted_at"),
+  },
+  (table) => [
+    uniqueIndex("uq_file_links_file_context").on(table.fileId, table.contextType, table.contextId),
+    index("idx_file_links_context_created").on(table.contextType, table.contextId, table.createdAt),
+  ],
+);

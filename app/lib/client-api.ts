@@ -47,9 +47,10 @@ async function establishSession(): Promise<boolean> {
 
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   if (!(await ensureSession())) throw new Error("Não foi possível estabelecer uma sessão segura");
+  const multipart = init?.body instanceof FormData;
   const response = await request(path, {
     ...init,
-    headers: { "content-type": "application/json", ...init?.headers },
+    headers: { ...(multipart ? {} : { "content-type": "application/json" }), ...init?.headers },
   });
   const contentType = response.headers.get("content-type") ?? "";
   const body = contentType.includes("application/json")
