@@ -100,7 +100,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="activity-list">
             <div className="activity"><span className="activity-icon"><FolderKanban size={14} /></span><div><p>Fundação de Projetos preparada</p><time>Hoje, 09:42</time></div></div>
             <div className="activity"><span className="activity-icon"><ShieldCheck size={14} /></span><div><p>Arquitetura de segurança sincronizada</p><time>Hoje, 08:15</time></div></div>
-            <div className="activity"><span className="activity-icon"><Sparkles size={14} /></span><div><p>Próxima etapa: comunicação privada</p><time>Fase 02</time></div></div>
+            <div className="activity"><span className="activity-icon"><Sparkles size={14} /></span><div><p>Fase 02 consolidada</p><time>NEX-CON-14A</time></div></div>
           </div>
         </section>
       </aside>

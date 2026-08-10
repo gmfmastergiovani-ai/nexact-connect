@@ -37,7 +37,7 @@ export function Dashboard() {
       <section className="stats-grid" aria-label="Resumo do workspace">
         <article className="stat-card"><div className="stat-top"><span>Projetos ativos</span><span className="stat-icon"><FolderKanban size={17} /></span></div><strong className="stat-value">{projects.length}</strong><div className="stat-foot">Contextos sob sua gestão</div></article>
         <article className="stat-card"><div className="stat-top"><span>Colaboradores</span><span className="stat-icon"><UsersRound size={17} /></span></div><strong className="stat-value">1</strong><div className="stat-foot">Você no workspace pessoal</div></article>
-        <article className="stat-card"><div className="stat-top"><span>Conversas</span><span className="stat-icon"><MessageCircle size={17} /></span></div><strong className="stat-value">0</strong><div className="stat-foot">Comunicação inicia na Fase 02</div></article>
+        <article className="stat-card"><div className="stat-top"><span>Conversas</span><span className="stat-icon"><MessageCircle size={17} /></span></div><strong className="stat-value">0</strong><div className="stat-foot">Comunicação consolidada na Fase 02</div></article>
         <article className="stat-card"><div className="stat-top"><span>Organizações</span><span className="stat-icon"><Building2 size={17} /></span></div><strong className="stat-value">0</strong><div className="stat-foot">Infraestrutura preparada</div></article>
       </section>
 
@@ -52,4 +52,3 @@ export function Dashboard() {
     </>
   );
 }
-
