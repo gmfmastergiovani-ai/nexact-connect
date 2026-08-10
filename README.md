@@ -5,8 +5,10 @@ Camada colaborativa da Plataforma NEXACT para conectar pessoas, organizações, 
 ## Estado
 
 - Fase 00 — Planejamento Estratégico: concluída
-- Fase 01 — Fundação da Plataforma: em execução
-- Implementação atual: backend base
+- Fase 01 — Fundação da Plataforma: concluída
+- Fase 02 — Comunicação: concluída com ressalvas externas registradas
+- Próxima fase autorizável: Fase 03 — NEXACT Cloud
+- Implementação atual: plataforma colaborativa com conversas, grupos, arquivos contextuais, notificações e pesquisa
 
 ## Desenvolvimento local
 
@@ -26,12 +28,16 @@ npm run lint
 npm run typecheck
 npm run build
 npm test
+npm run test:api
+npm run check
 ```
 
 ## Documentação
 
 - [Índice da Fase 00](docs/phase-00/INDEX.md)
 - [Índice da Fase 01](docs/phase-01/INDEX.md)
+- [Índice da Fase 02](docs/phase-02/INDEX.md)
+- [Relatório final do hardening da Fase 02](docs/reports/NEX-CON-14A-RELATORIO-FINAL.md)
 - [Roadmap oficial](docs/phase-00/NEX-CON-04-ROADMAP.md)
 - [Backlog oficial](docs/BACKLOG.md)
 - [Decisões arquitetônicas](docs/adr/README.md)
@@ -39,4 +45,3 @@ npm test
 ## Arquitetura
 
 A aplicação usa Next.js/Vinext sobre Cloudflare Workers, organizada como monólito modular. Casos de uso e domínio não dependem de transporte ou persistência; integrações externas ficam atrás de portas e adaptadores.
-

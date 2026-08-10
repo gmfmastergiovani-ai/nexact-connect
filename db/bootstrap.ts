@@ -13,6 +13,10 @@ export function ensureDatabase(connection: D1Database): Promise<void> {
 }
 
 async function initialize(connection: D1Database): Promise<void> {
+  const conversationColumns = await connection.prepare("PRAGMA table_info(conversations)").all<{ name: string }>();
+  if (conversationColumns.results.length > 0 && !conversationColumns.results.some((column) => column.name === "status")) {
+    await connection.prepare("ALTER TABLE conversations ADD status TEXT DEFAULT 'active' NOT NULL").run();
+  }
   await connection.batch([
     connection.prepare(`CREATE TABLE IF NOT EXISTS user_profiles (
       id TEXT PRIMARY KEY NOT NULL,

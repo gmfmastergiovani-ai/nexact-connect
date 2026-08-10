@@ -54,7 +54,9 @@ export class D1ConversationRepository implements ConversationRepositoryPort {
   }
 
   private async requireParticipant(conversationId: string, userId: string) {
-    const row = await this.db.prepare("SELECT 1 AS ok FROM conversation_participants WHERE conversation_id=? AND user_id=? AND archived_at IS NULL").bind(conversationId, userId).first();
+    const row = await this.db.prepare(`SELECT 1 AS ok FROM conversation_participants cp
+      JOIN conversations c ON c.id=cp.conversation_id
+      WHERE cp.conversation_id=? AND cp.user_id=? AND cp.archived_at IS NULL AND c.status='active'`).bind(conversationId, userId).first();
     if (!row) throw new ForbiddenError();
   }
 
@@ -83,6 +85,10 @@ export class D1ConversationRepository implements ConversationRepositoryPort {
     await this.requireParticipant(conversationId, userId);
     const clean = body.trim();
     if (!clean || clean.length > 4000) throw new ValidationError("A mensagem deve conter entre 1 e 4000 caracteres");
+    if (replyToMessageId) {
+      const reply = await this.db.prepare("SELECT id FROM messages WHERE id=? AND conversation_id=? AND deleted_at IS NULL").bind(replyToMessageId, conversationId).first();
+      if (!reply) throw new ValidationError("A mensagem respondida não pertence a esta conversa");
+    }
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
     await this.db.batch([
@@ -95,6 +101,10 @@ export class D1ConversationRepository implements ConversationRepositoryPort {
 
   async markRead(conversationId: string, userId: string, messageId?: string) {
     await this.requireParticipant(conversationId, userId);
+    if (messageId) {
+      const message = await this.db.prepare("SELECT id FROM messages WHERE id=? AND conversation_id=?").bind(messageId, conversationId).first();
+      if (!message) throw new ValidationError("A mensagem de leitura não pertence a esta conversa");
+    }
     const now = new Date().toISOString();
     await this.db.prepare("UPDATE conversation_participants SET last_read_message_id=?,last_read_at=? WHERE conversation_id=? AND user_id=?")
       .bind(messageId ?? null, now, conversationId, userId).run();
@@ -123,6 +133,7 @@ export class D1ConversationRepository implements ConversationRepositoryPort {
   async edit(messageId: string, userId: string, body: string, correlationId: string) {
     const current = await this.db.prepare("SELECT conversation_id AS conversationId,body,sender_user_id AS senderUserId,deleted_at AS deletedAt FROM messages WHERE id=?").bind(messageId).first<{ conversationId:string; body:string; senderUserId:string; deletedAt:string|null }>();
     if (!current) throw new NotFoundError("Message");
+    await this.requireParticipant(current.conversationId, userId);
     if (current.senderUserId !== userId || current.deletedAt) throw new ForbiddenError();
     const clean = body.trim(); if (!clean || clean.length > 4000) throw new ValidationError("Mensagem inválida");
     const now = new Date().toISOString();
@@ -136,7 +147,9 @@ export class D1ConversationRepository implements ConversationRepositoryPort {
 
   async remove(messageId: string, userId: string, correlationId: string) {
     const row = await this.db.prepare("SELECT conversation_id AS conversationId,sender_user_id AS senderUserId FROM messages WHERE id=?").bind(messageId).first<{conversationId:string;senderUserId:string}>();
-    if (!row) throw new NotFoundError("Message"); if (row.senderUserId !== userId) throw new ForbiddenError();
+    if (!row) throw new NotFoundError("Message");
+    await this.requireParticipant(row.conversationId, userId);
+    if (row.senderUserId !== userId) throw new ForbiddenError();
     await this.db.prepare("UPDATE messages SET deleted_at=?,body='' WHERE id=?").bind(new Date().toISOString(), messageId).run();
     await this.audit(userId, "message.deleted", "message", messageId, correlationId);
     return { id: messageId, deleted: true };
@@ -147,7 +160,8 @@ export class D1ConversationRepository implements ConversationRepositoryPort {
     if (term === "%%") return [];
     const result = await this.db.prepare(`SELECT m.id,m.conversation_id AS conversationId,m.body,m.created_at AS createdAt,u.display_name AS senderName
       FROM messages m JOIN user_profiles u ON u.id=m.sender_user_id
-      JOIN conversation_participants cp ON cp.conversation_id=m.conversation_id AND cp.user_id=?
+      JOIN conversations c ON c.id=m.conversation_id AND c.status='active'
+      JOIN conversation_participants cp ON cp.conversation_id=m.conversation_id AND cp.user_id=? AND cp.archived_at IS NULL
       WHERE m.deleted_at IS NULL AND m.body LIKE ? AND (? IS NULL OR m.conversation_id=?)
       AND (? IS NULL OR m.created_at>=?) AND (? IS NULL OR m.created_at<=?) ORDER BY m.created_at DESC LIMIT 50`)
       .bind(userId, term, filters.conversationId ?? null, filters.conversationId ?? null, filters.from ?? null, filters.from ?? null, filters.to ?? null, filters.to ?? null).all<Record<string, unknown>>();

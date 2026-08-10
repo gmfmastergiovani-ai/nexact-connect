@@ -1,21 +1,21 @@
 # Painel Executivo — NEXACT Connect
 
-Atualizado em: 2026-08-10 após NEX-CON-14
+Atualizado em: 2026-08-10 após NEX-CON-14A
 
 ## Status geral
 
 - Fase atual: 02 — Comunicação
-- Sprint atual: Sprint 06 — Notificações e pesquisa transversal
-- Prompt atual: NEX-CON-14 — Pesquisa (concluído)
+- Sprint atual: Sprint 07 — Consolidação da Comunicação
+- Prompt atual: NEX-CON-14A — Sprint de Consolidação (concluído)
 - Conclusão da Fase 01: 100% (5/5 prompts)
-- Conclusão da Fase 02: 86% (6/7 prompts, incluindo hardening)
-- Conclusão macro estimada do projeto: 22% (Fases 00 e 01 + seis entregas da Fase 02)
+- Conclusão da Fase 02: 100% (7/7 prompts, incluindo hardening)
+- Conclusão macro estimada do projeto: 25% (Fases 00, 01 e 02 concluídas)
 
 ## Roadmap
 
 - ✅ Fase 00 — Planejamento Estratégico
 - ✅ Fase 01 — Fundação da Plataforma
-- 🔄 Fase 02 — Comunicação
+- ✅ Fase 02 — Comunicação
 - ⏳ Fase 03 — NEXACT Cloud
 - ⏳ Fase 04 — Comunidades
 - ⏳ Fase 05 — Projetos e Workspaces
@@ -41,6 +41,7 @@ Atualizado em: 2026-08-10 após NEX-CON-14
 | 04 | Comunicação privada e fundação realtime | 10 | Concluída | 100% |
 | 05 | Colaboração em grupos e arquivos | 11, 12 | Concluída | 100% |
 | 06 | Notificações e pesquisa transversal | 13, 14 | Concluída | 100% |
+| 07 | Consolidação e hardening da comunicação | 14A | Concluída | 100% |
 
 ## Prompts
 
@@ -55,6 +56,7 @@ Atualizado em: 2026-08-10 após NEX-CON-14
 - ✅ NEX-CON-12 — Compartilhamento de Arquivos
 - ✅ NEX-CON-13 — Notificações
 - ✅ NEX-CON-14 — Pesquisa
+- ✅ NEX-CON-14A — Sprint de Consolidação
 
 ## Backlog e riscos
 
@@ -68,16 +70,17 @@ Atualizado em: 2026-08-10 após NEX-CON-14
 - Risco: relay síncrono de notificações deverá migrar para fila/worker antes de alta escala.
 - Dependência externa: retenção de notificações e canais push/e-mail dependem de DPO e infraestrutura corporativa.
 - Melhoria: medir pesquisa com dataset representativo e avaliar índice dedicado somente por evidência.
-- Resolvido: auditoria npm completa, inclusive tooling, sem vulnerabilidades conhecidas.
+- Resolvido: árvore produtiva sem vulnerabilidades; dois advisories do tooling Vinext permanecem isolados em SEC-015.
+- Resolvido: isolamento de ex-membro e contexto arquivado coberto por regressões P0.
 - Melhoria: adicionar OpenTelemetry/exportadores quando o destino corporativo for definido.
 
 ## Indicadores
 
-- Prompts concluídos no projeto: 16 (NEX-CON-00 a 14 + 10A)
-- Prompts conhecidos restantes até NEX-CON-14A: 1
+- Prompts concluídos no projeto: 17 (NEX-CON-00 a 14A, incluindo 10A)
+- Prompts conhecidos restantes até NEX-CON-14A: 0
 - Quality gate: lint, tipagem, arquitetura, documentação, segurança, build, testes e performance
 - Erros críticos conhecidos na implementação: 0
 
 ## Próximo passo
 
-Executar NEX-CON-14A — Sprint de consolidação e hardening da Fase 02.
+Aguardar análise externa. Não iniciar a Fase 03 sem o respectivo Prompt Mestre.

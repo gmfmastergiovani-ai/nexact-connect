@@ -1,16 +1,16 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 1.5.0 · Data-base: 2026-08-10
+Versão: 1.6.0 · Data-base: 2026-08-10
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
-## Classificação de prontidão após NEX-CON-10A
+## Classificação de prontidão após NEX-CON-14A
 
 | Classe | Itens | Situação |
 |---|---|---|
-| Obrigatório para beta | contrato NEXACT ID real; threat model; política de retenção/abuso; teste de carga e restauração | Bloqueado por decisões/ambientes externos |
+| Obrigatório para beta | contrato NEXACT ID real; política de retenção; antivírus/quarentena; teste de carga e restauração | Bloqueado por decisões/ambientes externos |
 | Obrigatório para produção | cofre/KMS; telemetria e alertas; backup/PITR; plantão; SLO aprovados; auditoria imutável externa | Bloqueado por infraestrutura corporativa |
-| Evolução futura | WebSocket/SSE, grupos, arquivos, notificações e pesquisa transversal | Seguir roadmap, sem antecipação |
+| Evolução futura | WebSocket/SSE, canais externos de notificação, reações e relevância avançada | Seguir roadmap, sem antecipação |
 | Dívida técnica | migração D1→PostgreSQL quando escala exigir; ESLint 10/TypeScript 7/Vinext beta | Monitorada, sem vulnerabilidade produtiva |
 | Dependência externa | NEXACT ID, DPO/LGPD, provedor OTel, DNS/infra de produção | Owner externo a designar |
 
@@ -37,8 +37,8 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 
 | ID | Pri. | Fase | Estado | Item / aceite resumido |
 |---|---|---:|---|---|
-| INF-001 | P1 | 01 | Refinar | ADR de stack baseado em requisitos e spike comparável |
-| INF-002 | P1 | 01 | Refinar | Estruturar monorepo e impor fronteiras/ciclos |
+| INF-001 | P1 | 01 | Concluído | Stack web registrada no ADR-0009 e validada por build/deploy |
+| INF-002 | P1 | 01 | Concluído | Monólito modular com fronteiras e detecção automática de ciclos |
 | INF-003 | P1 | 01 | Em andamento | Quality gate implementado; assinatura e promoção dependem da plataforma corporativa |
 | INF-004 | P1 | 01 | Refinar | Ambientes isolados, configuração e secrets management |
 | INF-005 | P1 | 01 | Em andamento | Correlação/redação implementadas; exportador OTel externo pendente |
@@ -53,20 +53,20 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | ID | Pri. | Fase | Estado | Item / aceite resumido |
 |---|---|---:|---|---|
 | SEC-001 | P1 | 01 | Refinar | Threat model de login, perfil e workspace |
-| SEC-002 | P1 | 01 | Refinar | Matriz RBAC deny-by-default e testes negativos |
+| SEC-002 | P1 | 01 | Concluído | Matriz deny-by-default e testes negativos transversais consolidados no threat model da Fase 02 |
 | SEC-003 | P1 | 01 | Em andamento | Classificação e proposta registradas; aprovação do DPO pendente |
 | SEC-004 | P1 | 01 | Refinar | Contrato de tokens, revogação e lifecycle com NEXACT ID |
 | SEC-005 | P1 | 01 | Refinar | Pipeline SAST/SCA/SBOM/secrets/IaC e SLAs de vulnerabilidade |
 | SEC-006 | P1 | 01 | Refinar | Auditoria imutável para ações privilegiadas e acesso restrito |
-| SEC-007 | P1 | 02 | Refinar | Modelo de abuso, spam, enumeração e segurança realtime |
+| SEC-007 | P1 | 02 | Concluído | Threat model de abuso, enumeração, uploads, pesquisa e realtime documentado e testado |
 | SEC-008 | P1 | 03 | Refinar | Quarentena, scan, preview isolado e share seguro |
 | SEC-009 | P1 | 01 | Refinar | Plano de incidentes, contatos, severidades e primeiro tabletop |
 | SEC-010 | P1 | 01 | Refinar | Definir SLO/RTO/RPO e exercício restore/failover |
 | SEC-011 | P2 | 01 | Refinar | Workflow de direitos LGPD e exclusão em derivados/backups |
 | SEC-012 | P2 | 08 | Refinar | JIT admin, segregação de funções e access reviews |
 | SEC-013 | P1 | 10 | Refinar | RIPD/threat model de IA, prompt injection e fornecedor |
-| SEC-014 | P1 | 01 | Em andamento | Árvore de produção sem vulnerabilidades; build auditado e exceção upstream rastreada em SEC-015 |
-| SEC-015 | P1 | contínua | Bloqueado | Aguardar correção upstream de `image-size` no Vinext; produção sem vulnerabilidades, risco limitado ao build com imagens locais confiáveis |
+| SEC-014 | P1 | 01 | Concluído | Árvore de produção sem vulnerabilidades; build auditado e exceção upstream isolada em SEC-015 |
+| SEC-015 | P2 | contínua | Bloqueado | Aguardar correção upstream de `image-size` no Vinext; risco restrito ao tooling com imagens locais confiáveis |
 | SEC-016 | P1 | 02 | Bloqueado | Integrar antivírus, quarentena e política de liberação de conteúdo antes do beta; depende de serviço corporativo |
 
 ## Identidade, organizações e workspaces
@@ -74,9 +74,9 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | ID | Pri. | Fase | Estado | Item / aceite resumido |
 |---|---|---:|---|---|
 | IDN-001 | P1 | 01 | Em andamento | Contrato interno e validação implementados; ambiente oficial pendente |
-| IDN-002 | P1 | 01 | Refinar | Primeiro slice login → perfil → workspace privado → auditoria |
+| IDN-002 | P1 | 01 | Concluído | Slice login → perfil → workspace pessoal → sessão/auditoria implementado e testado |
 | IDN-003 | P1 | 01 | Refinar | Confirmar discovery OIDC, JWKS, revogação, claims e SLA reais do NEXACT ID |
-| WKS-001 | P1 | 01 | Refinar | Resolver fronteira equivalente para DMs pessoais por ADR |
+| WKS-001 | P1 | 01 | Concluído | Fronteira pessoal mínima e audiência de DMs registradas em ADR e código |
 | WKS-002 | P1 | 05 | Refinar | Memberships, convites, expiração e remoção/reconciliação |
 | WKS-003 | P1 | 05 | Refinar | Papéis escopados e políticas de projetos/arquivos/canais |
 | WKS-004 | P2 | 05 | Refinar | Cotas, home region e configurações por workspace |
@@ -87,16 +87,17 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 
 | ID | Pri. | Fase | Estado | Item / aceite resumido |
 |---|---|---:|---|---|
-| COM-001 | P1 | 02 | Em andamento | DMs e grupos concluídos; paginação avançada permanece para consolidação |
-| COM-002 | P1 | 02 | Em andamento | Atualização adaptativa sem recarga por polling; WebSocket/SSE e reconnect avançado pendentes |
-| COM-003 | P1 | 02 | Em andamento | Replies, edição/tombstone e revisões concluídos; reações permanecem futuras |
+| COM-001 | P1 | 02 | Concluído | DMs, grupos, histórico e paginação revalidados no hardening final |
+| COM-002 | P2 | 02 | Refinar | Polling adaptativo sem sobreposição/aba oculta concluído; WebSocket/SSE permanece evolução |
+| COM-003 | P1 | 02 | Concluído | Replies validados por conversa, edição, tombstone e revisões concluídos |
 | COM-004 | P1 | 02 | Concluído | Notificações in-app preferenciáveis, idempotentes e com conteúdo mínimo |
-| COM-011 | P1 | 02 | Refinar | Migrar relay de notificações para fila/worker, retries e DLQ antes de alta escala |
+| COM-011 | P2 | 02 | Refinar | Migrar relay de notificações para fila/worker, retries e DLQ antes de alta escala |
 | COM-012 | P1 | 02 | Bloqueado | Definir retenção e expurgo de notificações com DPO/LGPD |
 | COM-013 | P2 | 02 | Refinar | Implementar providers Web Push, mobile, desktop e e-mail conforme estratégia corporativa |
 | COM-005 | P2 | 02 | Concluído | Busca básica de mensagens limitada às conversas do participante |
 | COM-014 | P1 | 02 | Concluído | Pesquisa transversal com seis providers, autorização pré-ranking, filtros e paginação |
 | COM-015 | P2 | 02 | Refinar | Evoluir relevância com stemming, tolerância a erros e sinônimos quando métricas justificarem |
+| COM-016 | P3 | futura | Refinar | Avaliar reações a mensagens após discovery de uso e moderação |
 | COM-007 | P1 | 02 | Concluído | Participantes, não lidas, recibos de leitura e indicador de digitação para DMs |
 | COM-008 | P1 | 02 | Concluído | Grupos, memberships, convites, papéis, administração e isolamento contextual |
 | COM-009 | P2 | 02 | Refinar | Transferência de propriedade de grupo com aceite, auditoria e recuperação |
@@ -148,10 +149,10 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 
 | ID | Pri. | Fase | Estado | Item / aceite resumido |
 |---|---|---:|---|---|
-| PERF-001 | P1 | 02 | Refinar | Budgets de latência/carga e dataset sintético representativo |
+| PERF-001 | P1 | 02 | Concluído | Budgets locais automatizados para health e oito famílias de API, incluindo pesquisa |
 | PERF-002 | P2 | 03 | Refinar | Plano de particionamento baseado em métricas reais |
 | PERF-003 | P2 | 05 | Refinar | Cache tenant-aware com invalidação e testes de vazamento |
-| PERF-004 | P1 | 02 | Refinar | Executar carga de pesquisa com dataset representativo e avaliar índice dedicado |
+| PERF-004 | P2 | 02 | Arquivado | Duplicado de PERF-001/COM-006; decisão de índice permanece em COM-015 |
 | DEBT-001 | P2 | contínua | Refinar | Budget de manutenção, dependências e remoção de flags |
 | DEBT-002 | P2 | contínua | Refinar | Dashboard de dívida com owner, custo e prazo |
 
@@ -164,3 +165,4 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 - 1.3.0 — NEX-CON-12: arquivos contextuais concluídos; scan corporativo e reconciliação registrados.
 - 1.4.0 — NEX-CON-13: eventos, preferências e Central de Notificações in-app concluídos; relay assíncrono e retenção registrados.
 - 1.5.0 — NEX-CON-14: pesquisa transversal autorizada, responsiva e paginada concluída; evolução de relevância e carga registradas.
+- 1.6.0 — NEX-CON-14A: isolamento pós-membership, lifecycle de conversas, paginação, rate limits, realtime adaptativo, threat model e dependências consolidados.

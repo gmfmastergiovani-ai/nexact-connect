@@ -37,13 +37,13 @@ export class D1FileRepository implements FileMetadataRepositoryPort {
   }
 
   async list(userId: string, contextType?: FileContextType, contextId?: string) {
-    const bindings: unknown[] = [userId,userId,userId,userId];
+    const bindings: unknown[] = [userId,userId,userId];
     let contextFilter = "";
     if (contextType && contextId) { await this.authorizeContext(userId,contextType,contextId); contextFilter=" AND fl.context_type=? AND fl.context_id=?"; bindings.push(contextType,contextId); }
     const result = await this.db.prepare(`${SELECT_FILE} WHERE lf.status='active' AND (
-      lf.owner_user_id=? OR (fl.context_type='project' AND EXISTS (SELECT 1 FROM project_memberships pm WHERE pm.project_id=fl.context_id AND pm.user_id=? AND pm.status='active'))
-      OR (fl.context_type='conversation' AND EXISTS (SELECT 1 FROM conversation_participants cp WHERE cp.conversation_id=fl.context_id AND cp.user_id=? AND cp.archived_at IS NULL))
-      OR (fl.context_type='group' AND EXISTS (SELECT 1 FROM group_memberships gm WHERE gm.group_id=fl.context_id AND gm.user_id=? AND gm.status='active')))
+      (fl.context_type='project' AND EXISTS (SELECT 1 FROM project_memberships pm JOIN projects p ON p.id=pm.project_id WHERE pm.project_id=fl.context_id AND pm.user_id=? AND pm.status='active' AND p.status='active'))
+      OR (fl.context_type='conversation' AND EXISTS (SELECT 1 FROM conversation_participants cp JOIN conversations c ON c.id=cp.conversation_id WHERE cp.conversation_id=fl.context_id AND cp.user_id=? AND cp.archived_at IS NULL AND c.status='active'))
+      OR (fl.context_type='group' AND EXISTS (SELECT 1 FROM group_memberships gm JOIN groups g ON g.id=gm.group_id WHERE gm.group_id=fl.context_id AND gm.user_id=? AND gm.status='active' AND g.status='active')))
       ${contextFilter} ORDER BY lf.created_at DESC LIMIT 100`).bind(...bindings).all<LogicalFileView>();
     return result.results;
   }

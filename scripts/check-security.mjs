@@ -1,14 +1,28 @@
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
 
 const provider = await readFile("app/modules/identity/infrastructure/nexact-id-provider.ts", "utf8");
 const cookie = await readFile("app/modules/identity/api/session-cookie.ts", "utf8");
 const logger = await readFile("app/core/observability/logger.ts", "utf8");
+const conversationRepository = await readFile("app/modules/conversations/infrastructure/d1-conversation-repository.ts", "utf8");
+const searchProviders = await readFile("app/modules/search/infrastructure/database-search-providers.ts", "utf8");
+const fileService = await readFile("app/modules/files/application/file-service.ts", "utf8");
 const checks = [
   [provider.includes('environment === "development"'), "development identity must be environment-gated"],
   [provider.includes("jwtVerify"), "external tokens must be cryptographically verified"],
   [cookie.includes("HttpOnly") && cookie.includes("SameSite=Lax") && cookie.includes("Secure"), "session cookie flags"],
   [logger.includes("[REDACTED]"), "structured log redaction"],
+  [conversationRepository.includes("cp.archived_at IS NULL") && conversationRepository.includes("c.status='active'"), "conversation audience isolation"],
+  [searchProviders.includes("c.status='active'") && searchProviders.includes("g.status='active'") && searchProviders.includes("p.status='active'"), "search context isolation"],
+  [fileService.includes("hasExpectedSignature") && fileService.includes("checksumSha256"), "upload signature and integrity validation"],
 ];
+async function routeFiles(dir) { const entries=await readdir(dir,{withFileTypes:true}); return (await Promise.all(entries.map(entry=>entry.isDirectory()?routeFiles(join(dir,entry.name)):entry.name==="route.ts"?[join(dir,entry.name)]:[]))).flat(); }
+const publicRoutes = new Set(["app\\api\\v1\\auth\\session\\route.ts", "app\\api\\v1\\health\\route.ts", "app\\api\\v1\\ready\\route.ts"]);
+for (const route of await routeFiles(join("app","api","v1"))) {
+  const source=await readFile(route,"utf8"), normalized=route.replaceAll("/","\\");
+  checks.push([source.includes("withApiHandler"), `API handler contract: ${route}`]);
+  if(!publicRoutes.has(normalized)) checks.push([source.includes("requireSession"), `authenticated route: ${route}`]);
+}
 const failed = checks.filter(([ok]) => !ok).map(([, label]) => label);
 if (failed.length) throw new Error(`Security contract failures: ${failed.join(", ")}`);
 console.log("Security contracts: OK");

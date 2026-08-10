@@ -3,11 +3,14 @@ import { createRequestContext } from "@/app/core/observability/request-context";
 import { requireSession } from "@/app/modules/identity/api/require-session";
 import { projectContainer } from "@/app/modules/projects/api/container";
 import type { CreateProjectInput } from "@/app/modules/projects/domain/project";
+import { enforceRateLimit } from "@/app/core/security/rate-limit";
+import { getRuntimeDatabase } from "@/app/infrastructure/persistence/runtime-database";
 
 export const dynamic = "force-dynamic";
 
 export const POST = withApiHandler(async (request) => {
   const session = await requireSession(request);
+  await enforceRateLimit(await getRuntimeDatabase(), "projects.create", session.userId, 20, 3_600);
   const input = (await request.json()) as CreateProjectInput;
   const { service } = await projectContainer();
   const project = await service.create(session.userId, input, createRequestContext(request).correlationId);

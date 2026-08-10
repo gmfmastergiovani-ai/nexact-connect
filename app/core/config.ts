@@ -74,7 +74,7 @@ export function loadConfig(
     environment: environment as AppEnvironment,
     logLevel: logLevel as LogLevel,
     nexactId: {
-      issuer: issuerUrl.origin,
+      issuer: issuerUrl.href.replace(/\/$/, ""),
       audience: source.NEXACT_ID_AUDIENCE ?? "nexact-connect",
       jwksUri: jwksUri.href,
       logoutUri: logoutUri.href,

@@ -48,7 +48,7 @@ export function GroupsPage() {
   },[]);
 
   useEffect(()=>{void (async()=>{const session=await api<{data:{session:{userId:string}}}>("/api/v1/auth/session");setCurrentUserId(session.data.session.userId);await Promise.all([loadGroups(),loadInvitations()]);})();},[loadGroups,loadInvitations]);
-  useEffect(()=>{if(!selectedId){queueMicrotask(()=>{setDetail(null);setMessages([]);});return;} queueMicrotask(()=>void loadGroup(selectedId));const transport=new GroupRealtimeTransport(2_000);return transport.start(()=>void loadGroup(selectedId));},[selectedId,loadGroup]);
+  useEffect(()=>{if(!selectedId){queueMicrotask(()=>{setDetail(null);setMessages([]);});return;} queueMicrotask(()=>void loadGroup(selectedId));const transport=new GroupRealtimeTransport(2_000);return transport.start(()=>loadGroup(selectedId));},[selectedId,loadGroup]);
   useEffect(()=>{endRef.current?.scrollIntoView({behavior:"smooth"});},[messages.length]);
   useEffect(()=>{if(!inviteOpen)return;const timer=setTimeout(()=>void api<{data:{users:User[]}}>(`/api/v1/users?query=${encodeURIComponent(contactQuery)}`).then((result)=>setContacts(result.data.users)),250);return()=>clearTimeout(timer);},[inviteOpen,contactQuery]);
 

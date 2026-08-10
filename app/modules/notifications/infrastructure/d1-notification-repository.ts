@@ -43,7 +43,7 @@ export class D1NotificationRepository implements NotificationRepositoryPort {
   async completeEvent(eventId:string){ await this.db.prepare("UPDATE domain_events SET status='processed',processed_at=? WHERE id=?").bind(new Date().toISOString(),eventId).run(); }
   async list(userId:string,cursor?:string,limit=20) {
     const size=Math.min(Math.max(limit,1),50); let sql=`SELECT id,type,category,title,summary,context_type AS contextType,context_id AS contextId,href,state,priority,channel,created_at AS createdAt,delivered_at AS deliveredAt,read_at AS readAt FROM notifications WHERE recipient_user_id=?`;
-    const values:unknown[]=[userId]; if(cursor){sql+=" AND created_at<(SELECT created_at FROM notifications WHERE id=? AND recipient_user_id=?)";values.push(cursor,userId);} sql+=" ORDER BY created_at DESC,id DESC LIMIT ?";values.push(size+1);
+    const values:unknown[]=[userId]; if(cursor){sql+=" AND (created_at<(SELECT created_at FROM notifications WHERE id=? AND recipient_user_id=?) OR (created_at=(SELECT created_at FROM notifications WHERE id=? AND recipient_user_id=?) AND id<?))";values.push(cursor,userId,cursor,userId,cursor);} sql+=" ORDER BY created_at DESC,id DESC LIMIT ?";values.push(size+1);
     const rows=await this.db.prepare(sql).bind(...values).all<NotificationView>(); const items=rows.results.slice(0,size); return {items,nextCursor:rows.results.length>size?items.at(-1)?.id??null:null};
   }
   async unreadCount(userId:string){ return (await this.db.prepare("SELECT COUNT(*) AS count FROM notifications WHERE recipient_user_id=? AND read_at IS NULL AND state IN ('delivered','read')").bind(userId).first<{count:number}>())?.count??0; }

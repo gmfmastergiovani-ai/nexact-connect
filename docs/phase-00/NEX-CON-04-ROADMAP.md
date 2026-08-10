@@ -36,13 +36,15 @@ Resultado: base executável segura, observável e apta a receber capacidades.
 Inclui: monorepo, backend base, clientes/interface base, NEXACT ID por contrato, perfil, estrutura de módulos, persistência inicial, CI/CD, ambientes, telemetria, segurança e design system mínimos.  
 Gate: autenticação e autorização-base testadas; isolamento de workspace demonstrado; deploy/rollback, backup/restore e SLO inicial exercitados; sem vulnerabilidade crítica aberta.
 
-Estado em 2026-08-02: **em execução — NEX-CON-05 a 08 concluídos (80%)**.
+Estado em 2026-08-10: **concluída — NEX-CON-05 a 09 validados e gate técnico aprovado**.
 
 ### Fase 02 — Comunicação
 
 Resultado: comunicação privada e em grupo confiável.  
 Inclui: DMs, grupos/canais iniciais, mensagens, replies, reações, leitura, notificações, anexos controlados e pesquisa básica.  
 Gate: entrega/idempotência/realtime testados sob carga; abuso e privacidade avaliados; acessibilidade; piloto interno.
+
+Estado em 2026-08-10: **concluída tecnicamente com ressalvas externas — NEX-CON-10 a 14A validados; piloto, carga de escala, DPO, NEXACT ID e infraestrutura corporativa permanecem fora do repositório**.
 
 ### Fase 03 — NEXACT Cloud
 
