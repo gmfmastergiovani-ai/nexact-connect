@@ -9,5 +9,5 @@ Baseline de entrada: versão privada 9, commit `a312c2736debeae9b39d08441e7d2d6a
 | NEX-CON-16 — Organização de Arquivos e Pastas | Concluído |
 | NEX-CON-17 — Versionamento e Histórico | Concluído |
 | NEX-CON-18 — Sincronização e Integridade | Concluído |
-| NEX-CON-19 — Compartilhamento e Controle de Acesso | Pendente |
+| NEX-CON-19 — Compartilhamento e Controle de Acesso | Concluído |
 | NEX-CON-19A — Consolidação | Pendente |

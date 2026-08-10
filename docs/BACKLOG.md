@@ -1,6 +1,6 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 2.1.0 · Data-base: 2026-08-10
+Versão: 2.2.0 · Data-base: 2026-08-10
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
@@ -117,7 +117,7 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | CLD-001 | P1 | 03 | Concluído | Cloud Core, espaço, quota, contrato de provider e integração progressiva com Files implementados |
 | CLD-002 | P1 | 03 | Concluído | Arquivo lógico, objeto privado e histórico imutável separados, com concorrência otimista e restauração não destrutiva |
 | CLD-003 | P1 | 03 | Refinar | Lifecycle, quotas, custo, backup e restore de objetos |
-| CLD-004 | P1 | 03 | Refinar | Compartilhamento externo revogável, expirável e auditado |
+| CLD-004 | P1 | 03 | Em andamento | Share autenticado revogável, expirável e auditado concluído; link anônimo externo bloqueado por SEC-008/DPO |
 | CLD-005 | P1 | 03 | Em andamento | Reconciliação D1–provider e evidência de divergência concluídas; reparo/remoção de órfãos e alertas externos pendentes |
 | CLD-006 | P1 | 03 | Concluído | Catálogo hierárquico, move/rename, pesquisa, lixeira e restauração implementados com isolamento por espaço |
 | PRJ-001 | P1 | 05 | Refinar | Projetos, membros, estados e histórico dentro do workspace |
@@ -173,3 +173,4 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 - 1.9.0 — NEX-CON-16: catálogo hierárquico, pesquisa, movimentação, lixeira e restauração do NEXACT Cloud concluídos.
 - 2.0.0 — NEX-CON-17: versões imutáveis, concorrência otimista, histórico e restauração não destrutiva concluídos.
 - 2.1.0 — NEX-CON-18: sync idempotente, conflitos otimistas e reconciliação D1–R2 concluídos.
+- 2.2.0 — NEX-CON-19: ACL lógica e compartilhamento direto revogável/expirável concluídos.

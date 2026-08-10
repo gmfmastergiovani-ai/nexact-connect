@@ -336,6 +336,9 @@ async function initialize(connection: D1Database): Promise<void> {
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_cloud_sync_space_created ON cloud_sync_operations (cloud_space_id,created_at)`),
     connection.prepare(`CREATE TABLE IF NOT EXISTS cloud_integrity_checks (id TEXT PRIMARY KEY NOT NULL,cloud_space_id TEXT NOT NULL REFERENCES cloud_spaces(id) ON DELETE CASCADE,checked_objects INTEGER NOT NULL,missing_objects INTEGER NOT NULL,mismatched_objects INTEGER NOT NULL,status TEXT NOT NULL,details_json TEXT NOT NULL,created_by_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT,created_at TEXT NOT NULL)`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_cloud_integrity_space_created ON cloud_integrity_checks (cloud_space_id,created_at)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS cloud_shares (id TEXT PRIMARY KEY NOT NULL,cloud_space_id TEXT NOT NULL REFERENCES cloud_spaces(id) ON DELETE CASCADE,resource_type TEXT NOT NULL,resource_id TEXT NOT NULL,grantee_type TEXT NOT NULL,grantee_id TEXT NOT NULL,permission TEXT NOT NULL,expires_at TEXT,revoked_at TEXT,created_by_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT,created_at TEXT NOT NULL)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_cloud_shares_resource_active ON cloud_shares (cloud_space_id,resource_type,resource_id,revoked_at)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_cloud_shares_grantee_active ON cloud_shares (grantee_type,grantee_id,revoked_at)`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_logical_files_cloud_folder_status ON logical_files (cloud_space_id,folder_id,status,updated_at)`),
     connection.prepare(`CREATE TABLE IF NOT EXISTS file_links (
       id TEXT PRIMARY KEY NOT NULL, file_id TEXT NOT NULL REFERENCES logical_files(id) ON DELETE CASCADE,
