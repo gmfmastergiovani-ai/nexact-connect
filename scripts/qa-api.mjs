@@ -67,6 +67,14 @@ assert.equal((await alice.raw(`/api/v1/cloud/files/${cloudUploaded.file.id}/cont
 const restored = await alice.call(`/api/v1/cloud/files/${cloudUploaded.file.id}/versions/${initialVersions.versions[0].id}/restore`, { method: "POST", body: JSON.stringify({ expectedVersion: 2 }) });
 assert.equal(restored.file.version, 3);
 assert.equal((await alice.raw(`/api/v1/cloud/files/${cloudUploaded.file.id}/content`)).body, `cloud-${suffix}`);
+const syncInput = { clientId: "qa-desktop", idempotencyKey: `rename-${suffix}`, operation: "rename", fileId: cloudUploaded.file.id, expectedVersion: 3, name: `sincronizado-${suffix}.txt` };
+const synced = await alice.call("/api/v1/cloud/sync", { method: "POST", body: JSON.stringify(syncInput) });
+assert.equal(synced.file.version, 4); assert.equal(synced.replayed, false);
+const replayed = await alice.call("/api/v1/cloud/sync", { method: "POST", body: JSON.stringify(syncInput) });
+assert.equal(replayed.file.version, 4); assert.equal(replayed.replayed, true);
+assert.equal((await alice.raw("/api/v1/cloud/sync", { method: "POST", body: JSON.stringify({ ...syncInput, idempotencyKey: `stale-${suffix}` }) })).response.status, 409);
+const integrity = await alice.call("/api/v1/cloud/integrity", { method: "POST", body: "{}" });
+assert.equal(integrity.status, "healthy"); assert.equal(integrity.missingObjects, 0); assert.equal(integrity.mismatchedObjects, 0);
 await alice.call(`/api/v1/cloud/folders/${cloudFolder.folder.id}`, { method: "PATCH", body: JSON.stringify({ action: "trash" }) });
 assert.ok((await alice.call("/api/v1/cloud/files?folderId=&trash=true")).folders.some(item => item.id === cloudFolder.folder.id));
 await alice.call(`/api/v1/cloud/folders/${cloudFolder.folder.id}`, { method: "PATCH", body: JSON.stringify({ action: "restore" }) });

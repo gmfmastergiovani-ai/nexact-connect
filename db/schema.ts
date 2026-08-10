@@ -507,6 +507,9 @@ export const cloudFileVersions = sqliteTable("cloud_file_versions",{
   reason:text("reason").notNull().default("upload"),createdByUserId:text("created_by_user_id").notNull().references(()=>userProfiles.id,{onDelete:"restrict"}),createdAt:text("created_at").notNull(),
 },table=>[uniqueIndex("uq_cloud_file_versions_number").on(table.fileId,table.versionNumber),index("idx_cloud_file_versions_file_created").on(table.fileId,table.createdAt)]);
 
+export const cloudSyncOperations=sqliteTable("cloud_sync_operations",{id:text("id").primaryKey(),cloudSpaceId:text("cloud_space_id").notNull().references(()=>cloudSpaces.id,{onDelete:"cascade"}),clientId:text("client_id").notNull(),idempotencyKey:text("idempotency_key").notNull(),operation:text("operation").notNull(),resourceId:text("resource_id").notNull(),expectedVersion:integer("expected_version").notNull(),status:text("status").notNull(),resultJson:text("result_json"),errorCode:text("error_code"),createdAt:text("created_at").notNull(),updatedAt:text("updated_at").notNull()},table=>[uniqueIndex("uq_cloud_sync_idempotency").on(table.cloudSpaceId,table.clientId,table.idempotencyKey),index("idx_cloud_sync_space_created").on(table.cloudSpaceId,table.createdAt)]);
+export const cloudIntegrityChecks=sqliteTable("cloud_integrity_checks",{id:text("id").primaryKey(),cloudSpaceId:text("cloud_space_id").notNull().references(()=>cloudSpaces.id,{onDelete:"cascade"}),checkedObjects:integer("checked_objects").notNull(),missingObjects:integer("missing_objects").notNull(),mismatchedObjects:integer("mismatched_objects").notNull(),status:text("status").notNull(),detailsJson:text("details_json").notNull(),createdByUserId:text("created_by_user_id").notNull().references(()=>userProfiles.id,{onDelete:"restrict"}),createdAt:text("created_at").notNull()},table=>[index("idx_cloud_integrity_space_created").on(table.cloudSpaceId,table.createdAt)]);
+
 export const fileLinks = sqliteTable(
   "file_links",
   {

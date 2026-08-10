@@ -1,7 +1,7 @@
 import type { CloudFile, CloudFileVersion, CloudFolder, CloudObject, CloudSpace, CloudUpload } from "../domain/cloud";
 
 export interface StoredObject { body:ReadableStream<Uint8Array>; size:number; etag:string; }
-export interface ObjectStorageProvider { readonly provider:string; put(key:string,upload:CloudUpload):Promise<void>; get(key:string):Promise<StoredObject|null>; delete(key:string):Promise<void>; }
+export interface ObjectStorageProvider { readonly provider:string; put(key:string,upload:CloudUpload):Promise<void>; get(key:string):Promise<StoredObject|null>; stat(key:string):Promise<{size:number;checksumSha256:string|null}|null>; delete(key:string):Promise<void>; }
 export interface CloudRepository {
   ensurePersonalSpace(userId:string,quotaBytes:number):Promise<CloudSpace>;
   registerObject(space:CloudSpace,userId:string,upload:CloudUpload,provider:string,storageKey:string,correlationId:string):Promise<CloudObject>;
@@ -17,4 +17,7 @@ export interface CloudRepository {
   listVersions(spaceId:string,fileId:string):Promise<CloudFileVersion[]>;
   appendVersion(spaceId:string,userId:string,fileId:string,object:CloudObject,expectedVersion:number,reason:string,correlationId:string):Promise<CloudFile>;
   restoreVersion(spaceId:string,userId:string,fileId:string,versionId:string,expectedVersion:number,correlationId:string):Promise<CloudFile>;
+  synchronizeFile(spaceId:string,userId:string,input:{clientId:string;idempotencyKey:string;operation:"rename"|"move"|"trash"|"restore";fileId:string;expectedVersion:number;name?:string;folderId?:string|null},correlationId:string):Promise<{file:CloudFile;replayed:boolean}>;
+  listObjects(spaceId:string):Promise<CloudObject[]>;
+  recordIntegrity(spaceId:string,userId:string,result:{checkedObjects:number;missingObjects:number;mismatchedObjects:number;details:Array<{objectId:string;issue:string}>},correlationId:string):Promise<{id:string;status:string}>;
 }
