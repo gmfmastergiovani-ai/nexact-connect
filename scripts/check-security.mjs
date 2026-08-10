@@ -7,6 +7,10 @@ const logger = await readFile("app/core/observability/logger.ts", "utf8");
 const conversationRepository = await readFile("app/modules/conversations/infrastructure/d1-conversation-repository.ts", "utf8");
 const searchProviders = await readFile("app/modules/search/infrastructure/database-search-providers.ts", "utf8");
 const fileService = await readFile("app/modules/files/application/file-service.ts", "utf8");
+const requestIntegrity = await readFile("app/core/security/request-integrity.ts", "utf8");
+const apiHandler = await readFile("app/core/http/api-handler.ts", "utf8");
+const worker = await readFile("worker/index.ts", "utf8");
+const authRoute = await readFile("app/api/v1/auth/session/route.ts", "utf8");
 const checks = [
   [provider.includes('environment === "development"'), "development identity must be environment-gated"],
   [provider.includes("jwtVerify"), "external tokens must be cryptographically verified"],
@@ -15,6 +19,11 @@ const checks = [
   [conversationRepository.includes("cp.archived_at IS NULL") && conversationRepository.includes("c.status='active'"), "conversation audience isolation"],
   [searchProviders.includes("c.status='active'") && searchProviders.includes("g.status='active'") && searchProviders.includes("p.status='active'"), "search context isolation"],
   [fileService.includes("hasExpectedSignature") && fileService.includes("checksumSha256"), "upload signature and integrity validation"],
+  [requestIntegrity.includes("sec-fetch-site") && requestIntegrity.includes("origin !== target.origin"), "cross-site mutation protection"],
+  [requestIntegrity.includes("MAX_API_BODY_BYTES") && requestIntegrity.includes("PayloadTooLargeError"), "API request size guard"],
+  [apiHandler.includes("no-store, max-age=0") && apiHandler.includes("safeErrorMessage"), "API cache and failure disclosure hardening"],
+  [worker.includes("content-security-policy") && worker.includes("strict-transport-security") && worker.includes("permissions-policy"), "browser security headers"],
+  [authRoute.includes('config.environment === "development" ? request.headers.get("x-nexact-development-subject")'), "development rate-limit key isolation"],
 ];
 async function routeFiles(dir) { const entries=await readdir(dir,{withFileTypes:true}); return (await Promise.all(entries.map(entry=>entry.isDirectory()?routeFiles(join(dir,entry.name)):entry.name==="route.ts"?[join(dir,entry.name)]:[]))).flat(); }
 const publicRoutes = new Set(["app\\api\\v1\\auth\\session\\route.ts", "app\\api\\v1\\health\\route.ts", "app\\api\\v1\\ready\\route.ts"]);

@@ -39,3 +39,9 @@ export class RateLimitError extends AppError {
     super("RATE_LIMITED", "Too many requests", 429, { retryAfterSeconds });
   }
 }
+
+export class PayloadTooLargeError extends AppError {
+  constructor() {
+    super("PAYLOAD_TOO_LARGE", "Request body exceeds the allowed size", 413);
+  }
+}

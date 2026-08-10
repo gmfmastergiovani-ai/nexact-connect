@@ -1,6 +1,6 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 1.6.0 · Data-base: 2026-08-10
+Versão: 1.7.0 · Data-base: 2026-08-10
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
@@ -68,6 +68,7 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | SEC-014 | P1 | 01 | Concluído | Árvore de produção sem vulnerabilidades; build auditado e exceção upstream isolada em SEC-015 |
 | SEC-015 | P2 | contínua | Bloqueado | Aguardar correção upstream de `image-size` no Vinext; risco restrito ao tooling com imagens locais confiáveis |
 | SEC-016 | P1 | 02 | Bloqueado | Integrar antivírus, quarentena e política de liberação de conteúdo antes do beta; depende de serviço corporativo |
+| SEC-017 | P1 | 02 | Concluído | Perímetro HTTP reforçado com proteção cross-site, limites de corpo, CSP, anti-framing, HSTS, `no-store` e regressões |
 
 ## Identidade, organizações e workspaces
 
@@ -166,3 +167,4 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 - 1.4.0 — NEX-CON-13: eventos, preferências e Central de Notificações in-app concluídos; relay assíncrono e retenção registrados.
 - 1.5.0 — NEX-CON-14: pesquisa transversal autorizada, responsiva e paginada concluída; evolução de relevância e carga registradas.
 - 1.6.0 — NEX-CON-14A: isolamento pós-membership, lifecycle de conversas, paginação, rate limits, realtime adaptativo, threat model e dependências consolidados.
+- 1.7.0 — Hardening contínuo: integridade de mutações, limites de payload, cabeçalhos defensivos, rate limit de login e disclosure de falhas reforçados.

@@ -4,13 +4,14 @@ import test from "node:test";
 
 const projectRoot = new URL("../", import.meta.url);
 
-async function request(pathname = "/") {
+async function request(pathname = "/", init = {}) {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}-${pathname}`);
   const { default: worker } = await import(workerUrl.href);
   return worker.fetch(
     new Request(`http://localhost${pathname}`, {
       headers: { accept: pathname.startsWith("/api/") ? "application/json" : "text/html" },
+      ...init,
     }),
     { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
     { waitUntil() {}, passThroughOnException() {} },
@@ -57,6 +58,41 @@ test("exposes versioned health and readiness endpoints", async () => {
   assert.equal(ready.status, 200);
   const readyBody = await ready.json();
   assert.equal(readyBody.data.status, "ready");
+});
+
+test("applies browser and API hardening headers", async () => {
+  const page = await request("/");
+  assert.match(page.headers.get("content-security-policy") ?? "", /frame-ancestors 'none'/);
+  assert.equal(page.headers.get("x-frame-options"), "DENY");
+  assert.equal(page.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(page.headers.get("referrer-policy"), "no-referrer");
+  assert.match(page.headers.get("permissions-policy") ?? "", /camera=\(\)/);
+
+  const health = await request("/api/v1/health");
+  assert.match(health.headers.get("cache-control") ?? "", /no-store/);
+  assert.equal(health.headers.get("pragma"), "no-cache");
+});
+
+test("rejects cross-site mutations and oversized API payloads before business logic", async () => {
+  const crossSite = await request("/api/v1/auth/session", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      origin: "https://attacker.example",
+      "sec-fetch-site": "cross-site",
+    },
+    body: "{}",
+  });
+  assert.equal(crossSite.status, 403);
+  assert.equal((await crossSite.json()).error.code, "FORBIDDEN");
+
+  const oversized = await request("/api/v1/auth/session", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ padding: "x".repeat(65 * 1024) }),
+  });
+  assert.equal(oversized.status, 413);
+  assert.equal((await oversized.json()).error.code, "PAYLOAD_TOO_LARGE");
 });
 
 test("removes every temporary starter surface", async () => {

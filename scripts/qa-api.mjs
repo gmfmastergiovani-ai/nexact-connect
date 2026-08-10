@@ -35,6 +35,11 @@ const bob = makeClient(`qa-bob-${suffix}`, "QA Bob", `bob-${suffix}@nexact.local
 const outsider = makeClient(`qa-outsider-${suffix}`, "QA Outsider", `outsider-${suffix}@nexact.local`);
 assert.equal((await anonymous.raw("/api/v1/health")).response.status, 200);
 assert.equal((await anonymous.raw("/api/v1/ready")).response.status, 200);
+const hardenedHealth = await anonymous.raw("/api/v1/health");
+assert.match(hardenedHealth.response.headers.get("cache-control") ?? "", /no-store/);
+assert.equal(hardenedHealth.response.headers.get("x-content-type-options"), "nosniff");
+assert.equal((await anonymous.raw("/api/v1/auth/session", { method: "POST", headers: { origin: "https://attacker.example", "sec-fetch-site": "cross-site" }, body: "{}" })).response.status, 403);
+assert.equal((await anonymous.raw("/api/v1/auth/session", { method: "POST", body: JSON.stringify({ padding: "x".repeat(65 * 1024) }) })).response.status, 413);
 const aliceSession = await alice.login();
 const bobSession = await bob.login();
 await outsider.login();

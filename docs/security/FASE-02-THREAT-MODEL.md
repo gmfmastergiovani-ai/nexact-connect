@@ -30,11 +30,15 @@ flowchart LR
 | Enumeração por pesquisa/diretório | sessão, limite de tamanho, rate limit, resultado mínimo e e-mail fora da busca global | Mitigada; monitorar abuso |
 | Injeção SQL | statements preparados e bindings em todas as consultas dinâmicas | Mitigada |
 | XSS | React escaping; sem HTML arbitrário ou `dangerouslySetInnerHTML` | Mitigada |
-| CSRF | cookie `SameSite=Lax`, APIs JSON e ausência de mutações GET | Mitigada nesta arquitetura; reavaliar SSO cross-site |
+| CSRF | cookie `SameSite=Lax`, validação de `Origin` e Fetch Metadata, ausência de mutações GET | Mitigada; regressão cross-site obrigatória |
+| Clickjacking/injeção de conteúdo | CSP, `frame-ancestors 'none'`, `X-Frame-Options`, `nosniff` e política mínima de permissões | Mitigada no perímetro Worker |
+| Cache compartilhado de dados privados | respostas de API recebem `Cache-Control: no-store` e `Pragma: no-cache` | Mitigada |
+| Exaustão por corpo excessivo | limite central de 64 KiB para APIs e 21 MiB para upload, além do limite de arquivo de 20 MiB | Mitigada na baseline |
 | Upload malicioso/path traversal | nome normalizado, allowlist, MIME/extensão/assinatura, chave aleatória, limite e SHA-256 | Parcial; antivírus externo pendente |
 | SSRF | URLs armazenadas não são buscadas pelo servidor; endpoints NEXACT ID configurados por ambiente | Mitigada |
 | Spam/abuso | rate limits em login, mensagens, grupos, convites, projetos, arquivos, diretórios e pesquisas | Mitigada na baseline; tuning por telemetria pendente |
 | Vazamento em logs | logging estruturado, redação recursiva e ausência de payload | Mitigada |
+| Detalhe interno em exceção inesperada | mensagem técnica suprimida fora de desenvolvimento; correlação preservada | Mitigada |
 | Duplicidade de notificação | evento e idempotency key por destinatário/canal | Mitigada |
 | Corrida/polling excessivo | transporte sem sobreposição, suspenso com aba oculta | Mitigada no hardening 14A |
 

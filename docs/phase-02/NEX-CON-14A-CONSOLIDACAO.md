@@ -22,6 +22,11 @@ Baseline NEX-CON-00 a 14, com revisão de arquitetura, conversas, grupos, arquiv
 | HARD-009 | P1 | Polling suspende em aba oculta e impede requisições concorrentes |
 | HARD-010 | P1 | Inputs de dispositivo limitados; cookie malformado degrada para sessão ausente |
 | HARD-011 | P1 | Issuer OIDC completo preserva paths de tenant |
+| HARD-012 | P1 | Mutações cross-site são recusadas por `Origin` e Fetch Metadata |
+| HARD-013 | P1 | APIs limitam payloads comuns a 64 KiB e uploads a 21 MiB no perímetro |
+| HARD-014 | P1 | CSP, anti-framing, HSTS, políticas de permissão e `no-store` são aplicados centralmente |
+| HARD-015 | P1 | Chave de desenvolvimento não pode contornar rate limit de login em produção |
+| HARD-016 | P1 | Falhas inesperadas não expõem detalhes internos nos logs de homologação/produção |
 
 ## Arquitetura consolidada
 

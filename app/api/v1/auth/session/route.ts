@@ -14,7 +14,10 @@ function correlationId(request: Request): string {
 }
 
 export const POST = withApiHandler(async (request) => {
-  const clientKey = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-nexact-development-subject") ?? "unknown";
+  const config = getConfig();
+  const clientKey = request.headers.get("cf-connecting-ip")
+    ?? (config.environment === "development" ? request.headers.get("x-nexact-development-subject") : null)
+    ?? "unknown";
   await enforceRateLimit(await getRuntimeDatabase(), "auth.login", clientKey, 10, 60);
   const body = (await request.json().catch(() => null)) as
     | { device?: { fingerprint?: string; platform?: string; clientName?: string; approximateLocation?: string } }
@@ -30,7 +33,7 @@ export const POST = withApiHandler(async (request) => {
     { fingerprint, platform, clientName, approximateLocation },
     correlationId(request),
   );
-  const secure = getConfig().environment !== "development";
+  const secure = config.environment !== "development";
   const response = ok({ session: result.session }, request, { status: 201 });
   response.headers.append("set-cookie", createSessionCookie(result.rawToken, secure));
   return response;
