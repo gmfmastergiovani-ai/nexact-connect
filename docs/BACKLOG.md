@@ -1,6 +1,6 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 1.4.0 · Data-base: 2026-08-10
+Versão: 1.5.0 · Data-base: 2026-08-10
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
@@ -95,6 +95,8 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | COM-012 | P1 | 02 | Bloqueado | Definir retenção e expurgo de notificações com DPO/LGPD |
 | COM-013 | P2 | 02 | Refinar | Implementar providers Web Push, mobile, desktop e e-mail conforme estratégia corporativa |
 | COM-005 | P2 | 02 | Concluído | Busca básica de mensagens limitada às conversas do participante |
+| COM-014 | P1 | 02 | Concluído | Pesquisa transversal com seis providers, autorização pré-ranking, filtros e paginação |
+| COM-015 | P2 | 02 | Refinar | Evoluir relevância com stemming, tolerância a erros e sinônimos quando métricas justificarem |
 | COM-007 | P1 | 02 | Concluído | Participantes, não lidas, recibos de leitura e indicador de digitação para DMs |
 | COM-008 | P1 | 02 | Concluído | Grupos, memberships, convites, papéis, administração e isolamento contextual |
 | COM-009 | P2 | 02 | Refinar | Transferência de propriedade de grupo com aceite, auditoria e recuperação |
@@ -149,6 +151,7 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | PERF-001 | P1 | 02 | Refinar | Budgets de latência/carga e dataset sintético representativo |
 | PERF-002 | P2 | 03 | Refinar | Plano de particionamento baseado em métricas reais |
 | PERF-003 | P2 | 05 | Refinar | Cache tenant-aware com invalidação e testes de vazamento |
+| PERF-004 | P1 | 02 | Refinar | Executar carga de pesquisa com dataset representativo e avaliar índice dedicado |
 | DEBT-001 | P2 | contínua | Refinar | Budget de manutenção, dependências e remoção de flags |
 | DEBT-002 | P2 | contínua | Refinar | Dashboard de dívida com owner, custo e prazo |
 
@@ -160,3 +163,4 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 - 1.2.1 — Dependências Cloudflare, `undici` e `nanoid` atualizadas; advisories sem correção de `image-size` classificados em SEC-015.
 - 1.3.0 — NEX-CON-12: arquivos contextuais concluídos; scan corporativo e reconciliação registrados.
 - 1.4.0 — NEX-CON-13: eventos, preferências e Central de Notificações in-app concluídos; relay assíncrono e retenção registrados.
+- 1.5.0 — NEX-CON-14: pesquisa transversal autorizada, responsiva e paginada concluída; evolução de relevância e carga registradas.

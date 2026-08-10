@@ -1,15 +1,15 @@
 # Painel Executivo — NEXACT Connect
 
-Atualizado em: 2026-08-10 após NEX-CON-13
+Atualizado em: 2026-08-10 após NEX-CON-14
 
 ## Status geral
 
 - Fase atual: 02 — Comunicação
 - Sprint atual: Sprint 06 — Notificações e pesquisa transversal
-- Prompt atual: NEX-CON-13 — Notificações (concluído)
+- Prompt atual: NEX-CON-14 — Pesquisa (concluído)
 - Conclusão da Fase 01: 100% (5/5 prompts)
-- Conclusão da Fase 02: 71% (5/7 prompts, incluindo hardening)
-- Conclusão macro estimada do projeto: 21% (Fases 00 e 01 + cinco entregas da Fase 02)
+- Conclusão da Fase 02: 86% (6/7 prompts, incluindo hardening)
+- Conclusão macro estimada do projeto: 22% (Fases 00 e 01 + seis entregas da Fase 02)
 
 ## Roadmap
 
@@ -40,7 +40,7 @@ Atualizado em: 2026-08-10 após NEX-CON-13
 |---|---|---|---|---:|
 | 04 | Comunicação privada e fundação realtime | 10 | Concluída | 100% |
 | 05 | Colaboração em grupos e arquivos | 11, 12 | Concluída | 100% |
-| 06 | Notificações e pesquisa transversal | 13, 14 | Em execução | 50% |
+| 06 | Notificações e pesquisa transversal | 13, 14 | Concluída | 100% |
 
 ## Prompts
 
@@ -54,7 +54,7 @@ Atualizado em: 2026-08-10 após NEX-CON-13
 - ✅ NEX-CON-11 — Grupos
 - ✅ NEX-CON-12 — Compartilhamento de Arquivos
 - ✅ NEX-CON-13 — Notificações
-- ⏳ NEX-CON-14 — Pesquisa
+- ✅ NEX-CON-14 — Pesquisa
 
 ## Backlog e riscos
 
@@ -67,16 +67,17 @@ Atualizado em: 2026-08-10 após NEX-CON-13
 - Risco: mensagens privadas exigem política de retenção, abuso e resposta a incidentes antes de beta.
 - Risco: relay síncrono de notificações deverá migrar para fila/worker antes de alta escala.
 - Dependência externa: retenção de notificações e canais push/e-mail dependem de DPO e infraestrutura corporativa.
+- Melhoria: medir pesquisa com dataset representativo e avaliar índice dedicado somente por evidência.
 - Resolvido: auditoria npm completa, inclusive tooling, sem vulnerabilidades conhecidas.
 - Melhoria: adicionar OpenTelemetry/exportadores quando o destino corporativo for definido.
 
 ## Indicadores
 
-- Prompts concluídos no projeto: 15 (NEX-CON-00 a 13 + 10A)
-- Prompts conhecidos restantes até NEX-CON-14A: 2
+- Prompts concluídos no projeto: 16 (NEX-CON-00 a 14 + 10A)
+- Prompts conhecidos restantes até NEX-CON-14A: 1
 - Quality gate: lint, tipagem, arquitetura, documentação, segurança, build, testes e performance
 - Erros críticos conhecidos na implementação: 0
 
 ## Próximo passo
 
-Executar NEX-CON-14 — Pesquisa transversal e contextual.
+Executar NEX-CON-14A — Sprint de consolidação e hardening da Fase 02.

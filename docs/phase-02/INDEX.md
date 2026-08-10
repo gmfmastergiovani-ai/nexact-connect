@@ -10,7 +10,7 @@ Data-base: 2026-08-10
 | NEX-CON-11 | Grupos | Concluído |
 | NEX-CON-12 | Compartilhamento de Arquivos | Concluído |
 | NEX-CON-13 | Notificações | Concluído |
-| NEX-CON-14 | Pesquisa | Pendente |
+| NEX-CON-14 | Pesquisa | Concluído |
 | NEX-CON-14A | Sprint de Consolidação | Pendente |
 
-NEX-CON-13 foi concluído com eventos idempotentes, preferências e Central in-app. O próximo prompt é NEX-CON-14.
+NEX-CON-14 foi concluído com seis providers autorizados, busca global responsiva e regressão crítica de isolamento. O próximo prompt é NEX-CON-14A.

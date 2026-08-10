@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, ChevronDown, CircleHelp, Files, FolderKanban, Gauge, LayoutGrid, MessageCircle, Moon, Search, Settings, ShieldCheck, Sparkles, Sun, UsersRound } from "lucide-react";
+import { Building2, ChevronDown, CircleHelp, Files, FolderKanban, Gauge, LayoutGrid, MessageCircle, Moon, Settings, ShieldCheck, Sparkles, Sun, UsersRound } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { api } from "@/app/lib/client-api";
 import { NotificationCenter } from "@/app/components/notifications/NotificationCenter";
+import { GlobalSearch } from "@/app/components/search/GlobalSearch";
 
 const navigation = [
   { href: "/", label: "Dashboard", icon: Gauge },
@@ -79,11 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="main-column">
         <header className="topbar">
           <Link href="/" className="mobile-brand"><span className="brand-mark">NX</span><span>Connect</span></Link>
-          <label className="global-search">
-            <Search size={18} aria-hidden="true" />
-            <input type="search" placeholder="Buscar pessoas, projetos e conversas" aria-label="Buscar na plataforma" />
-            <span className="shortcut">⌘ K</span>
-          </label>
+          <GlobalSearch />
           <div className="top-actions">
             <button className="icon-button" type="button" onClick={toggleTheme} aria-label={dark ? "Ativar tema claro" : "Ativar tema escuro"}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>
             <button className="icon-button" type="button" aria-label="Ajuda"><CircleHelp size={18} /></button>
