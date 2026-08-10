@@ -456,12 +456,37 @@ export const logicalFiles = sqliteTable(
     createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
     updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
     deletedAt: text("deleted_at"),
+    cloudSpaceId: text("cloud_space_id"),
+    currentObjectId: text("current_object_id"),
+    version: integer("version").notNull().default(1),
   },
   (table) => [
     uniqueIndex("uq_logical_files_storage_key").on(table.storageKey),
     index("idx_logical_files_owner_status_created").on(table.ownerUserId, table.status, table.createdAt),
     index("idx_logical_files_checksum").on(table.checksumSha256),
   ],
+);
+
+export const cloudSpaces = sqliteTable(
+  "cloud_spaces",
+  {
+    id: text("id").primaryKey(), scopeType: text("scope_type").notNull(), scopeId: text("scope_id").notNull(),
+    product: text("product").notNull(), name: text("name").notNull(), quotaBytes: integer("quota_bytes").notNull(),
+    usedBytes: integer("used_bytes").notNull().default(0), status: text("status").notNull().default("active"),
+    version: integer("version").notNull().default(1), createdAt: text("created_at").notNull(), updatedAt: text("updated_at").notNull(),
+  },
+  table => [uniqueIndex("uq_cloud_spaces_scope_product").on(table.scopeType,table.scopeId,table.product),index("idx_cloud_spaces_scope_status").on(table.scopeType,table.scopeId,table.status)],
+);
+
+export const cloudObjects = sqliteTable(
+  "cloud_objects",
+  {
+    id:text("id").primaryKey(), cloudSpaceId:text("cloud_space_id").notNull().references(()=>cloudSpaces.id,{onDelete:"restrict"}),
+    provider:text("provider").notNull(), storageKey:text("storage_key").notNull(), sizeBytes:integer("size_bytes").notNull(),
+    checksumSha256:text("checksum_sha256").notNull(), mimeType:text("mime_type").notNull(), status:text("status").notNull().default("active"),
+    createdByUserId:text("created_by_user_id").notNull().references(()=>userProfiles.id,{onDelete:"restrict"}), createdAt:text("created_at").notNull(), deletedAt:text("deleted_at"),
+  },
+  table=>[uniqueIndex("uq_cloud_objects_provider_key").on(table.provider,table.storageKey),index("idx_cloud_objects_space_status_created").on(table.cloudSpaceId,table.status,table.createdAt),index("idx_cloud_objects_checksum").on(table.checksumSha256)],
 );
 
 export const fileLinks = sqliteTable(

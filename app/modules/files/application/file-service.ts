@@ -1,7 +1,8 @@
 import { NotFoundError, ValidationError } from "@/app/core/http/errors";
 import type { FileContextType, ValidatedUpload } from "../domain/file";
-import type { FileMetadataRepositoryPort, FileStoragePort } from "./ports";
+import type { FileMetadataRepositoryPort } from "./ports";
 import { event, type EventPublisherPort } from "@/app/core/events/domain-event";
+import type { CloudService } from "@/app/modules/cloud/application/cloud-service";
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const MIME_BY_EXTENSION: Record<string, string> = {
@@ -38,21 +39,19 @@ async function validateFile(file: File): Promise<ValidatedUpload> {
 }
 
 export class FileService {
-  constructor(private readonly repository: FileMetadataRepositoryPort, private readonly storage: FileStoragePort, private readonly events?:EventPublisherPort) {}
+  constructor(private readonly repository: FileMetadataRepositoryPort, private readonly cloud: CloudService, private readonly events?:EventPublisherPort) {}
 
   async upload(userId: string, contextType: FileContextType, contextId: string, file: File, correlationId: string) {
     if (!(["project", "conversation", "group"] as string[]).includes(contextType) || !contextId) throw new ValidationError("Contexto de arquivo inválido");
     await this.repository.authorizeContext(userId, contextType, contextId);
     const upload = await validateFile(file);
-    const now = new Date();
-    const storageKey = `files/${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, "0")}/${crypto.randomUUID()}.${upload.extension}`;
-    await this.storage.put(storageKey, upload);
+    const object=await this.cloud.store(userId,upload,correlationId);
     try {
-      const created=await this.repository.create(userId, contextType, contextId, upload, this.storage.provider, storageKey, correlationId);
+      const created=await this.repository.create(userId, contextType, contextId, upload, object, correlationId);
       await this.events?.publish(event({id:`FileShared:${created.id}`,type:"FileShared",aggregateId:created.id,actorUserId:userId,correlationId,contextType,contextId}));
       return created;
     } catch (error) {
-      await this.storage.delete(storageKey).catch(() => undefined);
+      await this.cloud.remove(object.id,userId,correlationId).catch(() => undefined);
       throw error;
     }
   }
@@ -68,8 +67,7 @@ export class FileService {
   async download(fileId: string, userId: string, correlationId: string) {
     const file = await this.repository.findAuthorized(fileId, userId);
     if (!file) throw new NotFoundError("File");
-    const object = await this.storage.get(file.storageKey);
-    if (!object) throw new NotFoundError("File content");
+    const {stored:object} = await this.cloud.get(file.currentObjectId);
     await this.repository.recordDownload(fileId, userId, correlationId);
     return { file, object };
   }
@@ -77,7 +75,7 @@ export class FileService {
   async remove(fileId: string, userId: string, correlationId: string) {
     const file = await this.repository.softDelete(fileId, userId, correlationId);
     await this.events?.publish(event({id:`FileRemoved:${correlationId}`,type:"FileRemoved",aggregateId:fileId,actorUserId:userId,correlationId,contextType:file.contextType,contextId:file.contextId}));
-    await this.storage.delete(file.storageKey);
+    await this.cloud.remove(file.currentObjectId,userId,correlationId);
     return { id: file.id, deleted: true as const };
   }
 }

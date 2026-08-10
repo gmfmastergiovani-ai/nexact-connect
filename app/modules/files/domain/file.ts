@@ -12,6 +12,7 @@ export interface LogicalFileView {
   checksumSha256: string;
   storageProvider: string;
   storageKey: string;
+  currentObjectId: string;
   contextType: FileContextType;
   contextId: string;
   createdAt: string;

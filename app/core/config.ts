@@ -6,6 +6,7 @@ export interface AppConfig {
   appVersion: string;
   environment: AppEnvironment;
   logLevel: LogLevel;
+  cloud: { defaultQuotaBytes: number };
   nexactId: {
     issuer: string;
     audience: string;
@@ -67,12 +68,15 @@ export function loadConfig(
   if (!Number.isInteger(clockToleranceSeconds) || clockToleranceSeconds < 0 || clockToleranceSeconds > 120) {
     throw new Error("NEXACT_ID_CLOCK_TOLERANCE_SECONDS must be an integer between 0 and 120");
   }
+  const defaultQuotaBytes = Number(source.NEXACT_CLOUD_DEFAULT_QUOTA_BYTES ?? String(1024 * 1024 * 1024));
+  if (!Number.isSafeInteger(defaultQuotaBytes) || defaultQuotaBytes < 20 * 1024 * 1024) throw new Error("NEXACT_CLOUD_DEFAULT_QUOTA_BYTES must be an integer of at least 20 MiB");
 
   return Object.freeze({
     appName: source.NEXACT_APP_NAME ?? "nexact-connect",
     appVersion: source.NEXACT_APP_VERSION ?? "0.1.0",
     environment: environment as AppEnvironment,
     logLevel: logLevel as LogLevel,
+    cloud: { defaultQuotaBytes },
     nexactId: {
       issuer: issuerUrl.href.replace(/\/$/, ""),
       audience: source.NEXACT_ID_AUDIENCE ?? "nexact-connect",

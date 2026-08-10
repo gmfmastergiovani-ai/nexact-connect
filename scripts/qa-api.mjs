@@ -44,6 +44,9 @@ const aliceSession = await alice.login();
 const bobSession = await bob.login();
 await outsider.login();
 assert.ok(aliceSession.session.userId && bobSession.session.userId);
+const initialCloudUsage = await alice.call("/api/v1/cloud/usage");
+assert.equal(initialCloudUsage.space.scopeType, "user");
+assert.ok(initialCloudUsage.space.quotaBytes >= 20 * 1024 * 1024);
 for (const path of ["/api/v1/conversations", "/api/v1/groups", "/api/v1/files", "/api/v1/notifications", "/api/v1/projects", "/api/v1/search?q=hardening", "/api/v1/users?query=qa", "/api/v1/me/profile"]) {
   assert.equal((await anonymous.raw(path)).response.status, 401, `anonymous access to ${path}`);
 }
@@ -120,6 +123,7 @@ uploadForm.set("contextId", groupId);
 uploadForm.set("file", new File([`arquivo-${suffix}`], `evidencia-${suffix}.txt`, { type: "text/plain" }));
 const uploaded = await alice.call("/api/v1/files", { method: "POST", body: uploadForm });
 assert.equal(uploaded.file.contextId, groupId);
+assert.ok((await alice.call("/api/v1/cloud/usage")).space.usedBytes >= uploaded.file.sizeBytes);
 assert.ok((await bob.call("/api/v1/notifications")).items.some((item) => item.type === "FileShared" && item.contextId === groupId));
 const bobFiles = await bob.call(`/api/v1/files?contextType=group&contextId=${groupId}`);
 assert.ok(bobFiles.files.some((item) => item.id === uploaded.file.id));

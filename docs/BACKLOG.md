@@ -1,6 +1,6 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 1.7.0 · Data-base: 2026-08-10
+Versão: 1.8.0 · Data-base: 2026-08-10
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
@@ -114,8 +114,8 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 
 | ID | Pri. | Fase | Estado | Item / aceite resumido |
 |---|---|---:|---|---|
-| CLD-001 | P1 | 03 | Refinar | Contrato NEXACT Cloud, mocks, eventos e reconciliação |
-| CLD-002 | P1 | 03 | Em andamento | Arquivo lógico e objeto privado concluídos; versões imutáveis e URLs temporárias permanecem |
+| CLD-001 | P1 | 03 | Concluído | Cloud Core, espaço, quota, contrato de provider e integração progressiva com Files implementados |
+| CLD-002 | P1 | 03 | Em andamento | Arquivo lógico e objeto privado separados; versões imutáveis permanecem no NEX-CON-17 |
 | CLD-003 | P1 | 03 | Refinar | Lifecycle, quotas, custo, backup e restore de objetos |
 | CLD-004 | P1 | 03 | Refinar | Compartilhamento externo revogável, expirável e auditado |
 | CLD-005 | P1 | 03 | Refinar | Reconciliar metadados D1 e objetos, remover órfãos e alertar divergências |
@@ -168,3 +168,4 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 - 1.5.0 — NEX-CON-14: pesquisa transversal autorizada, responsiva e paginada concluída; evolução de relevância e carga registradas.
 - 1.6.0 — NEX-CON-14A: isolamento pós-membership, lifecycle de conversas, paginação, rate limits, realtime adaptativo, threat model e dependências consolidados.
 - 1.7.0 — Hardening contínuo: integridade de mutações, limites de payload, cabeçalhos defensivos, rate limit de login e disclosure de falhas reforçados.
+- 1.8.0 — NEX-CON-15: Cloud Core, espaços, quotas, objetos físicos, provider R2 e migração do fluxo Files concluídos.

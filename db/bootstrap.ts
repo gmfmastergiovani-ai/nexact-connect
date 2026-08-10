@@ -17,6 +17,10 @@ async function initialize(connection: D1Database): Promise<void> {
   if (conversationColumns.results.length > 0 && !conversationColumns.results.some((column) => column.name === "status")) {
     await connection.prepare("ALTER TABLE conversations ADD status TEXT DEFAULT 'active' NOT NULL").run();
   }
+  const fileColumns = await connection.prepare("PRAGMA table_info(logical_files)").all<{ name: string }>();
+  for (const [name, definition] of [["cloud_space_id","TEXT"],["current_object_id","TEXT"],["version","INTEGER DEFAULT 1 NOT NULL"]] as const) {
+    if (fileColumns.results.length > 0 && !fileColumns.results.some(column=>column.name===name)) await connection.prepare(`ALTER TABLE logical_files ADD ${name} ${definition}`).run();
+  }
   await connection.batch([
     connection.prepare(`CREATE TABLE IF NOT EXISTS user_profiles (
       id TEXT PRIMARY KEY NOT NULL,
@@ -291,10 +295,26 @@ async function initialize(connection: D1Database): Promise<void> {
       original_name TEXT NOT NULL, display_name TEXT NOT NULL, mime_type TEXT NOT NULL, extension TEXT NOT NULL,
       size_bytes INTEGER NOT NULL, checksum_sha256 TEXT NOT NULL, storage_provider TEXT DEFAULT 'r2' NOT NULL,
       storage_key TEXT NOT NULL UNIQUE, status TEXT DEFAULT 'active' NOT NULL,
-      created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL, deleted_at TEXT
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL, deleted_at TEXT,
+      cloud_space_id TEXT, current_object_id TEXT, version INTEGER DEFAULT 1 NOT NULL
     )`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_logical_files_owner_status_created ON logical_files (owner_user_id,status,created_at)`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_logical_files_checksum ON logical_files (checksum_sha256)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS cloud_spaces (
+      id TEXT PRIMARY KEY NOT NULL, scope_type TEXT NOT NULL, scope_id TEXT NOT NULL, product TEXT NOT NULL,
+      name TEXT NOT NULL, quota_bytes INTEGER NOT NULL, used_bytes INTEGER DEFAULT 0 NOT NULL,
+      status TEXT DEFAULT 'active' NOT NULL, version INTEGER DEFAULT 1 NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+      UNIQUE(scope_type,scope_id,product)
+    )`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_cloud_spaces_scope_status ON cloud_spaces (scope_type,scope_id,status)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS cloud_objects (
+      id TEXT PRIMARY KEY NOT NULL, cloud_space_id TEXT NOT NULL REFERENCES cloud_spaces(id) ON DELETE RESTRICT,
+      provider TEXT NOT NULL, storage_key TEXT NOT NULL, size_bytes INTEGER NOT NULL, checksum_sha256 TEXT NOT NULL,
+      mime_type TEXT NOT NULL, status TEXT DEFAULT 'active' NOT NULL, created_by_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT,
+      created_at TEXT NOT NULL, deleted_at TEXT, UNIQUE(provider,storage_key)
+    )`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_cloud_objects_space_status_created ON cloud_objects (cloud_space_id,status,created_at)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_cloud_objects_checksum ON cloud_objects (checksum_sha256)`),
     connection.prepare(`CREATE TABLE IF NOT EXISTS file_links (
       id TEXT PRIMARY KEY NOT NULL, file_id TEXT NOT NULL REFERENCES logical_files(id) ON DELETE CASCADE,
       context_type TEXT NOT NULL, context_id TEXT NOT NULL,
@@ -310,6 +330,19 @@ async function initialize(connection: D1Database): Promise<void> {
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_notifications_recipient_created ON notifications (recipient_user_id,created_at)`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_notifications_recipient_read ON notifications (recipient_user_id,read_at)`),
     connection.prepare(`CREATE TABLE IF NOT EXISTS notification_preferences (user_id TEXT PRIMARY KEY NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,messages INTEGER DEFAULT 1 NOT NULL,groups INTEGER DEFAULT 1 NOT NULL,mentions INTEGER DEFAULT 1 NOT NULL,files INTEGER DEFAULT 1 NOT NULL,invitations INTEGER DEFAULT 1 NOT NULL,administrative INTEGER DEFAULT 1 NOT NULL,in_app INTEGER DEFAULT 1 NOT NULL,push INTEGER DEFAULT 0 NOT NULL,email INTEGER DEFAULT 0 NOT NULL,desktop INTEGER DEFAULT 0 NOT NULL,mobile INTEGER DEFAULT 0 NOT NULL,updated_at TEXT NOT NULL)`),
+  ]);
+  const migratedAt=new Date().toISOString();
+  await connection.batch([
+    connection.prepare(`INSERT INTO cloud_spaces (id,scope_type,scope_id,product,name,quota_bytes,used_bytes,status,version,created_at,updated_at)
+      SELECT 'legacy-space-'||owner_user_id,'user',owner_user_id,'connect','Meu NEXACT Cloud',1073741824,0,'active',1,?,?
+      FROM logical_files GROUP BY owner_user_id ON CONFLICT(scope_type,scope_id,product) DO NOTHING`).bind(migratedAt,migratedAt),
+    connection.prepare(`INSERT INTO cloud_objects (id,cloud_space_id,provider,storage_key,size_bytes,checksum_sha256,mime_type,status,created_by_user_id,created_at,deleted_at)
+      SELECT 'legacy-object-'||lf.id,cs.id,lf.storage_provider,lf.storage_key,lf.size_bytes,lf.checksum_sha256,lf.mime_type,
+        CASE WHEN lf.status='active' THEN 'active' ELSE 'deleted' END,lf.owner_user_id,lf.created_at,lf.deleted_at
+      FROM logical_files lf JOIN cloud_spaces cs ON cs.scope_type='user' AND cs.scope_id=lf.owner_user_id AND cs.product='connect'
+      WHERE lf.current_object_id IS NULL ON CONFLICT(provider,storage_key) DO NOTHING`),
+    connection.prepare(`UPDATE logical_files SET cloud_space_id=(SELECT cloud_space_id FROM cloud_objects WHERE storage_key=logical_files.storage_key),current_object_id=(SELECT id FROM cloud_objects WHERE storage_key=logical_files.storage_key) WHERE current_object_id IS NULL`),
+    connection.prepare(`UPDATE cloud_spaces SET used_bytes=COALESCE((SELECT SUM(size_bytes) FROM cloud_objects WHERE cloud_space_id=cloud_spaces.id AND status='active'),0),updated_at=?`).bind(migratedAt),
   ]);
   await connection.prepare("PRAGMA optimize").run();
 }

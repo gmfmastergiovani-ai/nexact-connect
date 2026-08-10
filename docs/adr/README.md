@@ -21,5 +21,6 @@
 | [ADR-0017](ADR-0017-ARQUIVO-LOGICO-E-STORAGE-PORT.md) | Arquivo lógico e storage privado por porta | Aceita |
 | [ADR-0018](ADR-0018-EVENTO-NOTIFICACAO-DELIVERY.md) | Separação entre evento, notificação e canal | Aceita |
 | [ADR-0019](ADR-0019-PESQUISA-POR-PROVIDERS-AUTORIZADOS.md) | Pesquisa por providers autorizados | Aceita |
+| [ADR-0020](ADR-0020-NEXACT-CLOUD-CORE.md) | Cloud Core, espaços e objetos físicos | Aceita |
 
 ADRs são imutáveis após aceitos. Uma decisão substituída recebe novo ADR e referência explícita ao anterior.

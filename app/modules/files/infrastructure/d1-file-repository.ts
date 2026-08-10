@@ -5,6 +5,7 @@ import type { FileContextType, LogicalFileView, ValidatedUpload } from "../domai
 const SELECT_FILE = `SELECT lf.id,lf.owner_user_id AS ownerUserId,u.display_name AS ownerName,lf.original_name AS originalName,
   lf.display_name AS displayName,lf.mime_type AS mimeType,lf.extension,lf.size_bytes AS sizeBytes,
   lf.checksum_sha256 AS checksumSha256,lf.storage_provider AS storageProvider,lf.storage_key AS storageKey,
+  lf.current_object_id AS currentObjectId,
   fl.context_type AS contextType,fl.context_id AS contextId,lf.created_at AS createdAt
   FROM logical_files lf JOIN user_profiles u ON u.id=lf.owner_user_id
   JOIN file_links fl ON fl.file_id=lf.id AND fl.deleted_at IS NULL`;
@@ -23,12 +24,12 @@ export class D1FileRepository implements FileMetadataRepositoryPort {
     if (!allowed) throw new ForbiddenError();
   }
 
-  async create(userId: string, contextType: FileContextType, contextId: string, upload: ValidatedUpload, storageProvider: string, storageKey: string, correlationId: string) {
+  async create(userId: string, contextType: FileContextType, contextId: string, upload: ValidatedUpload, object: { id:string; cloudSpaceId:string; provider:string; storageKey:string }, correlationId: string) {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
     await this.db.batch([
-      this.db.prepare(`INSERT INTO logical_files (id,owner_user_id,original_name,display_name,mime_type,extension,size_bytes,checksum_sha256,storage_provider,storage_key,created_at,updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`).bind(id,userId,upload.originalName,upload.displayName,upload.mimeType,upload.extension,upload.bytes.byteLength,upload.checksumSha256,storageProvider,storageKey,now,now),
+      this.db.prepare(`INSERT INTO logical_files (id,owner_user_id,original_name,display_name,mime_type,extension,size_bytes,checksum_sha256,storage_provider,storage_key,cloud_space_id,current_object_id,version,created_at,updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)`).bind(id,userId,upload.originalName,upload.displayName,upload.mimeType,upload.extension,upload.bytes.byteLength,upload.checksumSha256,object.provider,object.storageKey,object.cloudSpaceId,object.id,now,now),
       this.db.prepare(`INSERT INTO file_links (id,file_id,context_type,context_id,created_by_user_id,created_at) VALUES (?,?,?,?,?,?)`)
         .bind(crypto.randomUUID(),id,contextType,contextId,userId,now),
       this.audit(userId,"file.uploaded",id,correlationId,{ contextType, contextId, sizeBytes: upload.bytes.byteLength }),

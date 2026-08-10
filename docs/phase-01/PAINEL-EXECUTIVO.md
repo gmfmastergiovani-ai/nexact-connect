@@ -1,22 +1,23 @@
 # Painel Executivo — NEXACT Connect
 
-Atualizado em: 2026-08-10 após NEX-CON-14A
+Atualizado em: 2026-08-10 após NEX-CON-15
 
 ## Status geral
 
-- Fase atual: 02 — Comunicação
-- Sprint atual: Sprint 07 — Consolidação da Comunicação
-- Prompt atual: NEX-CON-14A — Sprint de Consolidação (concluído)
+- Fase atual: 03 — NEXACT Cloud
+- Sprint atual: Sprint 08 — Fundação Cloud
+- Prompt atual: NEX-CON-15 — Cloud Core (concluído)
 - Conclusão da Fase 01: 100% (5/5 prompts)
 - Conclusão da Fase 02: 100% (7/7 prompts, incluindo hardening)
-- Conclusão macro estimada do projeto: 25% (Fases 00, 01 e 02 concluídas)
+- Conclusão da Fase 03: 17% (1/6 prompts)
+- Conclusão macro estimada do projeto: 27%
 
 ## Roadmap
 
 - ✅ Fase 00 — Planejamento Estratégico
 - ✅ Fase 01 — Fundação da Plataforma
 - ✅ Fase 02 — Comunicação
-- ⏳ Fase 03 — NEXACT Cloud
+- 🔄 Fase 03 — NEXACT Cloud
 - ⏳ Fase 04 — Comunidades
 - ⏳ Fase 05 — Projetos e Workspaces
 - ⏳ Fase 06 — Contexto Técnico
@@ -57,6 +58,12 @@ Atualizado em: 2026-08-10 após NEX-CON-14A
 - ✅ NEX-CON-13 — Notificações
 - ✅ NEX-CON-14 — Pesquisa
 - ✅ NEX-CON-14A — Sprint de Consolidação
+- ✅ NEX-CON-15 — NEXACT Cloud Core e Armazenamento
+- ⏳ NEX-CON-16 — Organização de Arquivos e Pastas
+- ⏳ NEX-CON-17 — Versionamento e Histórico
+- ⏳ NEX-CON-18 — Sincronização e Integridade
+- ⏳ NEX-CON-19 — Compartilhamento e Controle de Acesso
+- ⏳ NEX-CON-19A — Sprint de Consolidação
 
 ## Backlog e riscos
 
@@ -76,11 +83,11 @@ Atualizado em: 2026-08-10 após NEX-CON-14A
 
 ## Indicadores
 
-- Prompts concluídos no projeto: 17 (NEX-CON-00 a 14A, incluindo 10A)
-- Prompts conhecidos restantes até NEX-CON-14A: 0
+- Prompts concluídos no projeto: 18
+- Prompts restantes na Fase 03: 5
 - Quality gate: lint, tipagem, arquitetura, documentação, segurança, build, testes e performance
 - Erros críticos conhecidos na implementação: 0
 
 ## Próximo passo
 
-Aguardar análise externa. Não iniciar a Fase 03 sem o respectivo Prompt Mestre.
+Executar NEX-CON-16 — Organização de Arquivos e Pastas.

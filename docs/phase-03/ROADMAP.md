@@ -1,0 +1,10 @@
+# Roadmap — Fase 03
+
+| Prompt | Objetivo | Estado |
+|---|---|---|
+| NEX-CON-15 | Core, providers, objetos, quotas e integração Connect | Concluído |
+| NEX-CON-16 | Pastas, organização, pesquisa e lixeira | Pendente |
+| NEX-CON-17 | Versões, histórico e restauração | Pendente |
+| NEX-CON-18 | Sincronização, conflitos e reconciliação | Pendente |
+| NEX-CON-19 | ACL e compartilhamento controlado | Pendente |
+| NEX-CON-19A | Hardening e encerramento | Pendente |
