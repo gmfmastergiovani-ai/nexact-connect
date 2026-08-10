@@ -7,4 +7,6 @@
 | NEX-CON-17 | Versões, histórico e restauração | Concluído |
 | NEX-CON-18 | Sincronização, conflitos e reconciliação | Concluído |
 | NEX-CON-19 | ACL e compartilhamento controlado | Concluído |
-| NEX-CON-19A | Hardening e encerramento | Pendente |
+| NEX-CON-19A | Hardening e encerramento | Concluído |
+
+Fase encerrada em 2026-08-10. Próxima fase não iniciada.

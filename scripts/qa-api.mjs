@@ -81,6 +81,12 @@ assert.equal((await bob.raw(`/api/v1/cloud/files/${cloudUploaded.file.id}/conten
 assert.equal((await outsider.raw(`/api/v1/cloud/files/${cloudUploaded.file.id}/content`)).response.status, 404);
 await alice.call(`/api/v1/cloud/shares/${cloudShare.share.id}`, { method: "DELETE" });
 assert.equal((await bob.raw(`/api/v1/cloud/files/${cloudUploaded.file.id}/content`)).response.status, 404);
+assert.equal((await bob.raw(`/api/v1/cloud/shares/${cloudShare.share.id}`, { method: "DELETE" })).response.status, 404);
+assert.equal((await alice.raw(`/api/v1/cloud/files/${cloudUploaded.file.id}/shares`, { method: "POST", body: JSON.stringify({ granteeUserId: bobSession.session.userId, permission: "download", expiresAt: new Date(Date.now() - 1000).toISOString() }) })).response.status, 400);
+const viewShare = await alice.call(`/api/v1/cloud/files/${cloudUploaded.file.id}/shares`, { method: "POST", body: JSON.stringify({ granteeUserId: bobSession.session.userId, permission: "view" }) });
+assert.ok((await bob.call("/api/v1/cloud/shared")).files.some(item => item.id === cloudUploaded.file.id));
+assert.equal((await bob.raw(`/api/v1/cloud/files/${cloudUploaded.file.id}/content`)).response.status, 404);
+await alice.call(`/api/v1/cloud/shares/${viewShare.share.id}`, { method: "DELETE" });
 await alice.call(`/api/v1/cloud/folders/${cloudFolder.folder.id}`, { method: "PATCH", body: JSON.stringify({ action: "trash" }) });
 assert.ok((await alice.call("/api/v1/cloud/files?folderId=&trash=true")).folders.some(item => item.id === cloudFolder.folder.id));
 await alice.call(`/api/v1/cloud/folders/${cloudFolder.folder.id}`, { method: "PATCH", body: JSON.stringify({ action: "restore" }) });

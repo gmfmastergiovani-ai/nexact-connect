@@ -1,6 +1,6 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 2.2.0 · Data-base: 2026-08-10
+Versão: 2.3.0 · Data-base: 2026-08-10
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
@@ -174,3 +174,4 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 - 2.0.0 — NEX-CON-17: versões imutáveis, concorrência otimista, histórico e restauração não destrutiva concluídos.
 - 2.1.0 — NEX-CON-18: sync idempotente, conflitos otimistas e reconciliação D1–R2 concluídos.
 - 2.2.0 — NEX-CON-19: ACL lógica e compartilhamento direto revogável/expirável concluídos.
+- 2.3.0 — NEX-CON-19A: threat model, matriz negativa, gate e documentação final da Fase 03 consolidados.

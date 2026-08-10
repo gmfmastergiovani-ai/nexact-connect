@@ -8,6 +8,7 @@ const conversationRepository = await readFile("app/modules/conversations/infrast
 const searchProviders = await readFile("app/modules/search/infrastructure/database-search-providers.ts", "utf8");
 const fileService = await readFile("app/modules/files/application/file-service.ts", "utf8");
 const cloudUploadPolicy = await readFile("app/modules/cloud/application/upload-policy.ts", "utf8");
+const cloudRepository = await readFile("app/modules/cloud/infrastructure/d1-cloud-repository.ts", "utf8");
 const requestIntegrity = await readFile("app/core/security/request-integrity.ts", "utf8");
 const apiHandler = await readFile("app/core/http/api-handler.ts", "utf8");
 const worker = await readFile("worker/index.ts", "utf8");
@@ -20,6 +21,8 @@ const checks = [
   [conversationRepository.includes("cp.archived_at IS NULL") && conversationRepository.includes("c.status='active'"), "conversation audience isolation"],
   [searchProviders.includes("c.status='active'") && searchProviders.includes("g.status='active'") && searchProviders.includes("p.status='active'"), "search context isolation"],
   [fileService.includes("validateCloudFile") && cloudUploadPolicy.includes("signature(extension,bytes)") && cloudUploadPolicy.includes("checksumSha256"), "centralized upload signature and integrity validation"],
+  [cloudRepository.includes("CLOUD_VERSION_CONFLICT") && cloudRepository.includes("idempotency_key"), "Cloud optimistic concurrency and idempotency"],
+  [cloudRepository.includes("s.revoked_at IS NULL") && cloudRepository.includes("s.expires_at IS NULL OR s.expires_at>?") && cloudRepository.includes('required==="download"'), "Cloud share revocation, expiration and permission enforcement"],
   [requestIntegrity.includes("sec-fetch-site") && requestIntegrity.includes("origin !== target.origin"), "cross-site mutation protection"],
   [requestIntegrity.includes("MAX_API_BODY_BYTES") && requestIntegrity.includes("PayloadTooLargeError"), "API request size guard"],
   [apiHandler.includes("no-store, max-age=0") && apiHandler.includes("safeErrorMessage"), "API cache and failure disclosure hardening"],

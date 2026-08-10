@@ -3,6 +3,8 @@
 ## Sinais vitais
 
 - `GET /api/v1/health`: processo, versão e ambiente;
+- `POST /api/v1/cloud/integrity`: reconciliação autenticada D1–provider; estado `degraded` exige investigação antes de qualquer reparo;
+- retries de mutações Cloud devem reutilizar `clientId` e `idempotencyKey`; conflitos 409 exigem recarregar a versão lógica;
 - `GET /api/v1/ready`: configuração carregada;
 - `x-correlation-id`: chave de busca em logs e auditoria;
 - eventos `request.completed`, `request.failed` e `identity.token.rejected`.
