@@ -47,6 +47,18 @@ assert.ok(aliceSession.session.userId && bobSession.session.userId);
 const initialCloudUsage = await alice.call("/api/v1/cloud/usage");
 assert.equal(initialCloudUsage.space.scopeType, "user");
 assert.ok(initialCloudUsage.space.quotaBytes >= 20 * 1024 * 1024);
+const cloudFolder = await alice.call("/api/v1/cloud/folders", { method: "POST", body: JSON.stringify({ name: `Contratos ${suffix}` }) });
+const cloudChild = await alice.call("/api/v1/cloud/folders", { method: "POST", body: JSON.stringify({ name: "2026", parentFolderId: cloudFolder.folder.id }) });
+assert.equal((await alice.raw(`/api/v1/cloud/folders/${cloudFolder.folder.id}`, { method: "PATCH", body: JSON.stringify({ parentFolderId: cloudChild.folder.id }) })).response.status, 409);
+const cloudForm = new FormData(); cloudForm.set("folderId", cloudFolder.folder.id); cloudForm.set("file", new File([`cloud-${suffix}`], `cloud-${suffix}.txt`, { type: "text/plain" }));
+const cloudUploaded = await alice.call("/api/v1/cloud/files", { method: "POST", body: cloudForm });
+assert.equal(cloudUploaded.file.folderId, cloudFolder.folder.id);
+assert.ok((await alice.call(`/api/v1/cloud/files?folderId=${cloudFolder.folder.id}&q=cloud-${suffix}`)).files.some(item => item.id === cloudUploaded.file.id));
+assert.equal((await outsider.raw(`/api/v1/cloud/files/${cloudUploaded.file.id}/content`)).response.status, 404);
+assert.equal((await alice.raw(`/api/v1/cloud/files/${cloudUploaded.file.id}/content`)).body, `cloud-${suffix}`);
+await alice.call(`/api/v1/cloud/folders/${cloudFolder.folder.id}`, { method: "PATCH", body: JSON.stringify({ action: "trash" }) });
+assert.ok((await alice.call("/api/v1/cloud/files?folderId=&trash=true")).folders.some(item => item.id === cloudFolder.folder.id));
+await alice.call(`/api/v1/cloud/folders/${cloudFolder.folder.id}`, { method: "PATCH", body: JSON.stringify({ action: "restore" }) });
 for (const path of ["/api/v1/conversations", "/api/v1/groups", "/api/v1/files", "/api/v1/notifications", "/api/v1/projects", "/api/v1/search?q=hardening", "/api/v1/users?query=qa", "/api/v1/me/profile"]) {
   assert.equal((await anonymous.raw(path)).response.status, 401, `anonymous access to ${path}`);
 }

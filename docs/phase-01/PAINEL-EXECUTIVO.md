@@ -1,16 +1,16 @@
 # Painel Executivo — NEXACT Connect
 
-Atualizado em: 2026-08-10 após NEX-CON-15
+Atualizado em: 2026-08-10 após NEX-CON-16
 
 ## Status geral
 
 - Fase atual: 03 — NEXACT Cloud
 - Sprint atual: Sprint 08 — Fundação Cloud
-- Prompt atual: NEX-CON-15 — Cloud Core (concluído)
+- Prompt atual: NEX-CON-16 — Organização de Arquivos e Pastas (concluído)
 - Conclusão da Fase 01: 100% (5/5 prompts)
 - Conclusão da Fase 02: 100% (7/7 prompts, incluindo hardening)
-- Conclusão da Fase 03: 17% (1/6 prompts)
-- Conclusão macro estimada do projeto: 27%
+- Conclusão da Fase 03: 33% (2/6 prompts)
+- Conclusão macro estimada do projeto: 29%
 
 ## Roadmap
 
@@ -59,7 +59,7 @@ Atualizado em: 2026-08-10 após NEX-CON-15
 - ✅ NEX-CON-14 — Pesquisa
 - ✅ NEX-CON-14A — Sprint de Consolidação
 - ✅ NEX-CON-15 — NEXACT Cloud Core e Armazenamento
-- ⏳ NEX-CON-16 — Organização de Arquivos e Pastas
+- ✅ NEX-CON-16 — Organização de Arquivos e Pastas
 - ⏳ NEX-CON-17 — Versionamento e Histórico
 - ⏳ NEX-CON-18 — Sincronização e Integridade
 - ⏳ NEX-CON-19 — Compartilhamento e Controle de Acesso
@@ -83,11 +83,11 @@ Atualizado em: 2026-08-10 após NEX-CON-15
 
 ## Indicadores
 
-- Prompts concluídos no projeto: 18
-- Prompts restantes na Fase 03: 5
+- Prompts concluídos no projeto: 19
+- Prompts restantes na Fase 03: 4
 - Quality gate: lint, tipagem, arquitetura, documentação, segurança, build, testes e performance
 - Erros críticos conhecidos na implementação: 0
 
 ## Próximo passo
 
-Executar NEX-CON-16 — Organização de Arquivos e Pastas.
+Executar NEX-CON-17 — Versionamento e Histórico.

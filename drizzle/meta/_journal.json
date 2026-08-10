@@ -71,6 +71,13 @@
       "when": 1786392655316,
       "tag": "0009_tricky_blue_blade",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1786395343935,
+      "tag": "0010_vengeful_spyke",
+      "breakpoints": true
     }
   ]
 }

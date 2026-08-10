@@ -459,11 +459,15 @@ export const logicalFiles = sqliteTable(
     cloudSpaceId: text("cloud_space_id"),
     currentObjectId: text("current_object_id"),
     version: integer("version").notNull().default(1),
+    folderId: text("folder_id"),
+    metadataJson: text("metadata_json").notNull().default("{}"),
+    trashedAt: text("trashed_at"),
   },
   (table) => [
     uniqueIndex("uq_logical_files_storage_key").on(table.storageKey),
     index("idx_logical_files_owner_status_created").on(table.ownerUserId, table.status, table.createdAt),
     index("idx_logical_files_checksum").on(table.checksumSha256),
+    index("idx_logical_files_cloud_folder_status").on(table.cloudSpaceId,table.folderId,table.status,table.updatedAt),
   ],
 );
 
@@ -488,6 +492,13 @@ export const cloudObjects = sqliteTable(
   },
   table=>[uniqueIndex("uq_cloud_objects_provider_key").on(table.provider,table.storageKey),index("idx_cloud_objects_space_status_created").on(table.cloudSpaceId,table.status,table.createdAt),index("idx_cloud_objects_checksum").on(table.checksumSha256)],
 );
+
+export const cloudFolders = sqliteTable("cloud_folders",{
+  id:text("id").primaryKey(),cloudSpaceId:text("cloud_space_id").notNull().references(()=>cloudSpaces.id,{onDelete:"cascade"}),
+  parentFolderId:text("parent_folder_id"),name:text("name").notNull(),status:text("status").notNull().default("active"),
+  version:integer("version").notNull().default(1),createdByUserId:text("created_by_user_id").notNull().references(()=>userProfiles.id,{onDelete:"restrict"}),
+  createdAt:text("created_at").notNull(),updatedAt:text("updated_at").notNull(),trashedAt:text("trashed_at"),
+},table=>[index("idx_cloud_folders_space_parent_status").on(table.cloudSpaceId,table.parentFolderId,table.status),uniqueIndex("uq_cloud_folders_active_name").on(table.cloudSpaceId,table.parentFolderId,table.name).where(sql`status='active' AND parent_folder_id IS NOT NULL`),uniqueIndex("uq_cloud_folders_root_active_name").on(table.cloudSpaceId,table.name).where(sql`status='active' AND parent_folder_id IS NULL`)]);
 
 export const fileLinks = sqliteTable(
   "file_links",

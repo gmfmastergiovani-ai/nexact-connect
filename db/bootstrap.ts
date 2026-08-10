@@ -18,7 +18,7 @@ async function initialize(connection: D1Database): Promise<void> {
     await connection.prepare("ALTER TABLE conversations ADD status TEXT DEFAULT 'active' NOT NULL").run();
   }
   const fileColumns = await connection.prepare("PRAGMA table_info(logical_files)").all<{ name: string }>();
-  for (const [name, definition] of [["cloud_space_id","TEXT"],["current_object_id","TEXT"],["version","INTEGER DEFAULT 1 NOT NULL"]] as const) {
+  for (const [name, definition] of [["cloud_space_id","TEXT"],["current_object_id","TEXT"],["version","INTEGER DEFAULT 1 NOT NULL"],["folder_id","TEXT"],["metadata_json","TEXT DEFAULT '{}' NOT NULL"],["trashed_at","TEXT"]] as const) {
     if (fileColumns.results.length > 0 && !fileColumns.results.some(column=>column.name===name)) await connection.prepare(`ALTER TABLE logical_files ADD ${name} ${definition}`).run();
   }
   await connection.batch([
@@ -296,7 +296,8 @@ async function initialize(connection: D1Database): Promise<void> {
       size_bytes INTEGER NOT NULL, checksum_sha256 TEXT NOT NULL, storage_provider TEXT DEFAULT 'r2' NOT NULL,
       storage_key TEXT NOT NULL UNIQUE, status TEXT DEFAULT 'active' NOT NULL,
       created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL, deleted_at TEXT,
-      cloud_space_id TEXT, current_object_id TEXT, version INTEGER DEFAULT 1 NOT NULL
+      cloud_space_id TEXT, current_object_id TEXT, version INTEGER DEFAULT 1 NOT NULL,
+      folder_id TEXT, metadata_json TEXT DEFAULT '{}' NOT NULL, trashed_at TEXT
     )`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_logical_files_owner_status_created ON logical_files (owner_user_id,status,created_at)`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_logical_files_checksum ON logical_files (checksum_sha256)`),
@@ -315,6 +316,15 @@ async function initialize(connection: D1Database): Promise<void> {
     )`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_cloud_objects_space_status_created ON cloud_objects (cloud_space_id,status,created_at)`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_cloud_objects_checksum ON cloud_objects (checksum_sha256)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS cloud_folders (
+      id TEXT PRIMARY KEY NOT NULL, cloud_space_id TEXT NOT NULL REFERENCES cloud_spaces(id) ON DELETE CASCADE,
+      parent_folder_id TEXT, name TEXT NOT NULL, status TEXT DEFAULT 'active' NOT NULL, version INTEGER DEFAULT 1 NOT NULL,
+      created_by_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, trashed_at TEXT
+    )`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_cloud_folders_space_parent_status ON cloud_folders (cloud_space_id,parent_folder_id,status)`),
+    connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_cloud_folders_active_name ON cloud_folders (cloud_space_id,parent_folder_id,name) WHERE status='active' AND parent_folder_id IS NOT NULL`),
+    connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_cloud_folders_root_active_name ON cloud_folders (cloud_space_id,name) WHERE status='active' AND parent_folder_id IS NULL`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_logical_files_cloud_folder_status ON logical_files (cloud_space_id,folder_id,status,updated_at)`),
     connection.prepare(`CREATE TABLE IF NOT EXISTS file_links (
       id TEXT PRIMARY KEY NOT NULL, file_id TEXT NOT NULL REFERENCES logical_files(id) ON DELETE CASCADE,
       context_type TEXT NOT NULL, context_id TEXT NOT NULL,

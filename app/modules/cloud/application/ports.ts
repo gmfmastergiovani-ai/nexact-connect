@@ -1,4 +1,4 @@
-import type { CloudObject, CloudSpace, CloudUpload } from "../domain/cloud";
+import type { CloudFile, CloudFolder, CloudObject, CloudSpace, CloudUpload } from "../domain/cloud";
 
 export interface StoredObject { body:ReadableStream<Uint8Array>; size:number; etag:string; }
 export interface ObjectStorageProvider { readonly provider:string; put(key:string,upload:CloudUpload):Promise<void>; get(key:string):Promise<StoredObject|null>; delete(key:string):Promise<void>; }
@@ -7,4 +7,11 @@ export interface CloudRepository {
   registerObject(space:CloudSpace,userId:string,upload:CloudUpload,provider:string,storageKey:string,correlationId:string):Promise<CloudObject>;
   findObject(objectId:string):Promise<CloudObject|null>;
   releaseObject(objectId:string,userId:string,correlationId:string):Promise<void>;
+  listFolders(spaceId:string,parentFolderId:string|null,trashed:boolean):Promise<CloudFolder[]>;
+  createFolder(spaceId:string,userId:string,parentFolderId:string|null,name:string,correlationId:string):Promise<CloudFolder>;
+  updateFolder(spaceId:string,userId:string,folderId:string,input:{name?:string;parentFolderId?:string|null;action?:"trash"|"restore"},correlationId:string):Promise<CloudFolder>;
+  listFiles(spaceId:string,input:{folderId?:string|null;query?:string;trashed?:boolean}):Promise<CloudFile[]>;
+  findFile(spaceId:string,fileId:string):Promise<CloudFile|null>;
+  createLogicalFile(spaceId:string,userId:string,object:CloudObject,upload:CloudUpload&{originalName:string;displayName:string},folderId:string|null,correlationId:string):Promise<CloudFile>;
+  updateLogicalFile(spaceId:string,userId:string,fileId:string,input:{name?:string;folderId?:string|null;action?:"trash"|"restore"},correlationId:string):Promise<CloudFile>;
 }
