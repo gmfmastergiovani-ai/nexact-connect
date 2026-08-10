@@ -17,4 +17,7 @@ assert.ok(repository.includes("IDEMPOTENCY_CONFLICT")&&repository.includes("clou
 assert.ok(repository.includes("cloud.file.downloaded")&&service.includes("recordDownloadAccess"),"Cloud downloads must be audited");
 assert.ok(provider.includes("bucket.head")&&provider.includes("customMetadata?.checksumSha256"),"provider integrity stat must expose size and checksum");
 assert.ok(directDownload.includes('"cache-control":"private, no-store"')&&directDownload.includes('"x-content-type-options":"nosniff"'),"direct downloads must remain private and hardened");
-console.log("Cloud contracts: limits, compensation, idempotency, integrity, audit and private download OK");
+assert.ok(service.includes("MAX_CLOUD_FOLDER_DEPTH=12")&&repository.includes("CLOUD_FOLDER_CYCLE")&&repository.includes("WITH RECURSIVE"),"logical hierarchy must preserve bounded depth and cycle protection");
+assert.ok(repository.includes("cloud.file.copied")&&repository.includes('copyMode:"logical"'),"same-space copies must remain logical and audited");
+assert.ok(repository.includes("json_each(lf.metadata_json,'$.tags')")&&repository.includes("breadcrumb"),"catalog metadata filters and logical breadcrumbs must remain available");
+console.log("Cloud contracts: limits, compensation, idempotency, hierarchy, metadata, logical copy, integrity, audit and private download OK");

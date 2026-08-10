@@ -1,15 +1,34 @@
-# Relatório — NEX-CON-16
+# Relatório final — NEX-CON-16
 
-Melhoria: catálogo hierárquico e interface responsiva do NEXACT Cloud.
+Data: 2026-08-10 · Estado: concluído.
 
-Arquitetura: pastas e arquivos são metadados lógicos isolados por `cloud_space`; bytes permanecem sob o provider definido no Cloud Core.
+## Entrega
 
-Migração: `0010_vengeful_spyke.sql`, exclusivamente aditiva, cria `cloud_folders` e acrescenta vínculo de pasta, metadados e instante de descarte ao arquivo lógico.
+O NEX-CON-16 foi confrontado integralmente com a baseline real do Cloud Core. A implementação anterior já possuía pasta, subpasta, move básico, ciclo e lixeira, mas não comprovava profundidade, breadcrumb do backend, metadados/tags editáveis, filtros/ordenação/paginação, cópia, restauração órfã, concorrência das mutações e a matriz IDOR completa. Essas lacunas foram corrigidas sem reimplementar armazenamento, versões, sync ou ACL.
 
-Decisões: árvore por adjacência, unicidade de nome ativo por diretório, lixeira lógica recursiva e política única de validação de uploads.
+## Arquitetura e dados
 
-Riscos: restauração pode conflitar com um nome ativo criado após o descarte; o conflito é bloqueado sem sobrescrita. Expurgo, retenção e recuperação corporativa dependem de política LGPD e infraestrutura externa.
+- árvore: adjacency list tenant-scoped, CTE recursiva apenas para ancestralidade, descendência e ciclos;
+- limite: 12 níveis, centralizado em `MAX_CLOUD_FOLDER_DEPTH`;
+- novos campos de pasta: descrição, tipo e JSON de metadados;
+- índices orientados às consultas por pasta, extensão, proprietário, estado e atualização;
+- cópia lógica: novo arquivo lógico e versão inicial apontam para o mesmo `cloud_object`; quota permanece inalterada;
+- chave física autoritativa: somente `cloud_objects.storage_key`; o campo legado do arquivo lógico recebe alias interno e nunca vira caminho de usuário.
 
-Pendências: versões imutáveis (NEX-CON-17), sincronização/reconciliação (NEX-CON-18), ACL e compartilhamento (NEX-CON-19), scan corporativo e upload multipart no backlog.
+## Segurança
 
-Impacto: o próximo prompt pode versionar o arquivo lógico sem alterar a organização nem duplicar a camada de armazenamento.
+Testes negativos confirmam 401 sem sessão e 404 uniforme para leitura, criação em parent, renomeação, movimento, cópia, lixeira e restauração cross-tenant. Nome malicioso é normalizado; metadados passam por allowlist; `expectedVersion` bloqueia lost update; origem e destino são validados no mesmo espaço.
+
+## QA funcional e performance
+
+A regressão API cobre NEX-CON-10 a NEX-CON-19 e passou. Na execução final desta entrega, a família de arquivos registrou p50/p95/p99 de 130/237/456 ms em 39 requisições, dentro do budget de 2.500 ms. A pesquisa transversal ficou em 162/210/210 ms. O QA visual validou desktop e viewport móvel de 390×844, incluindo modal de criação, feedback de sucesso, breadcrumb, grade/lista, lixeira, vazio e ausência de overflow horizontal.
+
+Durante o QA visual foi identificado que `prompt()` não era suportado de modo confiável no runtime. Todos os prompts de criação, renomeação, tags, cópia e compartilhamento foram substituídos por formulário interno acessível.
+
+## Riscos e pendências
+
+Não há P0/P1 interno conhecido no NEX-CON-16. Permanecem externos ou futuros: antivírus/quarentena, retenção e expurgo LGPD, backup/PITR, KMS, observabilidade corporativa, cópia física cross-tenant e herança avançada de ACL.
+
+## Impacto
+
+A organização lógica agora suporta projetos, workspaces e NexactCAD futuros sem acoplar a árvore visual ao provider. NEX-CON-17/18/19 continuam compatíveis e foram preservados na regressão.

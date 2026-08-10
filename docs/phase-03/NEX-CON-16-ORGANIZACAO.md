@@ -1,22 +1,39 @@
 # NEX-CON-16 — Organização de Arquivos e Pastas
 
-Estado: concluído
+Estado: concluído e revalidado em 2026-08-10.
 
-## Entrega
+## Resultado
 
-- catálogo privado do NEXACT Cloud com navegação hierárquica;
-- criação, renomeação e movimentação de arquivos e pastas;
-- proteção contra ciclos na árvore e nomes ativos duplicados por diretório;
-- pesquisa básica restrita ao espaço pessoal autenticado;
-- lixeira lógica com remoção e restauração recursiva de pastas;
-- upload direto no Cloud usando a mesma política validada do Connect Files;
-- interface responsiva integrada ao Application Shell;
-- migração aditiva `0010_vengeful_spyke.sql`.
+O catálogo do NEXACT Cloud mantém a hierarquia exclusivamente no domínio lógico. `cloud_folders.parent_folder_id` forma a árvore por lista de adjacência; `logical_files.folder_id` posiciona o arquivo; `cloud_objects.storage_key` permanece opaco e independente de nomes, breadcrumbs ou movimentos.
 
-## Regras e limites
+Foram consolidados:
 
-O catálogo lógico pertence a um `cloud_space`; nenhum caminho físico é exposto. Exclusão nesta etapa é reversível e não remove objetos ou versões. Permissões compartilhadas, links externos e versionamento imutável pertencem aos prompts NEX-CON-17 e NEX-CON-19.
+- criação de pasta e subpasta, com nomes Unicode normalizados e duplicidade ativa bloqueada por diretório;
+- profundidade máxima centralizada em 12 níveis e erro `CLOUD_FOLDER_DEPTH_EXCEEDED`;
+- breadcrumb calculado por CTE recursiva tenant-scoped;
+- renomeação e movimentação lógica de arquivos e subárvores, com prevenção de self-parent e ciclos;
+- concorrência otimista por `expectedVersion` e conflito HTTP 409;
+- metadados extensíveis e sanitizados: categoria, disciplina, tags, descrição, origem, produto, projeto, workspace e classificação;
+- filtros por nome, extensão, MIME, proprietário, tag, data e estado; ordenação por nome, datas, tamanho e tipo;
+- paginação limitada a 100 itens por página e cursores validados;
+- cópia lógica no mesmo espaço, reutilizando o objeto físico e sem elevar a quota;
+- lixeira recursiva e restauração de subárvore; se o pai original não estiver ativo, o item é restaurado na raiz;
+- interface responsiva em grade/lista, loading, vazio, erro, sucesso, lixeira, modal acessível e drag and drop que reutiliza a API normal de movimentação.
 
-## Validação
+## Segurança e integridade
 
-Os testes cobrem isolamento entre usuários, upload, download, pesquisa, hierarquia, rejeição de ciclo e lixeira/restauração recursiva. A experiência desktop e mobile é verificada no preview privado antes da publicação.
+Toda consulta começa pelo `cloud_space` derivado da sessão. UUIDs de outro espaço retornam 404. Parent, origem e destino são resolvidos dentro do mesmo espaço antes da mutação. O backend sanitiza o payload de metadados, rejeita profundidade excessiva, impede ciclos e não aceita campos administrativos por mass assignment.
+
+## Decisões de escopo
+
+- Pastas vazias não criam objetos ou diretórios no provider.
+- A cópia implementada é lógica e restrita ao mesmo tenant; cópia física futura deverá reservar quota e passar pelo provider.
+- Pastas bloqueiam nomes ativos repetidos no mesmo pai; arquivos preservam nomes repetidos por compatibilidade histórica.
+- Expurgo definitivo, retenção, legal hold e ACL herdada permanecem fora deste prompt.
+- Integração CAD e estruturas automáticas de projeto não foram antecipadas.
+
+## Evidências
+
+Migrations aditivas `0014_needy_champions.sql` e `0015_good_prima.sql`; `0016_flippant_klaw.sql` remove a unicidade legada da chave denormalizada para permitir múltiplas referências lógicas ao objeto físico. O bootstrap mantém compatibilidade com bancos locais anteriores.
+
+Os testes cobrem árvore até o limite, nível excedente, parent inexistente, self/ciclo, breadcrumb, metadados e mass assignment, filtros, ordenação, cópia sem quota, concorrência, lixeira, restauração, autenticação e matriz IDOR/cross-tenant.

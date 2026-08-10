@@ -13,3 +13,11 @@ Baseline de entrada: versão privada 9, commit `a312c2736debeae9b39d08441e7d2d6a
 | NEX-CON-19A — Consolidação | Concluído |
 
 Resultado: Fase 03 tecnicamente encerrada, com recomendação **SIM, COM RESSALVAS EXTERNAS** para iniciar a Fase 04 mediante autorização específica.
+
+## Documentação consolidada
+
+- [Painel executivo](PAINEL-EXECUTIVO.md)
+- [NEX-CON-16 — Organização de arquivos e pastas](NEX-CON-16-ORGANIZACAO.md)
+- [Contrato da API Cloud](CLOUD-API.md)
+- [Roadmap da fase](ROADMAP.md)
+- [Relatório final do NEX-CON-16](../reports/NEX-CON-16-RELATORIO.md)

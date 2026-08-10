@@ -1,0 +1,2 @@
+CREATE INDEX `idx_logical_files_cloud_extension_status` ON `logical_files` (`cloud_space_id`,`extension`,`status`,`updated_at`);--> statement-breakpoint
+CREATE INDEX `idx_logical_files_cloud_owner_status` ON `logical_files` (`cloud_space_id`,`owner_user_id`,`status`,`updated_at`);

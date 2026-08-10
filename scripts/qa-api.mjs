@@ -50,6 +50,17 @@ assert.ok(initialCloudUsage.space.quotaBytes >= 20 * 1024 * 1024);
 const cloudFolder = await alice.call("/api/v1/cloud/folders", { method: "POST", body: JSON.stringify({ name: `Contratos ${suffix}` }) });
 const cloudChild = await alice.call("/api/v1/cloud/folders", { method: "POST", body: JSON.stringify({ name: "2026", parentFolderId: cloudFolder.folder.id }) });
 assert.equal((await alice.raw(`/api/v1/cloud/folders/${cloudFolder.folder.id}`, { method: "PATCH", body: JSON.stringify({ parentFolderId: cloudChild.folder.id }) })).response.status, 409);
+const folderDetail = await alice.call(`/api/v1/cloud/folders/${cloudChild.folder.id}`);
+assert.deepEqual(folderDetail.breadcrumb.map(item => item.id), [cloudFolder.folder.id, cloudChild.folder.id]);
+assert.equal((await outsider.raw(`/api/v1/cloud/folders/${cloudFolder.folder.id}`)).response.status, 404);
+assert.equal((await outsider.raw(`/api/v1/cloud/folders/${cloudFolder.folder.id}`, { method: "PATCH", body: JSON.stringify({ name: "intrusão" }) })).response.status, 404);
+assert.equal((await outsider.raw("/api/v1/cloud/folders", { method: "POST", body: JSON.stringify({ name: "intrusão", parentFolderId: cloudFolder.folder.id }) })).response.status, 404);
+assert.equal((await alice.raw("/api/v1/cloud/folders", { method: "POST", body: JSON.stringify({ name: "órfã", parentFolderId: crypto.randomUUID() }) })).response.status, 404);
+const safeFolder = await alice.call("/api/v1/cloud/folders", { method: "POST", body: JSON.stringify({ name: "../segura" }) });
+assert.equal(safeFolder.folder.name.includes("/"), false);
+let deepestFolder = cloudChild.folder;
+for (let depth = 3; depth <= 12; depth += 1) deepestFolder = (await alice.call("/api/v1/cloud/folders", { method: "POST", body: JSON.stringify({ name: `Nível ${depth}`, parentFolderId: deepestFolder.id }) })).folder;
+assert.equal((await alice.raw("/api/v1/cloud/folders", { method: "POST", body: JSON.stringify({ name: "Nível 13", parentFolderId: deepestFolder.id }) })).response.status, 409);
 const cloudForm = new FormData(); cloudForm.set("folderId", cloudFolder.folder.id); cloudForm.set("file", new File([`cloud-${suffix}`], `cloud-${suffix}.txt`, { type: "text/plain" }));
 const cloudUploadKey = `cloud-upload-${suffix}`;
 const cloudUploaded = await alice.call("/api/v1/cloud/files", { method: "POST", headers: { "idempotency-key": cloudUploadKey }, body: cloudForm });
@@ -79,6 +90,19 @@ assert.equal(synced.file.version, 4); assert.equal(synced.replayed, false);
 const replayed = await alice.call("/api/v1/cloud/sync", { method: "POST", body: JSON.stringify(syncInput) });
 assert.equal(replayed.file.version, 4); assert.equal(replayed.replayed, true);
 assert.equal((await alice.raw("/api/v1/cloud/sync", { method: "POST", body: JSON.stringify({ ...syncInput, idempotencyKey: `stale-${suffix}` }) })).response.status, 409);
+const tagged = await alice.call(`/api/v1/cloud/files/${cloudUploaded.file.id}`, { method: "PATCH", body: JSON.stringify({ metadata: { tags: ["estrutural", "aprovado"], discipline: "Estrutural", classification: "confidential", ignoredAdminField: true }, expectedVersion: 4 }) });
+assert.equal(tagged.file.version, 5); assert.deepEqual(tagged.file.metadata.tags, ["estrutural", "aprovado"]); assert.equal("ignoredAdminField" in tagged.file.metadata, false);
+const movedFile = await alice.call(`/api/v1/cloud/files/${cloudUploaded.file.id}`, { method: "PATCH", body: JSON.stringify({ folderId: cloudChild.folder.id, expectedVersion: 5 }) });
+assert.equal(movedFile.file.folderId, cloudChild.folder.id); assert.equal(movedFile.file.version, 6);
+assert.equal((await alice.raw(`/api/v1/cloud/files/${cloudUploaded.file.id}`, { method: "PATCH", body: JSON.stringify({ name: "concorrente.txt", expectedVersion: 5 }) })).response.status, 409);
+const filteredCatalog = await alice.call(`/api/v1/cloud/files?folderId=${cloudChild.folder.id}&tag=estrutural&sort=name&direction=asc&limit=10`);
+assert.ok(filteredCatalog.files.some(item => item.id === cloudUploaded.file.id)); assert.ok(Array.isArray(filteredCatalog.breadcrumb));
+const usageBeforeCopy = (await alice.call("/api/v1/cloud/usage")).space.usedBytes;
+const copied = await alice.call(`/api/v1/cloud/files/${cloudUploaded.file.id}/copy`, { method: "POST", body: JSON.stringify({ folderId: cloudChild.folder.id, name: `cópia-${suffix}.txt` }) });
+assert.notEqual(copied.file.id, cloudUploaded.file.id); assert.equal(copied.file.currentObjectId, movedFile.file.currentObjectId);
+assert.equal((await alice.call("/api/v1/cloud/usage")).space.usedBytes, usageBeforeCopy);
+assert.equal((await outsider.raw(`/api/v1/cloud/files/${cloudUploaded.file.id}/copy`, { method: "POST", body: JSON.stringify({ folderId: null }) })).response.status, 404);
+assert.equal((await outsider.raw(`/api/v1/cloud/files/${cloudUploaded.file.id}`, { method: "PATCH", body: JSON.stringify({ folderId: null }) })).response.status, 404);
 const integrity = await alice.call("/api/v1/cloud/integrity", { method: "POST", body: "{}" });
 assert.equal(integrity.status, "healthy"); assert.equal(integrity.missingObjects, 0); assert.equal(integrity.mismatchedObjects, 0);
 const cloudShare = await alice.call(`/api/v1/cloud/files/${cloudUploaded.file.id}/shares`, { method: "POST", body: JSON.stringify({ granteeUserId: bobSession.session.userId, permission: "download" }) });
@@ -93,10 +117,17 @@ const viewShare = await alice.call(`/api/v1/cloud/files/${cloudUploaded.file.id}
 assert.ok((await bob.call("/api/v1/cloud/shared")).files.some(item => item.id === cloudUploaded.file.id));
 assert.equal((await bob.raw(`/api/v1/cloud/files/${cloudUploaded.file.id}/content`)).response.status, 404);
 await alice.call(`/api/v1/cloud/shares/${viewShare.share.id}`, { method: "DELETE" });
-await alice.call(`/api/v1/cloud/folders/${cloudFolder.folder.id}`, { method: "PATCH", body: JSON.stringify({ action: "trash" }) });
+const renamedChild = await alice.call(`/api/v1/cloud/folders/${cloudChild.folder.id}`, { method: "PATCH", body: JSON.stringify({ name: "Exercício 2026", expectedVersion: 1 }) });
+assert.equal(renamedChild.folder.version, 2);
+const childAtRoot = await alice.call(`/api/v1/cloud/folders/${cloudChild.folder.id}`, { method: "PATCH", body: JSON.stringify({ parentFolderId: null, expectedVersion: 2 }) });
+assert.equal(childAtRoot.folder.parentFolderId, null);
+const childReturned = await alice.call(`/api/v1/cloud/folders/${cloudChild.folder.id}`, { method: "PATCH", body: JSON.stringify({ parentFolderId: cloudFolder.folder.id, expectedVersion: 3 }) });
+assert.equal(childReturned.folder.parentFolderId, cloudFolder.folder.id);
+await alice.call(`/api/v1/cloud/folders/${cloudFolder.folder.id}`, { method: "PATCH", body: JSON.stringify({ action: "trash", expectedVersion: 1 }) });
 assert.ok((await alice.call("/api/v1/cloud/files?folderId=&trash=true")).folders.some(item => item.id === cloudFolder.folder.id));
-await alice.call(`/api/v1/cloud/folders/${cloudFolder.folder.id}`, { method: "PATCH", body: JSON.stringify({ action: "restore" }) });
-for (const path of ["/api/v1/conversations", "/api/v1/groups", "/api/v1/files", "/api/v1/notifications", "/api/v1/projects", "/api/v1/search?q=hardening", "/api/v1/users?query=qa", "/api/v1/me/profile"]) {
+assert.equal((await outsider.raw(`/api/v1/cloud/folders/${cloudFolder.folder.id}`, { method: "PATCH", body: JSON.stringify({ action: "restore" }) })).response.status, 404);
+await alice.call(`/api/v1/cloud/folders/${cloudFolder.folder.id}`, { method: "PATCH", body: JSON.stringify({ action: "restore", expectedVersion: 2 }) });
+for (const path of ["/api/v1/conversations", "/api/v1/groups", "/api/v1/files", "/api/v1/cloud/files?folderId=", "/api/v1/cloud/folders", "/api/v1/notifications", "/api/v1/projects", "/api/v1/search?q=hardening", "/api/v1/users?query=qa", "/api/v1/me/profile"]) {
   assert.equal((await anonymous.raw(path)).response.status, 401, `anonymous access to ${path}`);
 }
 

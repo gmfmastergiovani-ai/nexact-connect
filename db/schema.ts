@@ -464,10 +464,12 @@ export const logicalFiles = sqliteTable(
     trashedAt: text("trashed_at"),
   },
   (table) => [
-    uniqueIndex("uq_logical_files_storage_key").on(table.storageKey),
+    index("idx_logical_files_storage_key").on(table.storageKey),
     index("idx_logical_files_owner_status_created").on(table.ownerUserId, table.status, table.createdAt),
     index("idx_logical_files_checksum").on(table.checksumSha256),
     index("idx_logical_files_cloud_folder_status").on(table.cloudSpaceId,table.folderId,table.status,table.updatedAt),
+    index("idx_logical_files_cloud_extension_status").on(table.cloudSpaceId,table.extension,table.status,table.updatedAt),
+    index("idx_logical_files_cloud_owner_status").on(table.cloudSpaceId,table.ownerUserId,table.status,table.updatedAt),
   ],
 );
 
@@ -495,7 +497,7 @@ export const cloudObjects = sqliteTable(
 
 export const cloudFolders = sqliteTable("cloud_folders",{
   id:text("id").primaryKey(),cloudSpaceId:text("cloud_space_id").notNull().references(()=>cloudSpaces.id,{onDelete:"cascade"}),
-  parentFolderId:text("parent_folder_id"),name:text("name").notNull(),status:text("status").notNull().default("active"),
+  parentFolderId:text("parent_folder_id"),name:text("name").notNull(),description:text("description"),folderType:text("folder_type").notNull().default("standard"),metadataJson:text("metadata_json").notNull().default("{}"),status:text("status").notNull().default("active"),
   version:integer("version").notNull().default(1),createdByUserId:text("created_by_user_id").notNull().references(()=>userProfiles.id,{onDelete:"restrict"}),
   createdAt:text("created_at").notNull(),updatedAt:text("updated_at").notNull(),trashedAt:text("trashed_at"),
 },table=>[index("idx_cloud_folders_space_parent_status").on(table.cloudSpaceId,table.parentFolderId,table.status),uniqueIndex("uq_cloud_folders_active_name").on(table.cloudSpaceId,table.parentFolderId,table.name).where(sql`status='active' AND parent_folder_id IS NOT NULL`),uniqueIndex("uq_cloud_folders_root_active_name").on(table.cloudSpaceId,table.name).where(sql`status='active' AND parent_folder_id IS NULL`)]);

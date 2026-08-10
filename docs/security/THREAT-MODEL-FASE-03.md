@@ -15,6 +15,11 @@ Data: 2026-08-10 · Estado: consolidado
 | escalada por share | ACL lógica, permissão, validade e revogação | matriz view/download/revoke |
 | vazamento de chave física | download mediado e provider encapsulado | CloudService/ports |
 | abuso de upload | limite 20 MiB/21 MiB, quota e rate perimeter | request integrity/Cloud quota |
+| path traversal e nomes hostis | normalização Unicode, nome lógico sem chave física derivada do usuário | QA de nomes e arquitetura Cloud |
+| mass assignment de metadados | allowlist central de campos e limite de tamanho | testes de metadados/tags |
+| ciclo ou árvore excessiva | CTE tenant-scoped, prevenção de self-parent/ciclo e limite de 12 níveis | contratos de hierarquia e QA API |
+| cópia ou movimento cross-tenant | origem, destino e parent resolvidos no mesmo espaço; 404 uniforme | matriz IDOR de pasta/arquivo/cópia |
+| corrida de rename/move | versão esperada e resposta 409 para estado obsoleto | teste de concorrência otimista |
 
 ## Riscos residuais externos
 

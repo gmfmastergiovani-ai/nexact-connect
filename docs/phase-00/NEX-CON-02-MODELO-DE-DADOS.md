@@ -413,3 +413,4 @@ flowchart LR
 ## Changelog
 
 - 1.0.0 — Modelo lógico inicial com 61 entidades.
+- 1.1.0 — Consolidação Cloud NEX-CON-16: `cloud_folders` ganhou descrição, tipo e metadados JSON; a hierarquia permanece por `parent_folder_id`, limitada a 12 níveis na aplicação, e `logical_files` recebeu índices de catálogo por extensão e proprietário. As migrations `0014` a `0016` preservam a separação entre identidade lógica e objeto físico.
