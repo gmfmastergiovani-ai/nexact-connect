@@ -324,6 +324,14 @@ async function initialize(connection: D1Database): Promise<void> {
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_cloud_folders_space_parent_status ON cloud_folders (cloud_space_id,parent_folder_id,status)`),
     connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_cloud_folders_active_name ON cloud_folders (cloud_space_id,parent_folder_id,name) WHERE status='active' AND parent_folder_id IS NOT NULL`),
     connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_cloud_folders_root_active_name ON cloud_folders (cloud_space_id,name) WHERE status='active' AND parent_folder_id IS NULL`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS cloud_file_versions (
+      id TEXT PRIMARY KEY NOT NULL, file_id TEXT NOT NULL REFERENCES logical_files(id) ON DELETE CASCADE,
+      object_id TEXT NOT NULL REFERENCES cloud_objects(id) ON DELETE RESTRICT, version_number INTEGER NOT NULL,
+      size_bytes INTEGER NOT NULL, checksum_sha256 TEXT NOT NULL, mime_type TEXT NOT NULL, reason TEXT DEFAULT 'upload' NOT NULL,
+      created_by_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT, created_at TEXT NOT NULL,
+      UNIQUE(file_id,version_number)
+    )`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_cloud_file_versions_file_created ON cloud_file_versions (file_id,created_at)`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_logical_files_cloud_folder_status ON logical_files (cloud_space_id,folder_id,status,updated_at)`),
     connection.prepare(`CREATE TABLE IF NOT EXISTS file_links (
       id TEXT PRIMARY KEY NOT NULL, file_id TEXT NOT NULL REFERENCES logical_files(id) ON DELETE CASCADE,
@@ -353,6 +361,9 @@ async function initialize(connection: D1Database): Promise<void> {
       WHERE lf.current_object_id IS NULL ON CONFLICT(provider,storage_key) DO NOTHING`),
     connection.prepare(`UPDATE logical_files SET cloud_space_id=(SELECT cloud_space_id FROM cloud_objects WHERE storage_key=logical_files.storage_key),current_object_id=(SELECT id FROM cloud_objects WHERE storage_key=logical_files.storage_key) WHERE current_object_id IS NULL`),
     connection.prepare(`UPDATE cloud_spaces SET used_bytes=COALESCE((SELECT SUM(size_bytes) FROM cloud_objects WHERE cloud_space_id=cloud_spaces.id AND status='active'),0),updated_at=?`).bind(migratedAt),
+    connection.prepare(`INSERT INTO cloud_file_versions (id,file_id,object_id,version_number,size_bytes,checksum_sha256,mime_type,reason,created_by_user_id,created_at)
+      SELECT 'initial-version-'||lf.id,lf.id,lf.current_object_id,1,lf.size_bytes,lf.checksum_sha256,lf.mime_type,'initial',lf.owner_user_id,lf.created_at
+      FROM logical_files lf WHERE lf.current_object_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM cloud_file_versions v WHERE v.file_id=lf.id)`),
   ]);
   await connection.prepare("PRAGMA optimize").run();
 }

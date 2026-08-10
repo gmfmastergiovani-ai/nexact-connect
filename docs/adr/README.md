@@ -23,5 +23,6 @@
 | [ADR-0019](ADR-0019-PESQUISA-POR-PROVIDERS-AUTORIZADOS.md) | Pesquisa por providers autorizados | Aceita |
 | [ADR-0020](ADR-0020-NEXACT-CLOUD-CORE.md) | Cloud Core, espaços e objetos físicos | Aceita |
 | [ADR-0021](ADR-0021-HIERARQUIA-E-LIXEIRA-CLOUD.md) | Hierarquia lógica e lixeira do Cloud | Aceita |
+| [ADR-0022](ADR-0022-VERSOES-IMUTAVEIS-CLOUD.md) | Versões imutáveis e restauração não destrutiva | Aceita |
 
 ADRs são imutáveis após aceitos. Uma decisão substituída recebe novo ADR e referência explícita ao anterior.

@@ -1,6 +1,6 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 1.9.0 · Data-base: 2026-08-10
+Versão: 2.0.0 · Data-base: 2026-08-10
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
@@ -115,7 +115,7 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | ID | Pri. | Fase | Estado | Item / aceite resumido |
 |---|---|---:|---|---|
 | CLD-001 | P1 | 03 | Concluído | Cloud Core, espaço, quota, contrato de provider e integração progressiva com Files implementados |
-| CLD-002 | P1 | 03 | Em andamento | Arquivo lógico e objeto privado separados; versões imutáveis permanecem no NEX-CON-17 |
+| CLD-002 | P1 | 03 | Concluído | Arquivo lógico, objeto privado e histórico imutável separados, com concorrência otimista e restauração não destrutiva |
 | CLD-003 | P1 | 03 | Refinar | Lifecycle, quotas, custo, backup e restore de objetos |
 | CLD-004 | P1 | 03 | Refinar | Compartilhamento externo revogável, expirável e auditado |
 | CLD-005 | P1 | 03 | Refinar | Reconciliar metadados D1 e objetos, remover órfãos e alertar divergências |
@@ -171,3 +171,4 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 - 1.7.0 — Hardening contínuo: integridade de mutações, limites de payload, cabeçalhos defensivos, rate limit de login e disclosure de falhas reforçados.
 - 1.8.0 — NEX-CON-15: Cloud Core, espaços, quotas, objetos físicos, provider R2 e migração do fluxo Files concluídos.
 - 1.9.0 — NEX-CON-16: catálogo hierárquico, pesquisa, movimentação, lixeira e restauração do NEXACT Cloud concluídos.
+- 2.0.0 — NEX-CON-17: versões imutáveis, concorrência otimista, histórico e restauração não destrutiva concluídos.

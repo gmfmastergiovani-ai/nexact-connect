@@ -500,6 +500,13 @@ export const cloudFolders = sqliteTable("cloud_folders",{
   createdAt:text("created_at").notNull(),updatedAt:text("updated_at").notNull(),trashedAt:text("trashed_at"),
 },table=>[index("idx_cloud_folders_space_parent_status").on(table.cloudSpaceId,table.parentFolderId,table.status),uniqueIndex("uq_cloud_folders_active_name").on(table.cloudSpaceId,table.parentFolderId,table.name).where(sql`status='active' AND parent_folder_id IS NOT NULL`),uniqueIndex("uq_cloud_folders_root_active_name").on(table.cloudSpaceId,table.name).where(sql`status='active' AND parent_folder_id IS NULL`)]);
 
+export const cloudFileVersions = sqliteTable("cloud_file_versions",{
+  id:text("id").primaryKey(),fileId:text("file_id").notNull().references(()=>logicalFiles.id,{onDelete:"cascade"}),
+  objectId:text("object_id").notNull().references(()=>cloudObjects.id,{onDelete:"restrict"}),versionNumber:integer("version_number").notNull(),
+  sizeBytes:integer("size_bytes").notNull(),checksumSha256:text("checksum_sha256").notNull(),mimeType:text("mime_type").notNull(),
+  reason:text("reason").notNull().default("upload"),createdByUserId:text("created_by_user_id").notNull().references(()=>userProfiles.id,{onDelete:"restrict"}),createdAt:text("created_at").notNull(),
+},table=>[uniqueIndex("uq_cloud_file_versions_number").on(table.fileId,table.versionNumber),index("idx_cloud_file_versions_file_created").on(table.fileId,table.createdAt)]);
+
 export const fileLinks = sqliteTable(
   "file_links",
   {

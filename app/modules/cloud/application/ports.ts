@@ -1,4 +1,4 @@
-import type { CloudFile, CloudFolder, CloudObject, CloudSpace, CloudUpload } from "../domain/cloud";
+import type { CloudFile, CloudFileVersion, CloudFolder, CloudObject, CloudSpace, CloudUpload } from "../domain/cloud";
 
 export interface StoredObject { body:ReadableStream<Uint8Array>; size:number; etag:string; }
 export interface ObjectStorageProvider { readonly provider:string; put(key:string,upload:CloudUpload):Promise<void>; get(key:string):Promise<StoredObject|null>; delete(key:string):Promise<void>; }
@@ -14,4 +14,7 @@ export interface CloudRepository {
   findFile(spaceId:string,fileId:string):Promise<CloudFile|null>;
   createLogicalFile(spaceId:string,userId:string,object:CloudObject,upload:CloudUpload&{originalName:string;displayName:string},folderId:string|null,correlationId:string):Promise<CloudFile>;
   updateLogicalFile(spaceId:string,userId:string,fileId:string,input:{name?:string;folderId?:string|null;action?:"trash"|"restore"},correlationId:string):Promise<CloudFile>;
+  listVersions(spaceId:string,fileId:string):Promise<CloudFileVersion[]>;
+  appendVersion(spaceId:string,userId:string,fileId:string,object:CloudObject,expectedVersion:number,reason:string,correlationId:string):Promise<CloudFile>;
+  restoreVersion(spaceId:string,userId:string,fileId:string,versionId:string,expectedVersion:number,correlationId:string):Promise<CloudFile>;
 }

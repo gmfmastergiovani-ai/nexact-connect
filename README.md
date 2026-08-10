@@ -7,8 +7,8 @@ Camada colaborativa da Plataforma NEXACT para conectar pessoas, organizações, 
 - Fase 00 — Planejamento Estratégico: concluída
 - Fase 01 — Fundação da Plataforma: concluída
 - Fase 02 — Comunicação: concluída com ressalvas externas registradas
-- Fase 03 — NEXACT Cloud: em andamento (NEX-CON-15 e 16 concluídos)
-- Implementação atual: Cloud Core com catálogo hierárquico, pesquisa, lixeira, quotas e objetos privados
+- Fase 03 — NEXACT Cloud: em andamento (NEX-CON-15 a 17 concluídos)
+- Implementação atual: Cloud Core com catálogo, lixeira, quotas, objetos e versões imutáveis
 
 ## Desenvolvimento local
 
