@@ -47,9 +47,9 @@ test("server-renders product routes inside the shared shell", async () => {
   assert.match(await conversations.text(), /Conversas privadas/);
   assert.equal(communities.status, 200);
   const communityHtml = await communities.text();
-  assert.match(communityHtml, /Rede profissional especializada/);
-  assert.match(communityHtml, /Minhas Comunidades/);
-  assert.match(communityHtml, /Privacidade por padrão/);
+  assert.match(communityHtml, /Diretório técnico NEXACT/);
+  assert.match(communityHtml, /Minhas comunidades/);
+  assert.match(communityHtml, /Explore toda a taxonomia/);
 });
 
 test("keeps Communities as an independent, private-by-default domain", async () => {

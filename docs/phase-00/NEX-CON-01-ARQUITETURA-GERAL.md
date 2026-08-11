@@ -317,6 +317,8 @@ As decisões normativas estão em `docs/adr`: monólito modular, workspace como 
 
 ## Changelog
 
+- 1.8.0 — NEX-CON-23: o módulo Communities recebeu taxonomia administrável, projeção de diretório e métricas agregadas; Search continua transversal e autorizado antes do ranking. Curadoria oficial permanece separada da atividade e IA não participa da descoberta.
+
 - 1.0.0 — Arquitetura de referência inicial.
 - 1.1.0 — NEX-CON-21: o módulo Communities passou a concentrar Membership, convites, capabilities e moderação por portas próprias, reutilizando NEXACT ID, Notification Service, eventos, auditoria, rate limiting e Search. A decisão está no ADR-0026; não foi criado serviço paralelo de identidade/autorização.
 - 1.2.0 — NEX-CON-22: `CommunityChannel` referencia uma conversa técnica do motor de mensagens; discussões/respostas permanecem conhecimento persistente próprio. Cloud, Search, Notifications e Reports são estendidos por contexto, sem motores paralelos (ADR-0027).

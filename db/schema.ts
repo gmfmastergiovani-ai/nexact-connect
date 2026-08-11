@@ -577,6 +577,8 @@ export const communities = sqliteTable(
     visibility: text("visibility").notNull().default("private"),
     lifecycleStatus: text("lifecycle_status").notNull().default("active"),
     trustStatus: text("trust_status").notNull().default("normal"),
+    isFeatured: integer("is_featured", { mode: "boolean" }).notNull().default(false),
+    featuredAt: text("featured_at"),
     avatarFileId: text("avatar_file_id").references(() => logicalFiles.id, { onDelete: "set null" }),
     bannerFileId: text("banner_file_id").references(() => logicalFiles.id, { onDelete: "set null" }),
     rulesSummary: text("rules_summary").notNull().default(""),
@@ -593,8 +595,69 @@ export const communities = sqliteTable(
     index("idx_communities_visibility_status_updated").on(table.visibility, table.lifecycleStatus, table.updatedAt),
     index("idx_communities_context_status").on(table.contextType, table.contextId, table.lifecycleStatus),
     index("idx_communities_category_visibility").on(table.categoryId, table.visibility, table.lifecycleStatus),
+    index("idx_communities_featured_visibility").on(table.isFeatured, table.visibility, table.lifecycleStatus, table.updatedAt),
   ],
 );
+
+export const communityCategories = sqliteTable("community_categories", {
+  id: text("id").primaryKey(),
+  parentId: text("parent_id"),
+  slug: text("slug").notNull(),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  iconRef: text("icon_ref"),
+  position: integer("position").notNull().default(0),
+  status: text("status").notNull().default("active"),
+  language: text("language").notNull().default("pt-BR"),
+  translationsJson: text("translations_json").notNull().default("{}"),
+  metadataJson: text("metadata_json").notNull().default("{}"),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, table => [
+  uniqueIndex("uq_community_categories_slug").on(table.slug),
+  index("idx_community_categories_parent_status_position").on(table.parentId, table.status, table.position),
+]);
+
+export const communityCategoryAssignments = sqliteTable("community_category_assignments", {
+  communityId: text("community_id").notNull().references(() => communities.id, { onDelete: "cascade" }),
+  categoryId: text("category_id").notNull().references(() => communityCategories.id, { onDelete: "restrict" }),
+  isPrimary: integer("is_primary", { mode: "boolean" }).notNull().default(false),
+  createdAt: text("created_at").notNull(),
+}, table => [
+  uniqueIndex("uq_community_category_assignment").on(table.communityId, table.categoryId),
+  index("idx_community_category_assignments_category_primary").on(table.categoryId, table.isPrimary, table.communityId),
+]);
+
+export const communityTags = sqliteTable("community_tags", {
+  id: text("id").primaryKey(), slug: text("slug").notNull(), name: text("name").notNull(),
+  status: text("status").notNull().default("active"), language: text("language").notNull().default("pt-BR"),
+  metadataJson: text("metadata_json").notNull().default("{}"), createdAt: text("created_at").notNull(), updatedAt: text("updated_at").notNull(),
+}, table => [uniqueIndex("uq_community_tags_slug").on(table.slug), index("idx_community_tags_status_name").on(table.status, table.name)]);
+
+export const communityTagAssignments = sqliteTable("community_tag_assignments", {
+  communityId: text("community_id").notNull().references(() => communities.id, { onDelete: "cascade" }),
+  tagId: text("tag_id").notNull().references(() => communityTags.id, { onDelete: "restrict" }),
+  createdAt: text("created_at").notNull(),
+}, table => [uniqueIndex("uq_community_tag_assignment").on(table.communityId, table.tagId), index("idx_community_tag_assignments_tag_community").on(table.tagId, table.communityId)]);
+
+export const communityDirectoryStats = sqliteTable("community_directory_stats", {
+  communityId: text("community_id").primaryKey().references(() => communities.id, { onDelete: "cascade" }),
+  memberCount: integer("member_count").notNull().default(0), messageCount: integer("message_count").notNull().default(0),
+  discussionCount: integer("discussion_count").notNull().default(0), activityScore: integer("activity_score").notNull().default(0),
+  lastActivityAt: text("last_activity_at"), updatedAt: text("updated_at").notNull(),
+}, table => [index("idx_community_directory_stats_activity").on(table.activityScore, table.lastActivityAt)]);
+
+export const communityDiscoveryMetrics = sqliteTable("community_discovery_metrics", {
+  id: text("id").primaryKey(), userId: text("user_id").references(() => userProfiles.id, { onDelete: "set null" }),
+  operation: text("operation").notNull(), categoryId: text("category_id"), resultCount: integer("result_count").notNull().default(0),
+  latencyMs: integer("latency_ms").notNull().default(0), createdAt: text("created_at").notNull(),
+}, table => [index("idx_community_discovery_metrics_operation_created").on(table.operation, table.createdAt)]);
+
+export const platformAdminAssignments = sqliteTable("platform_admin_assignments", {
+  userId: text("user_id").primaryKey().references(() => userProfiles.id, { onDelete: "cascade" }),
+  role: text("role").notNull().default("taxonomy_admin"), status: text("status").notNull().default("active"),
+  expiresAt: text("expires_at"), createdAt: text("created_at").notNull(),
+});
 
 export const communityMemberships = sqliteTable("community_memberships", {
   id: text("id").primaryKey(),

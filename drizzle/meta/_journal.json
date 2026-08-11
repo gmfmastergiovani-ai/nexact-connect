@@ -162,6 +162,13 @@
       "when": 1786425000593,
       "tag": "0022_old_ikaris",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1786427679745,
+      "tag": "0023_robust_shadowcat",
+      "breakpoints": true
     }
   ]
 }

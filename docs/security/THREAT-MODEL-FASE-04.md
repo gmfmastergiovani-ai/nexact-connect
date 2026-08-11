@@ -1,6 +1,6 @@
 # Threat Model — Fase 04 Communities
 
-Baseline do NEX-CON-20 ampliada pelos NEX-CON-21 e NEX-CON-22 em 2026-08-11.
+Baseline do NEX-CON-20 ampliada pelos NEX-CON-21, NEX-CON-22 e NEX-CON-23 em 2026-08-11.
 
 ## Ativos e fronteiras
 
@@ -30,10 +30,15 @@ Ativos: identidade temática, ownership, visibilidade, conteúdo descritivo, slu
 | Moderação cross-community | P0 | capability local e nova vinculação do alvo ao `communityId` em toda mutação | Mitigada no NEX-CON-22 |
 | Flood/replay de conteúdo | P1 | rate limit por operação, duplicata recente bloqueada e reação única | Mitigada inicialmente |
 | Download após ban/revogação | P0 | File Service revalida Membership pelo contexto do conteúdo a cada acesso | Mitigada no NEX-CON-22 |
+| Enumeração por diretório/filtro/contagem | P0 | audiência aplicada antes de filtro e agregação; teste de contagem antes/depois | Mitigada no NEX-CON-23 |
+| Vazamento por autocomplete/relacionadas | P0 | limite, rate limit e mesma política pré-ranking; privadas não autorizadas ausentes | Mitigada no NEX-CON-23 |
+| Manipulação de taxonomia global | P1 | assignment administrativo confiável, auditoria, árvore validada e `403` para usuário comum | Mitigada no NEX-CON-23 |
+| Mass assignment de featured/ranking/official | P1 | DTO allowlist e campos administrativos separados | Mitigada no NEX-CON-23 |
+| Scraping e perfilamento por pesquisa | P1 | rate limits dedicados; analytics sem termo pesquisado | Mitigada inicialmente no NEX-CON-23 |
 
 ## Teste crítico
 
-Para Comunidade `private` criada pelo usuário A, o usuário B recebe indisponibilidade por UUID e slug, não a recebe em listagem e não a recebe no provider Search. Conhecer o identificador não altera a decisão. Qualquer regressão é P0 e bloqueia publicação.
+Para Comunidade `private` criada pelo usuário A, o usuário B recebe indisponibilidade por UUID e slug e zero resultado por nome exato/parcial, categoria, contagem, autocomplete, relacionadas e Search. Conhecer qualquer identificador não altera a decisão. Qualquer regressão é P0 e bloqueia publicação.
 
 ## Riscos residuais
 

@@ -13,6 +13,7 @@ export function createCommunityPayload(value: unknown): CreateCommunityInput {
     ...(input.language !== undefined ? { language: input.language as string } : {}),
     ...(input.visibility !== undefined ? { visibility: input.visibility as CreateCommunityInput["visibility"] } : {}),
     ...(input.rulesSummary !== undefined ? { rulesSummary: input.rulesSummary as string } : {}),
+    ...(input.tags !== undefined ? { tags: input.tags as string[] } : {}),
   };
 }
 
@@ -25,6 +26,6 @@ export function updateCommunityPayload(value: unknown): UpdateCommunityInput {
     ...(input.language !== undefined ? { language: input.language as string } : {}),
     ...(input.visibility !== undefined ? { visibility: input.visibility as UpdateCommunityInput["visibility"] } : {}),
     ...(input.rulesSummary !== undefined ? { rulesSummary: input.rulesSummary as string } : {}),
+    ...(input.tags !== undefined ? { tags: input.tags as string[] } : {}),
   };
 }
-

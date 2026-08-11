@@ -26,6 +26,10 @@ async function initialize(connection: D1Database): Promise<void> {
     if (shareColumns.results.length > 0 && !shareColumns.results.some(column=>column.name===name)) await connection.prepare(`ALTER TABLE cloud_shares ADD ${name} ${definition}`).run();
   }
   if (shareColumns.results.length > 0) await connection.prepare(`UPDATE cloud_shares SET updated_at=CASE WHEN updated_at='' THEN created_at ELSE updated_at END,status=CASE WHEN revoked_at IS NULL THEN status ELSE 'revoked' END,permission=CASE permission WHEN 'view' THEN 'viewer' WHEN 'download' THEN 'viewer' WHEN 'edit' THEN 'editor' WHEN 'manage' THEN 'manager' ELSE permission END`).run();
+  const communityColumns = await connection.prepare("PRAGMA table_info(communities)").all<{ name: string }>();
+  for (const [name, definition] of [["is_featured", "INTEGER DEFAULT 0 NOT NULL"], ["featured_at", "TEXT"]] as const) {
+    if (communityColumns.results.length > 0 && !communityColumns.results.some(column => column.name === name)) await connection.prepare(`ALTER TABLE communities ADD ${name} ${definition}`).run();
+  }
   await connection.batch([
     connection.prepare(`CREATE TABLE IF NOT EXISTS user_profiles (
       id TEXT PRIMARY KEY NOT NULL,
@@ -386,6 +390,8 @@ async function initialize(connection: D1Database): Promise<void> {
       visibility TEXT DEFAULT 'private' NOT NULL,
       lifecycle_status TEXT DEFAULT 'active' NOT NULL,
       trust_status TEXT DEFAULT 'normal' NOT NULL,
+      is_featured INTEGER DEFAULT 0 NOT NULL,
+      featured_at TEXT,
       avatar_file_id TEXT REFERENCES logical_files(id) ON DELETE SET NULL,
       banner_file_id TEXT REFERENCES logical_files(id) ON DELETE SET NULL,
       rules_summary TEXT DEFAULT '' NOT NULL,
@@ -401,6 +407,20 @@ async function initialize(connection: D1Database): Promise<void> {
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_communities_visibility_status_updated ON communities (visibility,lifecycle_status,updated_at)`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_communities_context_status ON communities (context_type,context_id,lifecycle_status)`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_communities_category_visibility ON communities (category_id,visibility,lifecycle_status)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_communities_featured_visibility ON communities (is_featured,visibility,lifecycle_status,updated_at)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS community_categories (id TEXT PRIMARY KEY NOT NULL,parent_id TEXT REFERENCES community_categories(id) ON DELETE RESTRICT,slug TEXT NOT NULL UNIQUE,name TEXT NOT NULL,description TEXT DEFAULT '' NOT NULL,icon_ref TEXT,position INTEGER DEFAULT 0 NOT NULL,status TEXT DEFAULT 'active' NOT NULL,language TEXT DEFAULT 'pt-BR' NOT NULL,translations_json TEXT DEFAULT '{}' NOT NULL,metadata_json TEXT DEFAULT '{}' NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_community_categories_parent_status_position ON community_categories (parent_id,status,position)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS community_category_assignments (community_id TEXT NOT NULL REFERENCES communities(id) ON DELETE CASCADE,category_id TEXT NOT NULL REFERENCES community_categories(id) ON DELETE RESTRICT,is_primary INTEGER DEFAULT 0 NOT NULL,created_at TEXT NOT NULL,UNIQUE(community_id,category_id))`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_community_category_assignments_category_primary ON community_category_assignments (category_id,is_primary,community_id)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS community_tags (id TEXT PRIMARY KEY NOT NULL,slug TEXT NOT NULL UNIQUE,name TEXT NOT NULL,status TEXT DEFAULT 'active' NOT NULL,language TEXT DEFAULT 'pt-BR' NOT NULL,metadata_json TEXT DEFAULT '{}' NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_community_tags_status_name ON community_tags (status,name)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS community_tag_assignments (community_id TEXT NOT NULL REFERENCES communities(id) ON DELETE CASCADE,tag_id TEXT NOT NULL REFERENCES community_tags(id) ON DELETE RESTRICT,created_at TEXT NOT NULL,UNIQUE(community_id,tag_id))`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_community_tag_assignments_tag_community ON community_tag_assignments (tag_id,community_id)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS community_directory_stats (community_id TEXT PRIMARY KEY NOT NULL REFERENCES communities(id) ON DELETE CASCADE,member_count INTEGER DEFAULT 0 NOT NULL,message_count INTEGER DEFAULT 0 NOT NULL,discussion_count INTEGER DEFAULT 0 NOT NULL,activity_score INTEGER DEFAULT 0 NOT NULL,last_activity_at TEXT,updated_at TEXT NOT NULL)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_community_directory_stats_activity ON community_directory_stats (activity_score,last_activity_at)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS community_discovery_metrics (id TEXT PRIMARY KEY NOT NULL,user_id TEXT REFERENCES user_profiles(id) ON DELETE SET NULL,operation TEXT NOT NULL,category_id TEXT,result_count INTEGER DEFAULT 0 NOT NULL,latency_ms INTEGER DEFAULT 0 NOT NULL,created_at TEXT NOT NULL)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_community_discovery_metrics_operation_created ON community_discovery_metrics (operation,created_at)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS platform_admin_assignments (user_id TEXT PRIMARY KEY NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,role TEXT DEFAULT 'taxonomy_admin' NOT NULL,status TEXT DEFAULT 'active' NOT NULL,expires_at TEXT,created_at TEXT NOT NULL)`),
     connection.prepare(`CREATE TABLE IF NOT EXISTS community_memberships (id TEXT PRIMARY KEY NOT NULL,community_id TEXT NOT NULL REFERENCES communities(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,status TEXT DEFAULT 'pending' NOT NULL,role TEXT DEFAULT 'member' NOT NULL,joined_at TEXT,invited_at TEXT,invited_by TEXT REFERENCES user_profiles(id) ON DELETE SET NULL,approved_at TEXT,approved_by TEXT REFERENCES user_profiles(id) ON DELETE SET NULL,suspended_at TEXT,banned_at TEXT,left_at TEXT,moderation_reason TEXT,metadata_json TEXT DEFAULT '{}' NOT NULL,version INTEGER DEFAULT 1 NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL,updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL)`),
     connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_community_memberships_community_user ON community_memberships (community_id,user_id)`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_community_memberships_community_status_role ON community_memberships (community_id,status,role)`),
@@ -423,6 +443,37 @@ async function initialize(connection: D1Database): Promise<void> {
     connection.prepare(`CREATE TABLE IF NOT EXISTS community_content_reactions (id TEXT PRIMARY KEY NOT NULL,community_id TEXT NOT NULL REFERENCES communities(id) ON DELETE CASCADE,target_type TEXT NOT NULL,target_id TEXT NOT NULL,user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,emoji TEXT NOT NULL,created_at TEXT NOT NULL,UNIQUE(target_type,target_id,user_id,emoji))`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_community_reactions_target ON community_content_reactions (target_type,target_id)`),
   ]);
+  const taxonomyNow = new Date().toISOString();
+  const categories = [
+    ["00000000-0000-4000-8000-000000000001", null, "general", "Conhecimento técnico", 0],
+    ["00000000-0000-4000-8000-000000000010", null, "engenharia-civil", "Engenharia Civil", 10],
+    ["00000000-0000-4000-8000-000000000020", null, "arquitetura", "Arquitetura", 20],
+    ["00000000-0000-4000-8000-000000000030", null, "cad", "CAD", 30],
+    ["00000000-0000-4000-8000-000000000040", null, "bim", "BIM", 40],
+    ["00000000-0000-4000-8000-000000000050", null, "topografia", "Topografia", 50],
+    ["00000000-0000-4000-8000-000000000060", null, "seguranca-do-trabalho", "Segurança do Trabalho", 60],
+    ["00000000-0000-4000-8000-000000000070", null, "gestao-de-obras", "Gestão de Obras", 70],
+    ["00000000-0000-4000-8000-000000000080", null, "tecnologia-construcao", "Tecnologia aplicada à construção", 80],
+    ["00000000-0000-4000-8000-000000000011", "00000000-0000-4000-8000-000000000010", "estruturas", "Estruturas", 10],
+    ["00000000-0000-4000-8000-000000000012", "00000000-0000-4000-8000-000000000010", "geotecnia", "Geotecnia", 20],
+    ["00000000-0000-4000-8000-000000000013", "00000000-0000-4000-8000-000000000010", "saneamento", "Saneamento", 30],
+    ["00000000-0000-4000-8000-000000000014", "00000000-0000-4000-8000-000000000010", "infraestrutura", "Infraestrutura", 40],
+    ["00000000-0000-4000-8000-000000000015", "00000000-0000-4000-8000-000000000010", "instalacoes", "Instalações", 50],
+    ["00000000-0000-4000-8000-000000000021", "00000000-0000-4000-8000-000000000020", "projeto-arquitetonico", "Projeto", 10],
+    ["00000000-0000-4000-8000-000000000022", "00000000-0000-4000-8000-000000000020", "interiores", "Interiores", 20],
+    ["00000000-0000-4000-8000-000000000023", "00000000-0000-4000-8000-000000000020", "paisagismo", "Paisagismo", 30],
+    ["00000000-0000-4000-8000-000000000051", "00000000-0000-4000-8000-000000000050", "gnss", "GNSS", 10],
+    ["00000000-0000-4000-8000-000000000052", "00000000-0000-4000-8000-000000000050", "georreferenciamento", "Georreferenciamento", 20],
+    ["00000000-0000-4000-8000-000000000053", "00000000-0000-4000-8000-000000000050", "drones", "Drones", 30],
+    ["00000000-0000-4000-8000-000000000054", "00000000-0000-4000-8000-000000000050", "terraplenagem", "Terraplenagem", 40],
+  ] as const;
+  await connection.batch(categories.map(([id,parentId,slug,name,position]) => connection.prepare("INSERT INTO community_categories (id,parent_id,slug,name,description,position,status,language,translations_json,metadata_json,created_at,updated_at) VALUES (?,?,?,?,?,?,'active','pt-BR','{}','{}',?,?) ON CONFLICT(slug) DO NOTHING").bind(id,parentId,slug,name,`Categoria evolutiva: ${name}`,position,taxonomyNow,taxonomyNow)));
+  const tags = [["10000000-0000-4000-8000-000000000001","gnss","GNSS"],["10000000-0000-4000-8000-000000000002","drones","Drones"],["10000000-0000-4000-8000-000000000003","georreferenciamento","Georreferenciamento"],["10000000-0000-4000-8000-000000000004","terraplenagem","Terraplenagem"],["10000000-0000-4000-8000-000000000005","estruturas","Estruturas"],["10000000-0000-4000-8000-000000000006","bim","BIM"],["10000000-0000-4000-8000-000000000007","cad","CAD"],["10000000-0000-4000-8000-000000000008","gestao-de-obras","Gestão de Obras"]] as const;
+  await connection.batch(tags.map(([id,tagSlug,name])=>connection.prepare("INSERT INTO community_tags (id,slug,name,status,language,metadata_json,created_at,updated_at) VALUES (?,?,?,'active','pt-BR','{}',?,?) ON CONFLICT(slug) DO NOTHING").bind(id,tagSlug,name,taxonomyNow,taxonomyNow)));
+  await connection.batch([
+    connection.prepare(`INSERT INTO community_category_assignments (community_id,category_id,is_primary,created_at) SELECT c.id,COALESCE((SELECT cc.id FROM community_categories cc WHERE cc.slug=CASE c.category_id WHEN 'engineering' THEN 'engenharia-civil' WHEN 'cad-bim' THEN 'bim' WHEN 'topography' THEN 'topografia' ELSE c.category_id END LIMIT 1),'00000000-0000-4000-8000-000000000001'),1,? FROM communities c WHERE NOT EXISTS (SELECT 1 FROM community_category_assignments a WHERE a.community_id=c.id AND a.is_primary=1)`).bind(taxonomyNow),
+    connection.prepare(`INSERT INTO community_directory_stats (community_id,member_count,message_count,discussion_count,activity_score,last_activity_at,updated_at) SELECT c.id,(SELECT COUNT(*) FROM community_memberships m WHERE m.community_id=c.id AND m.status='active'),0,(SELECT COUNT(*) FROM community_discussions d WHERE d.community_id=c.id AND d.deleted_at IS NULL),0,c.updated_at,? FROM communities c WHERE 1=1 ON CONFLICT(community_id) DO NOTHING`).bind(taxonomyNow),
+  ]);
   await connection.prepare(`INSERT INTO community_memberships (id,community_id,user_id,status,role,joined_at,approved_at,approved_by,metadata_json,version,created_at,updated_at)
     SELECT 'owner-'||c.id,c.id,c.owner_user_id,'active','owner',c.created_at,c.created_at,c.owner_user_id,'{}',1,c.created_at,c.updated_at FROM communities c WHERE 1=1
     ON CONFLICT(community_id,user_id) DO NOTHING`).run();
@@ -432,6 +483,11 @@ async function initialize(connection: D1Database): Promise<void> {
     connection.prepare(`INSERT INTO community_channels (id,community_id,conversation_id,name,slug,description,type,visibility,position,status,created_by,created_at,updated_at) SELECT 'channel-general-'||c.id,c.id,'community-general-'||c.id,'geral','geral','Canal principal da comunidade','text','community',0,'active',c.owner_user_id,?,? FROM communities c WHERE NOT EXISTS (SELECT 1 FROM community_channels ch WHERE ch.community_id=c.id AND ch.slug='geral')`).bind(channelSeededAt,channelSeededAt),
   ]);
   await connection.batch([
+    connection.prepare(`CREATE TRIGGER IF NOT EXISTS trg_community_membership_stats_insert AFTER INSERT ON community_memberships BEGIN UPDATE community_directory_stats SET member_count=(SELECT COUNT(*) FROM community_memberships WHERE community_id=NEW.community_id AND status='active'),updated_at=CURRENT_TIMESTAMP WHERE community_id=NEW.community_id; END`),
+    connection.prepare(`CREATE TRIGGER IF NOT EXISTS trg_community_membership_stats_update AFTER UPDATE OF status ON community_memberships BEGIN UPDATE community_directory_stats SET member_count=(SELECT COUNT(*) FROM community_memberships WHERE community_id=NEW.community_id AND status='active'),updated_at=CURRENT_TIMESTAMP WHERE community_id=NEW.community_id; END`),
+    connection.prepare(`CREATE TRIGGER IF NOT EXISTS trg_community_message_stats_insert AFTER INSERT ON messages WHEN EXISTS (SELECT 1 FROM community_channels ch WHERE ch.conversation_id=NEW.conversation_id) BEGIN UPDATE community_directory_stats SET message_count=message_count+1,activity_score=activity_score+1,last_activity_at=NEW.created_at,updated_at=NEW.created_at WHERE community_id=(SELECT community_id FROM community_channels WHERE conversation_id=NEW.conversation_id); END`),
+    connection.prepare(`CREATE TRIGGER IF NOT EXISTS trg_community_discussion_stats_insert AFTER INSERT ON community_discussions BEGIN UPDATE community_directory_stats SET discussion_count=discussion_count+1,activity_score=activity_score+5,last_activity_at=NEW.created_at,updated_at=NEW.created_at WHERE community_id=NEW.community_id; END`),
+    connection.prepare(`CREATE TRIGGER IF NOT EXISTS trg_community_reply_stats_insert AFTER INSERT ON community_discussion_replies BEGIN UPDATE community_directory_stats SET activity_score=activity_score+2,last_activity_at=NEW.created_at,updated_at=NEW.created_at WHERE community_id=(SELECT community_id FROM community_discussions WHERE id=NEW.discussion_id); END`),
     connection.prepare(`CREATE TRIGGER IF NOT EXISTS trg_cloud_change_feed_insert AFTER INSERT ON logical_files BEGIN INSERT INTO cloud_change_feed (cloud_space_id,file_id,change_type,revision_id,logical_version,checksum_sha256,payload_json,occurred_at) VALUES (NEW.cloud_space_id,NEW.id,'created',NEW.current_revision_id,NEW.version,NEW.checksum_sha256,json_object('name',NEW.display_name,'folderId',NEW.folder_id,'status',NEW.status),NEW.updated_at); END`),
     connection.prepare(`CREATE TRIGGER IF NOT EXISTS trg_cloud_change_feed_update AFTER UPDATE OF display_name,folder_id,metadata_json,status,current_revision_id ON logical_files BEGIN INSERT INTO cloud_change_feed (cloud_space_id,file_id,change_type,revision_id,logical_version,checksum_sha256,payload_json,occurred_at) VALUES (NEW.cloud_space_id,NEW.id,CASE WHEN OLD.current_revision_id IS NOT NEW.current_revision_id THEN 'content_changed' WHEN OLD.status IS NOT NEW.status AND NEW.status='trashed' THEN 'trashed' WHEN OLD.status IS NOT NEW.status AND NEW.status='active' THEN 'restored' WHEN OLD.display_name IS NOT NEW.display_name THEN 'renamed' WHEN OLD.folder_id IS NOT NEW.folder_id THEN 'moved' ELSE 'metadata_changed' END,NEW.current_revision_id,NEW.version,NEW.checksum_sha256,json_object('name',NEW.display_name,'folderId',NEW.folder_id,'status',NEW.status),NEW.updated_at); END`),
   ]);
