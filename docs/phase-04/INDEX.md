@@ -2,14 +2,14 @@
 
 ## Estado
 
-Fase iniciada em 2026-08-11 sobre a baseline consolidada da Fase 03 (`NEX-CON-19A`). NEX-CON-20, NEX-CON-21 e NEX-CON-22 estão concluídos tecnicamente; NEX-CON-23 é o próximo prompt.
+Fase iniciada em 2026-08-11 sobre a baseline consolidada da Fase 03 (`NEX-CON-19A`). NEX-CON-20 a NEX-CON-23 estão concluídos tecnicamente; NEX-CON-24 é o próximo prompt.
 
 ## Sequência oficial
 
 1. ✅ NEX-CON-20 — Core de Comunidades
 2. ✅ NEX-CON-21 — Participantes, Papéis e Moderação
 3. ✅ NEX-CON-22 — Canais, Discussões e Conteúdo
-4. NEX-CON-23 — Descoberta, Categorias e Diretório
+4. ✅ NEX-CON-23 — Descoberta, Categorias e Diretório
 5. NEX-CON-24 — CAD Connect e Comunidades Oficiais
 6. NEX-CON-24A — Sprint de Consolidação (Hardening da Fase 04)
 
@@ -27,9 +27,11 @@ Fase iniciada em 2026-08-11 sobre a baseline consolidada da Fase 03 (`NEX-CON-19
 - [NEX-CON-20 — Core de Comunidades](NEX-CON-20-CORE-DE-COMUNIDADES.md)
 - [NEX-CON-21 — Participantes, Papéis e Moderação](NEX-CON-21-PARTICIPANTES-PAPEIS-MODERACAO.md)
 - [NEX-CON-22 — Canais, Discussões e Conteúdo](NEX-CON-22-CANAIS-DISCUSSOES-CONTEUDO.md)
+- [NEX-CON-23 — Descoberta, Categorias e Diretório](NEX-CON-23-DESCOBERTA-CATEGORIAS-DIRETORIO.md)
 - [Communities API](COMMUNITIES-API.md)
 - [Governance API](COMMUNITIES-GOVERNANCE-API.md)
 - [Content API](COMMUNITIES-CONTENT-API.md)
+- [Directory API](COMMUNITY-DIRECTORY-API.md)
 - [Matriz de permissões](COMMUNITIES-PERMISSION-MATRIX.md)
 - [Roadmap da Fase 04](ROADMAP.md)
 - [Painel Executivo](PAINEL-EXECUTIVO.md)
@@ -37,5 +39,6 @@ Fase iniciada em 2026-08-11 sobre a baseline consolidada da Fase 03 (`NEX-CON-19
 - [ADR-0025](../adr/ADR-0025-COMUNIDADE-DOMINIO-TEMATICO.md)
 - [ADR-0026](../adr/ADR-0026-MEMBERSHIP-CAPABILITIES-E-MODERACAO.md)
 - [ADR-0027](../adr/ADR-0027-CANAIS-REUTILIZAM-MOTOR-DE-MENSAGENS.md)
+- [ADR-0028](../adr/ADR-0028-TAXONOMIA-E-RELEVANCIA-DETERMINISTICA.md)
 
 O Prompt Mestre originalmente recebido terminou no item 6 do fluxo obrigatório. O NEX-CON-20 integral foi recebido separadamente e executado; seu arquivo também termina após “prompts conclu”, sem comprometer requisitos funcionais ou o quality gate descritos anteriormente.

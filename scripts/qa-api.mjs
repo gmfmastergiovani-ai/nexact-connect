@@ -4,7 +4,7 @@ const sha256 = async value => Array.from(new Uint8Array(await crypto.subtle.dige
 
 const base = process.env.NEXACT_BASE_URL ?? "http://localhost:3000";
 const timings = new Map();
-const metricBucket = (path) => path.includes("/cloud/access") || path.includes("/cloud/shares") || path.includes("/cloud/shared") ? "authorization" : path.includes("/cloud/sync") ? "sync" : path.includes("/search") ? "search" : path.includes("/messages") || path.includes("/conversations") ? "messages" : path.includes("/communities") ? "communities" : path.includes("/groups") ? "groups" : path.includes("/files") ? "files" : path.includes("/notifications") ? "notifications" : path.includes("/health") || path.includes("/ready") ? "health" : path.includes("/auth/") || path.includes("/me/") || path.includes("/users") ? "identity" : "projects";
+const metricBucket = (path) => path.includes("/cloud/access") || path.includes("/cloud/shares") || path.includes("/cloud/shared") ? "authorization" : path.includes("/cloud/sync") ? "sync" : path.includes("/search") ? "search" : path.includes("/messages") || path.includes("/conversations") ? "messages" : path.includes("/communities") || path.includes("/community-directory") || path.includes("/community-categories") ? "communities" : path.includes("/groups") ? "groups" : path.includes("/files") ? "files" : path.includes("/notifications") ? "notifications" : path.includes("/health") || path.includes("/ready") ? "health" : path.includes("/auth/") || path.includes("/me/") || path.includes("/users") ? "identity" : "projects";
 const makeClient = (subject, name, email) => {
   let cookie = "";
   async function call(path, init = {}) {
@@ -323,6 +323,32 @@ assert.equal((await bob.call(`/api/v1/communities/by-slug/${privateCommunity.com
 assert.equal((await outsider.raw(`/api/v1/communities/${privateCommunity.community.id}`)).response.status, 404, "ban must still deny public community access");
 assert.ok((await bob.call(`/api/v1/search?q=Estruturas%20QA%20${suffix}&type=communities`)).items.some(item=>item.id===privateCommunity.community.id));
 assert.ok((await alice.call(`/api/v1/communities/${privateCommunity.community.id}/settings`)).capabilities.includes("community.manage"));
+
+// NEX-CON-23: managed taxonomy, directory, deterministic ranking, autocomplete and zero private enumeration.
+const gnssCategoryId="00000000-0000-4000-8000-000000000051";
+const outsiderCategoriesBefore=await outsider.call("/api/v1/community-directory/categories");
+const secretCommunity=await alice.call("/api/v1/communities",{method:"POST",body:JSON.stringify({name:`Projeto Ultrassecreto ${suffix}`,description:"Plano confidencial",visibility:"private",categoryId:gnssCategoryId,tags:["gnss"],featured:true,ranking:999,officialCategory:true})});
+assert.equal(secretCommunity.community.isFeatured,false,"featured cannot be mass-assigned by a community owner");
+assert.equal((await outsider.call(`/api/v1/community-directory?q=${encodeURIComponent(`Ultrassecreto ${suffix}`)}`)).items.length,0,"private name must not leak from the directory");
+assert.equal((await outsider.call(`/api/v1/community-directory?q=Projeto`)).items.some(item=>item.id===secretCommunity.community.id),false,"partial private name must not leak");
+assert.equal((await outsider.call(`/api/v1/community-directory?category=${gnssCategoryId}`)).items.some(item=>item.id===secretCommunity.community.id),false,"private category filter must not leak");
+assert.equal((await outsider.call(`/api/v1/community-directory/autocomplete?q=${encodeURIComponent(`Ultrassecreto ${suffix}`)}`)).items.length,0,"autocomplete must not enumerate private communities");
+assert.equal((await outsider.raw(`/api/v1/communities/by-slug/${secretCommunity.community.slug}`)).response.status,404,"private slug must remain undiscoverable");
+assert.equal((await outsider.call(`/api/v1/search?q=${encodeURIComponent(`Ultrassecreto ${suffix}`)}&type=communities`)).items.length,0,"Search Provider must preserve private isolation");
+const outsiderCategoriesAfter=await outsider.call("/api/v1/community-directory/categories");
+assert.deepEqual(outsiderCategoriesAfter.items.map(item=>[item.id,item.communityCount]),outsiderCategoriesBefore.items.map(item=>[item.id,item.communityCount]),"category counts must not reveal a private community");
+assert.equal((await alice.raw("/api/v1/admin/community-categories",{method:"POST",body:JSON.stringify({name:"Categoria forjada",parentId:gnssCategoryId,status:"active",position:0})})).response.status,403,"ordinary users cannot mutate the global taxonomy");
+
+const directoryA=await alice.call("/api/v1/communities",{method:"POST",body:JSON.stringify({name:`GNSS Profissional ${suffix}`,description:"Georreferenciamento e posicionamento",visibility:"public",categoryId:gnssCategoryId,language:"pt-BR",tags:["gnss","georreferenciamento"],featured:true})});
+const directoryB=await alice.call("/api/v1/communities",{method:"POST",body:JSON.stringify({name:`Drones Topográficos ${suffix}`,description:"Aerolevantamento aplicado",visibility:"public",categoryId:gnssCategoryId,language:"pt-BR",tags:["drones","gnss"]})});
+const exactDirectory=await bob.call(`/api/v1/community-directory?q=${encodeURIComponent(`GNSS Profissional ${suffix}`)}&sort=relevance`);
+assert.equal(exactDirectory.items[0].id,directoryA.community.id,"exact name must lead deterministic relevance");
+assert.ok((await bob.call("/api/v1/community-directory?q=Georreferenciamento")).items.some(item=>item.id===directoryA.community.id),"description and controlled tags are searchable");
+assert.ok((await bob.call(`/api/v1/community-directory?category=${gnssCategoryId}&language=pt-BR&sort=name`)).items.some(item=>item.id===directoryB.community.id),"category, language and deterministic ordering filters must compose");
+const firstDirectoryPage=await bob.call(`/api/v1/community-directory?category=${gnssCategoryId}&limit=1&sort=name`);assert.ok(firstDirectoryPage.nextCursor);assert.equal((await bob.call(`/api/v1/community-directory?category=${gnssCategoryId}&limit=1&sort=name&cursor=${encodeURIComponent(firstDirectoryPage.nextCursor)}`)).items.length,1);
+assert.ok((await bob.call(`/api/v1/community-directory/related/${directoryA.community.id}`)).items.some(item=>item.id===directoryB.community.id),"related communities use authorized taxonomy signals");
+assert.equal((await bob.call(`/api/v1/community-directory/autocomplete?q=${encodeURIComponent(`GNSS Profissional`)}`)).items.some(item=>item.id===directoryA.community.id),true);
+await alice.call(`/api/v1/communities/${directoryA.community.id}`,{method:"DELETE"});await alice.call(`/api/v1/communities/${directoryB.community.id}`,{method:"DELETE"});await alice.call(`/api/v1/communities/${secretCommunity.community.id}`,{method:"DELETE"});
 const archivedCommunity = await alice.call(`/api/v1/communities/${privateCommunity.community.id}`, { method: "DELETE" });
 assert.equal(archivedCommunity.community.lifecycleStatus, "archived");
 assert.equal((await bob.raw(`/api/v1/communities/${privateCommunity.community.id}`)).response.status, 404);

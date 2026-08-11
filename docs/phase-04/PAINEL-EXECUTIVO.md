@@ -22,10 +22,19 @@ Atualizado em 2026-08-11.
 - ✅ NEX-CON-20 — Core de Comunidades
 - ✅ NEX-CON-21 — Participantes, Papéis e Moderação
 - ✅ NEX-CON-22 — Canais, Discussões e Conteúdo
-- ⏳ NEX-CON-23 — Descoberta, Categorias e Diretório
+- ✅ NEX-CON-23 — Descoberta, Categorias e Diretório
 - ⏳ NEX-CON-24 — CAD Connect e Comunidades Oficiais
 - ⏳ NEX-CON-24A — Sprint de Consolidação
 
 ## Situação
 
-Core, governança e conteúdo comunitário estão concluídos: três de seis prompts da Fase 04 (50%) e 23 prompts numerados do programa até o NEX-CON-22. Canais, mensagens, discussões, respostas, Cloud, Search e Notifications passaram pelo gate funcional e de privacidade; erros críticos conhecidos: zero. O próximo prompt é NEX-CON-23. Condicionantes externos de malware scanning, KMS, backup/PITR, retenção/DPO e observabilidade corporativa continuam monitorados e não são declarados resolvidos.
+Core, governança, conteúdo e descoberta estão concluídos: quatro de seis prompts da Fase 04 (66,7%) e 24 prompts numerados do programa até o NEX-CON-23. Taxonomia, diretório, autocomplete, Search, autorização e teste P0 de enumeração passaram pelo gate; erros críticos conhecidos: zero. O próximo prompt é NEX-CON-24. Condicionantes externos de malware scanning, KMS, backup/PITR, retenção/DPO e observabilidade corporativa continuam monitorados e não são declarados resolvidos.
+
+## Indicadores NEX-CON-23
+
+- testes funcionais e regressivos: aprovados;
+- privacidade “Projeto Ultrassecreto”: zero exposição;
+- p95 Communities: 203 ms / orçamento 1.500 ms;
+- p95 Search: 183 ms / orçamento 1.500 ms;
+- vulnerabilidades produtivas conhecidas: zero; `SEC-015` restrita ao tooling upstream;
+- risco principal: testes externos de alta cardinalidade e observabilidade corporativa.

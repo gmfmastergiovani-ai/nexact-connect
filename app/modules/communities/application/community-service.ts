@@ -1,7 +1,6 @@
 import { getConfig } from "@/app/core/config";
 import { NotFoundError, ValidationError } from "@/app/core/http/errors";
 import {
-  COMMUNITY_CATEGORIES,
   COMMUNITY_VISIBILITIES,
   createCommunitySlug,
   isReservedCommunityName,
@@ -86,7 +85,7 @@ export class CommunityService {
       normalized.rulesSummary = rules;
     }
     if (input.categoryId !== undefined) {
-      if (!COMMUNITY_CATEGORIES.includes(input.categoryId)) throw new ValidationError("Invalid community category");
+      if (!/^[a-z0-9-]{2,80}$|^[0-9a-f-]{36}$/i.test(input.categoryId) || !await this.communities.isCategoryActive(input.categoryId)) throw new ValidationError("Invalid community category");
       normalized.categoryId = input.categoryId;
     }
     if (input.language !== undefined) {
@@ -96,6 +95,12 @@ export class CommunityService {
     if (input.visibility !== undefined) {
       if (!COMMUNITY_VISIBILITIES.includes(input.visibility)) throw new ValidationError("Invalid community visibility");
       normalized.visibility = input.visibility;
+    }
+    if (input.tags !== undefined) {
+      if (!Array.isArray(input.tags) || input.tags.length > 8 || input.tags.some(tag => typeof tag !== "string" || !/^[a-z0-9-]{2,80}$|^[0-9a-f-]{36}$/i.test(tag))) throw new ValidationError("Invalid community tags");
+      const tags = [...new Set(input.tags)];
+      if (!await this.communities.areTagsActive(tags)) throw new ValidationError("Invalid community tags");
+      normalized.tags = tags;
     }
     return normalized;
   }

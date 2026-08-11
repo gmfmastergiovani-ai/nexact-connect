@@ -6,7 +6,7 @@ export const COMMUNITY_CATEGORIES = ["general", "engineering", "architecture", "
 export type CommunityVisibility = (typeof COMMUNITY_VISIBILITIES)[number];
 export type CommunityLifecycleStatus = (typeof COMMUNITY_LIFECYCLE_STATUSES)[number];
 export type CommunityTrustStatus = (typeof COMMUNITY_TRUST_STATUSES)[number];
-export type CommunityCategory = (typeof COMMUNITY_CATEGORIES)[number];
+export type CommunityCategory = string;
 
 export interface Community {
   id: string;
@@ -22,6 +22,8 @@ export interface Community {
   visibility: CommunityVisibility;
   lifecycleStatus: CommunityLifecycleStatus;
   trustStatus: CommunityTrustStatus;
+  isFeatured: boolean;
+  featuredAt: string | null;
   avatarFileId: string | null;
   bannerFileId: string | null;
   rulesSummary: string;
@@ -40,6 +42,7 @@ export interface CreateCommunityInput {
   language?: string;
   visibility?: CommunityVisibility;
   rulesSummary?: string;
+  tags?: string[];
 }
 
 export type UpdateCommunityInput = Partial<CreateCommunityInput>;

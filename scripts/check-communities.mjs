@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [repository, membershipRepository, membershipDomain, payload, search, bootstrap, route, migration, membershipMigration, contentService, contentMigration, fileRepository] = await Promise.all([
+const [repository, membershipRepository, membershipDomain, payload, search, bootstrap, route, migration, membershipMigration, contentService, contentMigration, fileRepository, directoryService, directoryMigration] = await Promise.all([
   readFile("app/modules/communities/infrastructure/d1-community-repository.ts", "utf8"),
   readFile("app/modules/communities/infrastructure/d1-community-membership-repository.ts", "utf8"),
   readFile("app/modules/communities/domain/membership.ts", "utf8"),
@@ -14,6 +14,8 @@ const [repository, membershipRepository, membershipDomain, payload, search, boot
   readFile("app/modules/communities/infrastructure/community-content-service.ts", "utf8"),
   readFile("drizzle/0022_old_ikaris.sql", "utf8"),
   readFile("app/modules/files/infrastructure/d1-file-repository.ts", "utf8"),
+  readFile("app/modules/communities/infrastructure/community-directory-service.ts", "utf8"),
+  readFile("drizzle/0023_robust_shadowcat.sql", "utf8"),
 ]);
 
 assert.match(repository, /ne\(communities\.visibility, "private"\)/, "authorized repository queries must hide private communities");
@@ -42,4 +44,11 @@ assert.match(contentMigration, /community_discussions/, "discussions must be dur
 assert.match(contentMigration, /community-general-/, "default channel backfill must be idempotent");
 assert.match(fileRepository, /community_discussion/, "Cloud authorization must understand community content contexts");
 assert.match(search, /community_content/, "Search must include authorized community content");
-console.log("Communities privacy, membership, content, moderation, Cloud, persistence and search contracts: OK");
+assert.match(directoryService, /c\.lifecycle_status='active'/, "directory must filter lifecycle before ranking");
+assert.match(directoryService, /COALESCE\(m\.status,'none'\)<>'banned'/, "directory must hide communities from banned users");
+assert.match(directoryService, /platform_admin_assignments/, "taxonomy mutation must require trusted platform administration");
+assert.doesNotMatch(directoryService, /embedding|vector|profileBehavior/i, "directory relevance must not introduce AI or hidden profiling");
+assert.match(directoryMigration, /community_categories/, "managed taxonomy must be durable");
+assert.match(directoryMigration, /community_directory_stats/, "directory counts must use an aggregate projection");
+assert.match(directoryMigration, /PRAGMA optimize/, "directory indexes must be optimized after migration");
+console.log("Communities privacy, membership, content, directory, taxonomy, Cloud, persistence and search contracts: OK");

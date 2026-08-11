@@ -1,161 +1,44 @@
 "use client";
 
 import Link from "next/link";
-import { Archive, Check, Globe2, LockKeyhole, MailPlus, Plus, ShieldCheck, UsersRound, X } from "lucide-react";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { api, ApiClientError } from "@/app/lib/client-api";
+import { Activity,Check,ChevronRight,Compass,Globe2,LockKeyhole,MailPlus,Plus,Search,ShieldCheck,SlidersHorizontal,Sparkles,UsersRound,X } from "lucide-react";
+import { useCallback,useEffect,useMemo,useState,type FormEvent } from "react";
+import { api,ApiClientError } from "@/app/lib/client-api";
 import { Button } from "../ui/Button";
 
-export interface CommunityView {
-  id: string;
-  ownerUserId: string;
-  name: string;
-  slug: string;
-  description: string;
-  categoryId: string;
-  language: string;
-  visibility: "private" | "restricted" | "public";
-  lifecycleStatus: "active" | "archived" | "suspended" | "deleted";
-  trustStatus: "normal" | "official" | "verified";
-  rulesSummary: string;
-  updatedAt: string;
+export interface CommunityView {id:string;ownerUserId:string;name:string;slug:string;description:string;categoryId:string;language:string;visibility:"private"|"restricted"|"public";lifecycleStatus:"active"|"archived"|"suspended"|"deleted";trustStatus:"normal"|"official"|"verified";isFeatured?:boolean;featuredAt?:string|null;rulesSummary:string;updatedAt:string;}
+type DirectoryView=CommunityView&{categoryName:string|null;categorySlug:string|null;memberCount:number;activityScore:number;membershipStatus:string|null;membershipRole:string|null;tags:string[];createdAt:string;};
+type Category={id:string;parentId:string|null;slug:string;name:string;description:string;position:number;communityCount:number};
+type ReceivedInvitation={id:string;communityId:string;communityName:string;role:string;expiresAt:string};
+type DirectoryResponse={data:{items:DirectoryView[];nextCursor:string|null;explanation:string}};
+type SectionResponse={data:{featured:{items:DirectoryView[]};recent:{items:DirectoryView[]};mine:{items:DirectoryView[]}}};
+
+export const visibility={private:{label:"Privada",description:"Somente pessoas autorizadas podem encontrá-la.",icon:LockKeyhole},restricted:{label:"Restrita",description:"Pode ser descoberta; a entrada exige aprovação.",icon:ShieldCheck},public:{label:"Pública",description:"Pode ser encontrada e visualizada por usuários autenticados.",icon:Globe2}};
+export const categoryLabels:Record<string,string>={general:"Conhecimento técnico",engineering:"Engenharia Civil",architecture:"Arquitetura","cad-bim":"CAD e BIM",topography:"Topografia"};
+
+function CommunityCard({community}:{community:DirectoryView}){const VisibilityIcon=visibility[community.visibility].icon;return <Link href={`/communities/${community.slug}`} className="community-card card"><div className={`community-card-banner category-${community.categorySlug??community.categoryId}`}><span>{community.name.slice(0,2).toUpperCase()}</span><div className="directory-card-flags">{community.isFeatured?<b><Sparkles size={12}/> Destaque</b>:null}{community.trustStatus!=="normal"?<b><ShieldCheck size={12}/> {community.trustStatus}</b>:null}</div></div><div className="community-card-body"><div className="community-card-meta"><span>{community.categoryName??categoryLabels[community.categoryId]??"Comunidade técnica"}</span><span><VisibilityIcon size={13}/>{visibility[community.visibility].label}</span></div><h2>{community.name}</h2><p>{community.description||"Espaço técnico pronto para compartilhar conhecimento."}</p>{community.tags.length?<div className="directory-tags">{community.tags.slice(0,3).map(tag=><span key={tag}>#{tag}</span>)}</div>:null}<footer><span><UsersRound size={12}/>{community.memberCount} · <Activity size={12}/>{community.activityScore}</span><span>{community.membershipStatus==="active"?"Participando":"Ver comunidade"} →</span></footer></div></Link>}
+
+function CommunitySection({title,description,items}:{title:string;description:string;items:DirectoryView[]}){if(!items.length)return null;return <section className="directory-section"><header><div><h2>{title}</h2><p>{description}</p></div></header><div className="community-grid compact-grid">{items.map(item=><CommunityCard community={item} key={item.id}/>)}</div></section>}
+
+export function CommunitiesPage(){
+  const [view,setView]=useState<"explore"|"mine">("explore"),[categories,setCategories]=useState<Category[]>([]),[items,setItems]=useState<DirectoryView[]>([]),[sections,setSections]=useState<SectionResponse["data"]|null>(null),[invitations,setInvitations]=useState<ReceivedInvitation[]>([]),[query,setQuery]=useState(""),[category,setCategory]=useState(""),[language,setLanguage]=useState(""),[sort,setSort]=useState("activity"),[trust,setTrust]=useState(""),[suggestions,setSuggestions]=useState<{id:string;label:string;category:string|null;href:string}[]>([]),[nextCursor,setNextCursor]=useState<string|null>(null),[open,setOpen]=useState(false),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[toast,setToast]=useState("");
+  const roots=useMemo(()=>categories.filter(item=>!item.parentId),[categories]);
+  const children=useCallback((id:string)=>categories.filter(item=>item.parentId===id),[categories]);
+  const directoryUrl=useCallback((cursor?:string)=>{const p=new URLSearchParams({limit:"18",sort, ...(view==="mine"?{membership:"participating"}:{})});if(query.trim())p.set("q",query.trim());if(category)p.set("category",category);if(language)p.set("language",language);if(trust)p.set("trust",trust);if(cursor)p.set("cursor",cursor);return `/api/v1/community-directory?${p}`;},[category,language,query,sort,trust,view]);
+  const load=useCallback(async(cursor?:string)=>{setLoading(true);setError("");try{const response=await api<DirectoryResponse>(directoryUrl(cursor));setItems(current=>cursor?[...current,...response.data.items]:response.data.items);setNextCursor(response.data.nextCursor);}catch(cause){setError(cause instanceof Error?cause.message:"Não foi possível carregar o diretório.");}finally{setLoading(false);}},[directoryUrl]);
+  useEffect(()=>{queueMicrotask(()=>void load());},[load]);
+  useEffect(()=>{queueMicrotask(async()=>{try{const [cat,inv,home]=await Promise.all([api<{data:{items:Category[]}}>("/api/v1/community-directory/categories"),api<{data:{items:ReceivedInvitation[]}}>("/api/v1/community-invitations"),api<SectionResponse>("/api/v1/community-directory/sections")]);setCategories(cat.data.items);setInvitations(inv.data.items);setSections(home.data);}catch{setCategories([]);}});},[]);
+  useEffect(()=>{if(query.trim().length<2)return;const timer=window.setTimeout(()=>void api<{data:{items:{id:string;label:string;category:string|null;href:string}[]}}>(`/api/v1/community-directory/autocomplete?q=${encodeURIComponent(query.trim())}`).then(r=>setSuggestions(r.data.items)).catch(()=>setSuggestions([])),350);return()=>window.clearTimeout(timer);},[query]);
+  async function create(event:FormEvent<HTMLFormElement>){event.preventDefault();setSaving(true);setError("");const form=new FormData(event.currentTarget);try{await api("/api/v1/communities",{method:"POST",body:JSON.stringify({name:form.get("name"),description:form.get("description"),categoryId:form.get("categoryId"),language:form.get("language"),visibility:form.get("visibility"),rulesSummary:form.get("rulesSummary"),featured:true,ranking:999})});setOpen(false);setView("mine");setToast("Comunidade criada com classificação controlada e proteção por padrão.");await load();}catch(cause){setError(cause instanceof ApiClientError?cause.message:"Não foi possível criar a comunidade.");}finally{setSaving(false);}}
+  async function respond(invitation:ReceivedInvitation,decision:"accepted"|"declined"){try{await api(`/api/v1/community-invitations/${invitation.id}`,{method:"PATCH",body:JSON.stringify({decision})});setInvitations(current=>current.filter(item=>item.id!==invitation.id));await load();}catch(cause){setError(cause instanceof Error?cause.message:"Não foi possível responder ao convite.");}}
+  return <div className="communities-page directory-page">
+    <header className="page-heading"><div><span className="eyebrow">Diretório técnico NEXACT</span><h1>Explorar Comunidades</h1><p>Encontre conhecimento especializado por categoria, idioma e participação — com relevância transparente e sem IA.</p></div><Button className="primary" onClick={()=>setOpen(true)}><Plus size={17}/> Criar comunidade</Button></header>
+    <section className="directory-hero card"><div><span className="directory-hero-icon"><Compass size={27}/></span><div><strong>Explore toda a taxonomia</strong><p>O diretório geral permanece disponível. Sugestões nunca substituem a navegação livre.</p></div></div><form role="search" onSubmit={event=>{event.preventDefault();setSuggestions([]);void load();}}><Search size={18}/><label className="sr-only" htmlFor="community-directory-search">Pesquisar comunidades</label><input id="community-directory-search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Pesquisar nome, categoria, tag ou idioma…" autoComplete="off"/><Button className="primary">Pesquisar</Button>{query.trim().length>=2&&suggestions.length?<div className="directory-suggestions" role="listbox" aria-label="Sugestões de comunidades">{suggestions.map(item=><Link href={item.href} key={item.id}><span>{item.label}</span><small>{item.category}</small></Link>)}</div>:null}</form></section>
+    <div className="filter-tabs" role="tablist" aria-label="Visões do diretório"><button role="tab" aria-selected={view==="explore"} className={`filter-tab ${view==="explore"?"active":""}`} onClick={()=>setView("explore")}><Compass size={15}/> Explorar</button><button role="tab" aria-selected={view==="mine"} className={`filter-tab ${view==="mine"?"active":""}`} onClick={()=>setView("mine")}><UsersRound size={15}/> Minhas comunidades</button></div>
+    {view==="explore"?<section className="taxonomy-panel card"><header><div><span className="eyebrow">Taxonomia evolutiva</span><h2>Categorias</h2></div><span className="badge">{categories.length} áreas</span></header><div className="taxonomy-grid">{roots.map(root=><button key={root.id} className={category===root.id?"active":""} onClick={()=>setCategory(current=>current===root.id?"":root.id)}><strong>{root.name}</strong><span>{root.communityCount} comunidades</span>{children(root.id).length?<small>{children(root.id).map(item=>item.name).slice(0,4).join(" · ")}</small>:null}<ChevronRight size={15}/></button>)}</div>{category?<div className="subcategory-row">{children(category).map(item=><button key={item.id} onClick={()=>setCategory(item.id)}>{item.name}<small>{item.communityCount}</small></button>)}</div>:null}</section>:null}
+    {view==="explore"&&!query&&!category&&sections?<><CommunitySection title="Em destaque" description="Curadoria administrativa separada da popularidade orgânica." items={sections.featured.items}/><CommunitySection title="Comunidades recentes" description="Espaços públicos ou restritos criados recentemente." items={sections.recent.items}/><CommunitySection title="Suas comunidades" description="Atalhos para espaços em que sua participação está ativa." items={sections.mine.items}/></>:null}
+    {view==="mine"&&invitations.length?<section className="community-invitations card"><div className="community-invitations-head"><span className="community-intro-icon"><MailPlus size={22}/></span><div><strong>Convites aguardando resposta</strong><p>Visíveis somente para a identidade destinatária.</p></div><span className="badge">{invitations.length}</span></div>{invitations.map(invitation=><article key={invitation.id}><div><strong>{invitation.communityName}</strong><small>{invitation.role} · expira {new Date(invitation.expiresAt).toLocaleDateString("pt-BR")}</small></div><div><Button className="primary compact" onClick={()=>void respond(invitation,"accepted")}><Check size={14}/> Aceitar</Button><Button className="ghost compact" onClick={()=>void respond(invitation,"declined")}>Recusar</Button></div></article>)}</section>:null}
+    <section className="directory-results"><header><div><span className="eyebrow">{view==="mine"?"Participando e administrando":"Diretório completo"}</span><h2>{query?`Resultados para “${query}”`:view==="mine"?"Minhas comunidades":"Todas as comunidades"}</h2></div><div className="directory-filters"><SlidersHorizontal size={15}/><label>Idioma<select value={language} onChange={e=>setLanguage(e.target.value)}><option value="">Todos</option><option value="pt-BR">Português</option><option value="en-US">English</option><option value="es-ES">Español</option></select></label><label>Confiança<select value={trust} onChange={e=>setTrust(e.target.value)}><option value="">Todas</option><option value="official">Oficiais</option><option value="verified">Verificadas</option></select></label><label>Ordenar<select value={sort} onChange={e=>setSort(e.target.value)}><option value="relevance">Relevância</option><option value="activity">Atividade</option><option value="recent">Recentes</option><option value="name">Nome</option></select></label></div></header>{error&&!open?<div className="community-alert" role="alert">{error}<button onClick={()=>void load()}>Tentar novamente</button></div>:null}<div className="community-grid" aria-live="polite" aria-busy={loading}>{loading&&!items.length?[1,2,3].map(key=><div className="community-card card loading" key={key}><div className="community-card-banner"/><div className="community-card-body"><div className="skeleton-line"/></div></div>):items.map(item=><CommunityCard community={item} key={item.id}/>)}</div>{!loading&&!items.length?<div className="community-empty card"><Search size={34}/><h2>{query||category?"Nenhuma comunidade encontrada":"Nenhuma comunidade disponível"}</h2><p>Ajuste os filtros ou explore outra categoria. Comunidades privadas não autorizadas permanecem invisíveis.</p></div>:null}{nextCursor?<div className="directory-more"><Button className="secondary" disabled={loading} onClick={()=>void load(nextCursor)}>{loading?"Carregando…":"Carregar mais"}</Button></div>:null}</section>
+    {open?<div className="modal-backdrop" onMouseDown={()=>setOpen(false)}><div className="modal community-modal" role="dialog" aria-modal="true" aria-labelledby="new-community-title" onMouseDown={event=>event.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">Novo espaço temático</span><h2 id="new-community-title">Criar comunidade</h2></div><button className="icon-button" onClick={()=>setOpen(false)} aria-label="Fechar"><X size={18}/></button></div><form onSubmit={create}><div className="form-grid"><div className="field full"><label htmlFor="community-name">Nome</label><input id="community-name" name="name" required minLength={3} maxLength={100} autoFocus/></div><div className="field full"><label htmlFor="community-description">Descrição</label><textarea id="community-description" name="description" maxLength={2000}/></div><div className="field"><label htmlFor="community-category">Categoria</label><select id="community-category" name="categoryId" defaultValue={categories[0]?.id??"general"}>{categories.map(item=><option value={item.id} key={item.id}>{item.parentId?"— ":""}{item.name}</option>)}</select></div><div className="field"><label htmlFor="community-language">Idioma</label><select id="community-language" name="language" defaultValue="pt-BR"><option value="pt-BR">Português (Brasil)</option><option value="en-US">English</option><option value="es-ES">Español</option></select></div><fieldset className="community-visibility full"><legend>Visibilidade</legend>{Object.entries(visibility).map(([value,option])=>{const Icon=option.icon;return <label key={value}><input type="radio" name="visibility" value={value} defaultChecked={value==="private"}/><span><Icon size={18}/><strong>{option.label}</strong><small>{option.description}</small></span></label>})}</fieldset><div className="field full"><label htmlFor="community-rules">Resumo das regras</label><textarea id="community-rules" name="rulesSummary" maxLength={2000}/></div></div>{error?<div className="community-alert" role="alert">{error}</div>:null}<div className="form-actions"><Button type="button" className="ghost" onClick={()=>setOpen(false)}>Cancelar</Button><Button className="primary" disabled={saving}>{saving?"Criando…":"Criar comunidade"}</Button></div></form></div></div>:null}{toast?<div className="toast" role="status">{toast}</div>:null}
+  </div>;
 }
-
-type CommunityListResponse = { data: { items: CommunityView[]; nextCursor: string | null } };
-type CommunityResponse = { data: { community: CommunityView } };
-type ReceivedInvitation = { id:string;communityId:string;communityName:string;role:string;expiresAt:string };
-
-const visibility = {
-  private: { label: "Privada", description: "Somente você pode encontrá-la nesta etapa.", icon: LockKeyhole },
-  restricted: { label: "Restrita", description: "Pode ser encontrada; a participação exigirá aprovação.", icon: ShieldCheck },
-  public: { label: "Pública", description: "Pode ser encontrada e visualizada por usuários autenticados.", icon: Globe2 },
-};
-
-const categoryLabels: Record<string, string> = {
-  general: "Conhecimento técnico",
-  engineering: "Engenharia",
-  architecture: "Arquitetura",
-  "cad-bim": "CAD e BIM",
-  topography: "Topografia",
-};
-
-export function CommunitiesPage() {
-  const [items, setItems] = useState<CommunityView[]>([]);
-  const [scope, setScope] = useState<"mine" | "accessible">("mine");
-  const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [toast, setToast] = useState("");
-  const [invitations,setInvitations]=useState<ReceivedInvitation[]>([]);
-
-  const load = useCallback(async (nextScope: "mine" | "accessible") => {
-    setLoading(true);
-    setError("");
-    try {
-      const response = await api<CommunityListResponse>(`/api/v1/communities?scope=${nextScope}&limit=48`);
-      setItems(response.data.items);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Não foi possível carregar as comunidades.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => { queueMicrotask(() => void load(scope)); }, [scope, load]);
-  const loadInvitations=useCallback(async()=>{try{const response=await api<{data:{items:ReceivedInvitation[]}}>("/api/v1/community-invitations");setInvitations(response.data.items);}catch{setInvitations([]);}},[]);
-  useEffect(()=>{queueMicrotask(()=>void loadInvitations());},[loadInvitations]);
-  useEffect(() => {
-    if (!open) return;
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [open]);
-
-  async function create(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSaving(true);
-    setError("");
-    const form = new FormData(event.currentTarget);
-    try {
-      const response = await api<CommunityResponse>("/api/v1/communities", {
-        method: "POST",
-        body: JSON.stringify({
-          name: form.get("name"),
-          description: form.get("description"),
-          categoryId: form.get("categoryId"),
-          language: form.get("language"),
-          visibility: form.get("visibility"),
-          rulesSummary: form.get("rulesSummary"),
-          official: true,
-          verified: true,
-        }),
-      });
-      setScope("mine");
-      setItems((current) => [response.data.community, ...current.filter((item) => item.id !== response.data.community.id)]);
-      setOpen(false);
-      setToast("Comunidade criada com identidade comum e proteção por padrão.");
-      window.setTimeout(() => setToast(""), 3_200);
-    } catch (cause) {
-      setError(cause instanceof ApiClientError ? cause.message : "Não foi possível criar a comunidade.");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function respond(invitation:ReceivedInvitation,decision:"accepted"|"declined") {
-    setError("");
-    try { await api(`/api/v1/community-invitations/${invitation.id}`,{method:"PATCH",body:JSON.stringify({decision})}); await Promise.all([loadInvitations(),load(scope)]); setToast(decision==="accepted"?`Você entrou em ${invitation.communityName}.`:"Convite recusado."); }
-    catch(cause){setError(cause instanceof Error?cause.message:"Não foi possível responder ao convite.");}
-  }
-
-  return (
-    <div className="communities-page">
-      <header className="page-heading">
-        <div><span className="eyebrow">Rede profissional especializada</span><h1>Comunidades</h1><p>Conhecimento e networking em espaços temáticos — separados de grupos e workspaces.</p></div>
-        <Button className="primary" onClick={() => { setError(""); setOpen(true); }}><Plus size={17} /> Criar comunidade</Button>
-      </header>
-
-      <section className="community-intro card" aria-label="Princípio das comunidades">
-        <span className="community-intro-icon"><UsersRound size={25} /></span>
-        <div><strong>O tema reúne as pessoas</strong><p>Comunidades preservam conhecimento e conexões profissionais. Grupos continuam cuidando da comunicação entre participantes definidos.</p></div>
-        <span className="badge"><ShieldCheck size={13} /> Privacidade por padrão</span>
-      </section>
-
-      {invitations.length?<section className="community-invitations card" aria-label="Convites recebidos"><div className="community-invitations-head"><span className="community-intro-icon"><MailPlus size={22}/></span><div><strong>Convites aguardando sua resposta</strong><p>Convites privados aparecem somente para a identidade destinatária.</p></div><span className="badge">{invitations.length}</span></div>{invitations.map(invitation=><article key={invitation.id}><div><strong>{invitation.communityName}</strong><small>{invitation.role} · expira {new Date(invitation.expiresAt).toLocaleDateString("pt-BR")}</small></div><div><Button className="primary compact" onClick={()=>void respond(invitation,"accepted")}><Check size={14}/> Aceitar</Button><Button className="ghost compact" onClick={()=>void respond(invitation,"declined")}>Recusar</Button></div></article>)}</section>:null}
-
-      <div className="toolbar">
-        <div className="filter-tabs" role="tablist" aria-label="Visões de comunidades">
-          <button type="button" role="tab" aria-selected={scope === "mine"} className={`filter-tab ${scope === "mine" ? "active" : ""}`} onClick={() => setScope("mine")}>Minhas Comunidades</button>
-          <button type="button" role="tab" aria-selected={scope === "accessible"} className={`filter-tab ${scope === "accessible" ? "active" : ""}`} onClick={() => setScope("accessible")}>Acessíveis</button>
-        </div>
-        <span className="badge">{items.length} comunidade{items.length === 1 ? "" : "s"}</span>
-      </div>
-
-      {error && !open ? <div className="community-alert" role="alert">{error}<button type="button" onClick={() => void load(scope)}>Tentar novamente</button></div> : null}
-      <section className="community-grid" aria-live="polite" aria-busy={loading}>
-        {loading ? [1, 2, 3].map((item) => <div className="community-card card loading" key={item}><div className="community-card-banner" /><div className="community-card-body"><div className="skeleton-line" style={{ width: "48%" }} /><div className="skeleton-line" style={{ width: "80%", marginTop: 10 }} /></div></div>) : null}
-        {!loading && items.map((community) => {
-          const VisibilityIcon = visibility[community.visibility].icon;
-          return <Link href={`/communities/${community.slug}`} className="community-card card" key={community.id}>
-            <div className={`community-card-banner category-${community.categoryId}`}><span>{community.name.slice(0, 2).toUpperCase()}</span>{community.lifecycleStatus !== "active" ? <b><Archive size={13} /> Arquivada</b> : null}</div>
-            <div className="community-card-body"><div className="community-card-meta"><span>{categoryLabels[community.categoryId] ?? "Comunidade técnica"}</span><span><VisibilityIcon size={13} /> {visibility[community.visibility].label}</span></div><h2>{community.name}</h2><p>{community.description || "Espaço temático profissional pronto para receber conhecimento."}</p><footer><span>{community.language}</span><span>Ver comunidade →</span></footer></div>
-          </Link>;
-        })}
-        {!loading && items.length === 0 ? <div className="community-empty card"><UsersRound size={34} /><h2>{scope === "mine" ? "Crie sua primeira comunidade" : "Nenhuma comunidade acessível"}</h2><p>{scope === "mine" ? "Defina um tema, uma descrição e a visibilidade inicial." : "Comunidades privadas nunca aparecem nesta visão sem autorização."}</p>{scope === "mine" ? <Button className="primary" onClick={() => setOpen(true)}><Plus size={16} /> Criar comunidade</Button> : null}</div> : null}
-      </section>
-
-      {open ? <div className="modal-backdrop" role="presentation" onMouseDown={() => setOpen(false)}><div className="modal community-modal" role="dialog" aria-modal="true" aria-labelledby="new-community-title" onMouseDown={(event) => event.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">Novo espaço temático</span><h2 id="new-community-title">Criar comunidade</h2></div><button className="icon-button" type="button" onClick={() => setOpen(false)} aria-label="Fechar"><X size={18} /></button></div><form onSubmit={create}><div className="form-grid">
-        <div className="field full"><label htmlFor="community-name">Nome</label><input id="community-name" name="name" required minLength={3} maxLength={100} autoFocus placeholder="Ex.: Estruturas de Concreto" /><small>Nomes oficiais e identidades reservadas da NEXACT são protegidos.</small></div>
-        <div className="field full"><label htmlFor="community-description">Descrição</label><textarea id="community-description" name="description" maxLength={2000} placeholder="Qual conhecimento e quais profissionais este espaço reúne?" /></div>
-        <div className="field"><label htmlFor="community-category">Categoria</label><select id="community-category" name="categoryId" defaultValue="engineering"><option value="general">Conhecimento técnico</option><option value="engineering">Engenharia</option><option value="architecture">Arquitetura</option><option value="cad-bim">CAD e BIM</option><option value="topography">Topografia</option></select></div>
-        <div className="field"><label htmlFor="community-language">Idioma principal</label><select id="community-language" name="language" defaultValue="pt-BR"><option value="pt-BR">Português (Brasil)</option><option value="en-US">English (US)</option><option value="es-ES">Español</option></select></div>
-        <fieldset className="community-visibility full"><legend>Visibilidade</legend>{Object.entries(visibility).map(([value, option]) => { const Icon = option.icon; return <label key={value}><input type="radio" name="visibility" value={value} defaultChecked={value === "private"} /><span><Icon size={18} /><strong>{option.label}</strong><small>{option.description}</small></span></label>; })}</fieldset>
-        <div className="field full"><label htmlFor="community-rules">Resumo das regras</label><textarea id="community-rules" name="rulesSummary" maxLength={2000} placeholder="Ex.: Respeito técnico, fontes verificáveis e conteúdo profissional." /></div>
-      </div>{error ? <div className="community-alert" role="alert">{error}</div> : null}<div className="form-actions"><Button type="button" className="ghost" onClick={() => setOpen(false)}>Cancelar</Button><Button className="primary" disabled={saving}>{saving ? "Criando…" : "Criar comunidade"}</Button></div></form></div></div> : null}
-      {toast ? <div className="toast" role="status">{toast}</div> : null}
-    </div>
-  );
-}
-
-export { categoryLabels, visibility };

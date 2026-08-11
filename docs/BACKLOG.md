@@ -108,7 +108,7 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | UX-002 | P1 | 01 | Refinar | Jornada responsiva de login/onboarding/workspace |
 | UX-003 | P2 | 02 | Refinar | Estados offline/rede degradada e resolução de reenvio |
 | CMT-001 | P1 | 04 | Em andamento | Membership, papéis, moderação e reports concluídos; appeals, retenção e governança Trust & Safety permanecem para refinamento |
-| CMT-002 | P2 | 04 | Em andamento | Core e Search inicial concluídos; categorias administráveis, diretório e métricas de saúde avançadas seguem no NEX-CON-23 |
+| CMT-002 | P2 | 04 | Concluído | Taxonomia administrável, diretório, filtros, autocomplete, relacionadas, atividade agregada e analytics minimizado concluídos no NEX-CON-23 |
 | CMT-003 | P1 | 04 | Concluído | Core Communities: entidade, lifecycle, owner, policy, APIs, eventos, busca inicial e UX responsiva |
 | CMT-004 | P2 | 04 | Refinar | Transferência segura de ownership com aceite, step-up, auditoria e recuperação |
 | CMT-005 | P2 | 04 | Refinar | Ativar avatar/banner via NEXACT Cloud com processamento seguro e autorização contextual |
@@ -122,6 +122,9 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | CMT-013 | P1 | 04 | Concluído | Anexos comunitários no NEXACT Cloud com revogação por Membership e teste negativo |
 | CMT-014 | P2 | 04 | Refinar | ACL de canal restrito por papel/grupo quando requisitos do NEX-CON-23/24 justificarem |
 | CMT-015 | P2 | 04 | Refinar | Teste externo de hot channel, fan-out, soak e backpressure em escala representativa |
+| CMT-016 | P2 | 04 | Refinar | Teste externo de alta cardinalidade do diretório, categorias, autocomplete e projeções de atividade |
+| CMT-017 | P2 | 04 | Refinar | Evoluir busca linguística com sinônimos/stemming após métricas, sem alterar autorização pré-ranking |
+| CMT-018 | P2 | 04 | Refinar | Definir lifecycle, revisão periódica e segregação de funções para administradores da taxonomia |
 
 ## Arquivos, projetos e contexto técnico
 
@@ -207,3 +210,4 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 - 3.0.0 — NEX-CON-20: Core Communities, migration `0020`, política central, privacidade por UUID/slug/lista/Search, anti-impersonação, mass assignment e UI responsiva concluídos.
 - 3.1.0 — NEX-CON-21: Membership, capabilities, convites, moderação, reports, migration `0021`, testes de privilege escalation/IDOR/ban e UX de governança concluídos.
 - 3.2.0 — NEX-CON-22: canais, mensagens reutilizadas, discussões, respostas, reações, anexos Cloud, Search, reports, migration `0022` e QA desktop/mobile concluídos.
+- 3.3.0 — NEX-CON-23: taxonomia, diretório, tags, filtros, autocomplete, relacionadas, relevância determinística, privacidade P0, migration `0023` e QA responsivo concluídos.
