@@ -1,6 +1,6 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 3.2.0 · Data-base: 2026-08-11
+Versão: 3.4.0 · Data-base: 2026-08-11
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
@@ -113,7 +113,7 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | CMT-004 | P2 | 04 | Refinar | Transferência segura de ownership com aceite, step-up, auditoria e recuperação |
 | CMT-005 | P2 | 04 | Refinar | Ativar avatar/banner via NEXACT Cloud com processamento seguro e autorização contextual |
 | CMT-006 | P2 | 04 | Refinar | Teste de carga e p95 externo para criação/listagem/leitura/edição em escala representativa |
-| CMT-007 | P1 | 04 | Refinar | Catálogo institucional governado de nomes reservados e processo de verificação organizacional |
+| CMT-007 | P1 | 04 | Concluído | Trust model exclusivo, nomes/slugs reservados, registros de verificação/revogação e CAD Connect oficial implementados |
 | CMT-008 | P1 | 04 | Concluído | Membership única, máquina de estados, capabilities, convites expiráveis, participantes paginados, moderação e reports |
 | CMT-009 | P2 | 04 | Refinar | Appeals, retenção/expurgo de histórico e métricas operacionais de Trust & Safety com DPO |
 | CMT-010 | P2 | 04 | Refinar | Teste externo de alta cardinalidade para participantes, convites, reports e hot communities |
@@ -125,6 +125,10 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | CMT-016 | P2 | 04 | Refinar | Teste externo de alta cardinalidade do diretório, categorias, autocomplete e projeções de atividade |
 | CMT-017 | P2 | 04 | Refinar | Evoluir busca linguística com sinônimos/stemming após métricas, sem alterar autorização pré-ranking |
 | CMT-018 | P2 | 04 | Refinar | Definir lifecycle, revisão periódica e segregação de funções para administradores da taxonomia |
+| CMT-019 | P1 | 04 | Refinar | Fluxo operacional de solicitação Verified com evidências minimizadas, segregação de funções e revisão periódica |
+| CMT-020 | P1 | 04 | Refinar | Transferência de ownership institucional com step-up, aceite, recuperação e auditoria reforçada |
+| CMT-021 | P2 | 04 | Refinar | Defesa ampliada contra homógrafos Unicode e catálogo institucional revisável |
+| CMT-022 | P2 | 07 | Refinar | Integração funcional CAD Connect ↔ NexactCAD para versão, DNX, comando, módulo e issue |
 
 ## Arquivos, projetos e contexto técnico
 

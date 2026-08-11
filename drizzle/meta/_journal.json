@@ -169,6 +169,13 @@
       "when": 1786427679745,
       "tag": "0023_robust_shadowcat",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1786430236139,
+      "tag": "0024_true_living_tribunal",
+      "breakpoints": true
     }
   ]
 }

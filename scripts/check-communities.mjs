@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [repository, membershipRepository, membershipDomain, payload, search, bootstrap, route, migration, membershipMigration, contentService, contentMigration, fileRepository, directoryService, directoryMigration] = await Promise.all([
+const [repository, membershipRepository, membershipDomain, payload, search, bootstrap, route, migration, membershipMigration, contentService, contentMigration, fileRepository, directoryService, directoryMigration, trustService, trustMigration, communitiesUi] = await Promise.all([
   readFile("app/modules/communities/infrastructure/d1-community-repository.ts", "utf8"),
   readFile("app/modules/communities/infrastructure/d1-community-membership-repository.ts", "utf8"),
   readFile("app/modules/communities/domain/membership.ts", "utf8"),
@@ -16,6 +16,9 @@ const [repository, membershipRepository, membershipDomain, payload, search, boot
   readFile("app/modules/files/infrastructure/d1-file-repository.ts", "utf8"),
   readFile("app/modules/communities/infrastructure/community-directory-service.ts", "utf8"),
   readFile("drizzle/0023_robust_shadowcat.sql", "utf8"),
+  readFile("app/modules/communities/infrastructure/community-trust-service.ts", "utf8"),
+  readFile("drizzle/0024_true_living_tribunal.sql", "utf8"),
+  readFile("app/components/communities/CommunitiesPage.tsx", "utf8"),
 ]);
 
 assert.match(repository, /ne\(communities\.visibility, "private"\)/, "authorized repository queries must hide private communities");
@@ -51,4 +54,13 @@ assert.doesNotMatch(directoryService, /embedding|vector|profileBehavior/i, "dire
 assert.match(directoryMigration, /community_categories/, "managed taxonomy must be durable");
 assert.match(directoryMigration, /community_directory_stats/, "directory counts must use an aggregate projection");
 assert.match(directoryMigration, /PRAGMA optimize/, "directory indexes must be optimized after migration");
-console.log("Communities privacy, membership, content, directory, taxonomy, Cloud, persistence and search contracts: OK");
+assert.match(trustService, /platform_admin_assignments/, "trust changes must require global administration");
+assert.match(trustService, /previous.*trustStatus.*next.*trustStatus/s, "trust audit must preserve before and after state");
+assert.match(trustService, /community_trust_metrics/, "trust operations must emit aggregate metrics");
+assert.match(trustMigration, /community_verification_records/, "verification and revocation history must be durable");
+assert.match(trustMigration, /community_institutional_identities/, "institutional ownership must be explicit");
+assert.match(bootstrap, /'cad-connect'/, "CAD Connect must be provisioned from trusted bootstrap");
+assert.match(bootstrap, /ON CONFLICT\(community_id,slug\) DO NOTHING/, "official channel provisioning must be idempotent");
+assert.match(communitiesUi, /Oficial NEXACT/, "official badge must use an unambiguous label");
+assert.match(communitiesUi, /Organização verificada/, "verified badge must differ from official");
+console.log("Communities privacy, membership, content, directory, trust, official provisioning, taxonomy, Cloud, persistence and search contracts: OK");

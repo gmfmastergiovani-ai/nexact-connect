@@ -32,3 +32,14 @@ Atualizada no NEX-CON-21 em 2026-08-11. Todas as capacidades exigem membership `
 | `LEFT` | conforme visibilidade pública/restrita | sem capability | novo join/request/invite |
 
 Transições são fechadas: `INVITED→ACTIVE/LEFT/BANNED`, `PENDING→ACTIVE/LEFT/BANNED`, `ACTIVE→SUSPENDED/BANNED/LEFT`, `SUSPENDED→ACTIVE/BANNED/LEFT`, `LEFT→INVITED/PENDING/ACTIVE/BANNED`. `BANNED` não possui saída neste escopo.
+
+## Administração global de confiança
+
+| Operação | Owner local | Moderator | `trust_admin` | `platform_admin` |
+|---|:---:|:---:|:---:|:---:|
+| Conceder/revogar Verified | — | — | ✓ | ✓ |
+| Conceder/revogar Official | — | — | — | ✓ |
+| Alterar identidade institucional | — | — | — | ✓ |
+| Alterar owner oficial por API comum | — | — | — | — |
+
+O status de confiança nunca concede membership, visibilidade, acesso entre tenants ou capacidade de moderação.

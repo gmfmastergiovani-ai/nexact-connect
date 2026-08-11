@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  COMMUNITY_TRUST_STATUSES,
   canArchiveCommunity,
   canDiscoverCommunity,
   canEditCommunity,
@@ -37,6 +38,10 @@ const base = {
   archivedAt: null,
 };
 
+test("trust levels are explicit, exclusive and ordered from standard to official", () => {
+  assert.deepEqual(COMMUNITY_TRUST_STATUSES, ["normal", "verified", "official"]);
+});
+
 test("blocks normalized reserved identities and anti-impersonation variants", () => {
   for (const name of ["NEXACT", "NËXACT 0ficial", "Nexact CAD Oficial", "CAD Connect", "Suporte NEXACT", "Administração NEXACT"]) {
     assert.equal(isReservedCommunityName(name), true, name);
@@ -47,6 +52,7 @@ test("blocks normalized reserved identities and anti-impersonation variants", ()
 test("creates bounded friendly slugs without path manipulation", () => {
   assert.equal(createCommunitySlug("Topografia e Georreferenciamento"), "topografia-e-georreferenciamento");
   assert.equal(createCommunitySlug("../admin"), "community-admin");
+  assert.equal(createCommunitySlug("CAD Connect"), "community-cad-connect");
   assert.equal(isSafeCommunitySlug("topografia-e-georreferenciamento"), true);
   for (const slug of ["../private", "private/hidden", "%2e%2e", "UPPER", "-invalid"]) assert.equal(isSafeCommunitySlug(slug), false, slug);
 });

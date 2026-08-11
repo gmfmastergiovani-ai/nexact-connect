@@ -8,6 +8,7 @@ import { D1NotificationRepository } from "@/app/modules/notifications/infrastruc
 import { InAppNotificationProvider } from "@/app/modules/notifications/infrastructure/in-app-provider";
 import { CommunityContentService } from "../infrastructure/community-content-service";
 import { CommunityDirectoryService } from "../infrastructure/community-directory-service";
+import { CommunityTrustService } from "../infrastructure/community-trust-service";
 
 export async function communityContainer() {
   const database = await getRuntimeDatabase();
@@ -15,5 +16,5 @@ export async function communityContainer() {
   const membershipRepository = new D1CommunityMembershipRepository(database);
   const notificationsRepository = new D1NotificationRepository(database);
   const notifications = new NotificationService(notificationsRepository, new InAppNotificationProvider(notificationsRepository));
-  return { repository, service: new CommunityService(repository), membershipRepository, memberships: new MembershipService(membershipRepository, notifications), content: new CommunityContentService(database, notifications), directory: new CommunityDirectoryService(database) };
+  return { repository, service: new CommunityService(repository), membershipRepository, memberships: new MembershipService(membershipRepository, notifications), content: new CommunityContentService(database, notifications), directory: new CommunityDirectoryService(database), trust: new CommunityTrustService(database) };
 }

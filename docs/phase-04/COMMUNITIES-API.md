@@ -26,3 +26,6 @@ Campos como `ownerUserId`, `tenantId`, `contextId`, `trustStatus`, `official`, `
 
 Comunidades arquivadas permanecem consultáveis pelo owner para auditoria, mas deixam de ser descobertas por terceiros.
 
+## Confiança institucional
+
+O contrato público distingue `normal` (Standard), `verified` e `official`; os estados são mutuamente exclusivos e não concedem privilégios de acesso. Alterações de confiança, identidade institucional, ownership técnico ou ciclo de vida de comunidades geridas pela plataforma usam exclusivamente as rotas administrativas descritas em [COMMUNITY-TRUST-API.md](./COMMUNITY-TRUST-API.md).

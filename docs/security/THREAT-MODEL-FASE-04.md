@@ -34,6 +34,10 @@ Ativos: identidade temática, ownership, visibilidade, conteúdo descritivo, slu
 | Vazamento por autocomplete/relacionadas | P0 | limite, rate limit e mesma política pré-ranking; privadas não autorizadas ausentes | Mitigada no NEX-CON-23 |
 | Manipulação de taxonomia global | P1 | assignment administrativo confiável, auditoria, árvore validada e `403` para usuário comum | Mitigada no NEX-CON-23 |
 | Mass assignment de featured/ranking/official | P1 | DTO allowlist e campos administrativos separados | Mitigada no NEX-CON-23 |
+| Trust status/identity/owner manipulation | P0 | rotas globais separadas, `platform_admin`/`trust_admin`, rate limit e auditoria antes/depois | Mitigada no NEX-CON-24 |
+| Impersonação ou slug hijacking institucional | P0/P1 | NFKC/NFKD, confusáveis simples, catálogo reservado e slug oficial provisionado | Mitigada; homógrafos avançados residuais |
+| Bootstrap oficial duplicado ou destrutivo | P1 | IDs determinísticos e `ON CONFLICT DO NOTHING`; configuração viva não é sobrescrita | Mitigada no NEX-CON-24 |
+| Badge ambíguo/falso no cliente | P1 | status vem do servidor; texto Oficial NEXACT ≠ Organização verificada; ARIA/title | Mitigada no NEX-CON-24 |
 | Scraping e perfilamento por pesquisa | P1 | rate limits dedicados; analytics sem termo pesquisado | Mitigada inicialmente no NEX-CON-23 |
 
 ## Teste crítico

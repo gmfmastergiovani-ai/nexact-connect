@@ -2,7 +2,7 @@
 
 ## Estado
 
-Fase iniciada em 2026-08-11 sobre a baseline consolidada da Fase 03 (`NEX-CON-19A`). NEX-CON-20 a NEX-CON-23 estão concluídos tecnicamente; NEX-CON-24 é o próximo prompt.
+Fase iniciada em 2026-08-11 sobre a baseline consolidada da Fase 03 (`NEX-CON-19A`). NEX-CON-20 a NEX-CON-24 estão concluídos tecnicamente; NEX-CON-24A é o próximo prompt.
 
 ## Sequência oficial
 
@@ -10,7 +10,7 @@ Fase iniciada em 2026-08-11 sobre a baseline consolidada da Fase 03 (`NEX-CON-19
 2. ✅ NEX-CON-21 — Participantes, Papéis e Moderação
 3. ✅ NEX-CON-22 — Canais, Discussões e Conteúdo
 4. ✅ NEX-CON-23 — Descoberta, Categorias e Diretório
-5. NEX-CON-24 — CAD Connect e Comunidades Oficiais
+5. ✅ NEX-CON-24 — CAD Connect e Comunidades Oficiais
 6. NEX-CON-24A — Sprint de Consolidação (Hardening da Fase 04)
 
 ## Baseline e condicionantes
@@ -28,6 +28,9 @@ Fase iniciada em 2026-08-11 sobre a baseline consolidada da Fase 03 (`NEX-CON-19
 - [NEX-CON-21 — Participantes, Papéis e Moderação](NEX-CON-21-PARTICIPANTES-PAPEIS-MODERACAO.md)
 - [NEX-CON-22 — Canais, Discussões e Conteúdo](NEX-CON-22-CANAIS-DISCUSSOES-CONTEUDO.md)
 - [NEX-CON-23 — Descoberta, Categorias e Diretório](NEX-CON-23-DESCOBERTA-CATEGORIAS-DIRETORIO.md)
+- [NEX-CON-24 — CAD Connect e Comunidades Oficiais](NEX-CON-24-CAD-CONNECT-COMUNIDADES-OFICIAIS.md)
+- [API de confiança institucional](COMMUNITY-TRUST-API.md)
+- [Governança do CAD Connect](CAD-CONNECT-GOVERNANCE.md)
 - [Communities API](COMMUNITIES-API.md)
 - [Governance API](COMMUNITIES-GOVERNANCE-API.md)
 - [Content API](COMMUNITIES-CONTENT-API.md)
@@ -40,5 +43,6 @@ Fase iniciada em 2026-08-11 sobre a baseline consolidada da Fase 03 (`NEX-CON-19
 - [ADR-0026](../adr/ADR-0026-MEMBERSHIP-CAPABILITIES-E-MODERACAO.md)
 - [ADR-0027](../adr/ADR-0027-CANAIS-REUTILIZAM-MOTOR-DE-MENSAGENS.md)
 - [ADR-0028](../adr/ADR-0028-TAXONOMIA-E-RELEVANCIA-DETERMINISTICA.md)
+- [ADR-0029](../adr/ADR-0029-CONFIANCA-INSTITUCIONAL-E-OWNERSHIP-DE-PLATAFORMA.md)
 
 O Prompt Mestre originalmente recebido terminou no item 6 do fluxo obrigatório. O NEX-CON-20 integral foi recebido separadamente e executado; seu arquivo também termina após “prompts conclu”, sem comprometer requisitos funcionais ou o quality gate descritos anteriormente.

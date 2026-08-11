@@ -348,6 +348,24 @@ assert.ok((await bob.call(`/api/v1/community-directory?category=${gnssCategoryId
 const firstDirectoryPage=await bob.call(`/api/v1/community-directory?category=${gnssCategoryId}&limit=1&sort=name`);assert.ok(firstDirectoryPage.nextCursor);assert.equal((await bob.call(`/api/v1/community-directory?category=${gnssCategoryId}&limit=1&sort=name&cursor=${encodeURIComponent(firstDirectoryPage.nextCursor)}`)).items.length,1);
 assert.ok((await bob.call(`/api/v1/community-directory/related/${directoryA.community.id}`)).items.some(item=>item.id===directoryB.community.id),"related communities use authorized taxonomy signals");
 assert.equal((await bob.call(`/api/v1/community-directory/autocomplete?q=${encodeURIComponent(`GNSS Profissional`)}`)).items.some(item=>item.id===directoryA.community.id),true);
+
+// NEX-CON-24: official trust, institutional ownership, impersonation defense and idempotent CAD Connect provisioning.
+const cadConnect=(await bob.call("/api/v1/communities/by-slug/cad-connect")).community;
+assert.equal(cadConnect.trustStatus,"official");assert.equal(cadConnect.platformManaged,true);assert.equal(cadConnect.contextType,"platform");assert.notEqual(cadConnect.ownerUserId,bobSession.session.userId);
+assert.equal((await bob.call("/api/v1/community-directory?trust=official&sort=relevance")).items.some(item=>item.slug==="cad-connect"),true);
+assert.equal((await bob.call("/api/v1/community-directory?q=NexactCAD&sort=relevance")).items[0].slug,"cad-connect");
+assert.equal((await bob.call("/api/v1/search?q=CAD&type=communities")).items.some(item=>item.href==="/communities/cad-connect"),true);
+assert.ok((await bob.call(`/api/v1/communities/${cadConnect.id}/trust-history`)).items.some(item=>item.trustStatus==="official"&&item.status==="active"));
+assert.equal((await alice.raw(`/api/v1/admin/communities/${cadConnect.id}/trust`,{method:"PATCH",body:JSON.stringify({action:"revoke_official",reason:"Tentativa comum sem contexto global"})})).response.status,403);
+assert.equal((await alice.raw(`/api/v1/admin/communities/${cadConnect.id}/institutional-identity`,{method:"PATCH",body:JSON.stringify({ownerType:"organization",ownerId:"attacker"})})).response.status,403);
+assert.equal((await alice.raw(`/api/v1/communities/${cadConnect.id}`,{method:"PATCH",body:JSON.stringify({ownerUserId:aliceSession.session.userId,trustStatus:"normal",name:"CAD capturado"})})).response.status,404);
+assert.equal((await sitesIngress.raw("/api/v1/communities",{method:"POST",body:JSON.stringify({name:"CAD-Connect",visibility:"public",official:true,verified:true})})).response.status,400,"reserved identity must be rejected before persistence");
+await bob.call(`/api/v1/communities/${cadConnect.id}/memberships`,{method:"POST",body:"{}"});
+const cadChannelsFirst=(await bob.call(`/api/v1/communities/${cadConnect.id}/channels`)).items;
+const cadChannelsSecond=(await bob.call(`/api/v1/communities/${cadConnect.id}/channels`)).items;
+assert.equal(cadChannelsFirst.length,6);assert.equal(new Set(cadChannelsFirst.map(item=>item.slug)).size,6);assert.deepEqual(cadChannelsSecond.map(item=>item.id),cadChannelsFirst.map(item=>item.id));
+const announcement=cadChannelsFirst.find(item=>item.type==="announcement");assert.ok(announcement);
+assert.equal((await bob.raw(`/api/v1/communities/${cadConnect.id}/channels/${announcement.id}/messages`,{method:"POST",body:JSON.stringify({body:"Anúncio forjado"})})).response.status,403);
 await alice.call(`/api/v1/communities/${directoryA.community.id}`,{method:"DELETE"});await alice.call(`/api/v1/communities/${directoryB.community.id}`,{method:"DELETE"});await alice.call(`/api/v1/communities/${secretCommunity.community.id}`,{method:"DELETE"});
 const archivedCommunity = await alice.call(`/api/v1/communities/${privateCommunity.community.id}`, { method: "DELETE" });
 assert.equal(archivedCommunity.community.lifecycleStatus, "archived");

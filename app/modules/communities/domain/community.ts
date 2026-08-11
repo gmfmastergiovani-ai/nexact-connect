@@ -1,6 +1,6 @@
 export const COMMUNITY_VISIBILITIES = ["private", "restricted", "public"] as const;
 export const COMMUNITY_LIFECYCLE_STATUSES = ["active", "archived", "suspended", "deleted"] as const;
-export const COMMUNITY_TRUST_STATUSES = ["normal", "official", "verified"] as const;
+export const COMMUNITY_TRUST_STATUSES = ["normal", "verified", "official"] as const;
 export const COMMUNITY_CATEGORIES = ["general", "engineering", "architecture", "cad-bim", "topography"] as const;
 
 export type CommunityVisibility = (typeof COMMUNITY_VISIBILITIES)[number];
@@ -58,7 +58,7 @@ const RESERVED_IDENTITIES = [
   "adminnexact",
 ];
 
-const RESERVED_SLUGS = new Set(["new", "create", "settings", "admin", "api", "official", "support"]);
+const RESERVED_SLUGS = new Set(["new", "create", "settings", "admin", "api", "official", "support", "cad-connect", "nexact", "nexactcad", "suporte-nexact"]);
 
 export function normalizeIdentityName(value: string): string {
   return value

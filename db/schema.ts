@@ -659,6 +659,45 @@ export const platformAdminAssignments = sqliteTable("platform_admin_assignments"
   expiresAt: text("expires_at"), createdAt: text("created_at").notNull(),
 });
 
+export const communityInstitutionalIdentities = sqliteTable("community_institutional_identities", {
+  communityId: text("community_id").primaryKey().references(() => communities.id, { onDelete: "cascade" }),
+  ownerType: text("owner_type").notNull(),
+  ownerId: text("owner_id").notNull(),
+  productKey: text("product_key"),
+  productName: text("product_name"),
+  externalReference: text("external_reference"),
+  metadataJson: text("metadata_json").notNull().default("{}"),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+}, table => [index("idx_community_institutional_owner").on(table.ownerType, table.ownerId)]);
+
+export const communityVerificationRecords = sqliteTable("community_verification_records", {
+  id: text("id").primaryKey(),
+  communityId: text("community_id").notNull().references(() => communities.id, { onDelete: "cascade" }),
+  trustStatus: text("trust_status").notNull(),
+  verificationType: text("verification_type").notNull(),
+  status: text("status").notNull().default("active"),
+  verifiedAt: text("verified_at").notNull(),
+  verifiedBy: text("verified_by").notNull().references(() => userProfiles.id, { onDelete: "restrict" }),
+  revokedAt: text("revoked_at"),
+  revokedBy: text("revoked_by").references(() => userProfiles.id, { onDelete: "restrict" }),
+  reason: text("reason").notNull(),
+  internalReference: text("internal_reference"),
+  createdAt: text("created_at").notNull(),
+}, table => [
+  index("idx_community_verification_community_status").on(table.communityId, table.status, table.verifiedAt),
+  index("idx_community_verification_trust_status").on(table.trustStatus, table.status, table.verifiedAt),
+]);
+
+export const communityTrustMetrics = sqliteTable("community_trust_metrics", {
+  id: text("id").primaryKey(),
+  operation: text("operation").notNull(),
+  outcome: text("outcome").notNull(),
+  trustStatus: text("trust_status"),
+  latencyMs: integer("latency_ms").notNull().default(0),
+  createdAt: text("created_at").notNull(),
+}, table => [index("idx_community_trust_metrics_operation_created").on(table.operation, table.createdAt)]);
+
 export const communityMemberships = sqliteTable("community_memberships", {
   id: text("id").primaryKey(),
   communityId: text("community_id").notNull().references(() => communities.id, { onDelete: "cascade" }),

@@ -30,5 +30,6 @@
 | [ADR-0026](ADR-0026-MEMBERSHIP-CAPABILITIES-E-MODERACAO.md) | Membership, capabilities e moderação contextual | Aceita |
 | [ADR-0027](ADR-0027-CANAIS-REUTILIZAM-MOTOR-DE-MENSAGENS.md) | Canais reutilizam mensagens; discussões permanecem conteúdo persistente | Aceita |
 | [ADR-0028](ADR-0028-TAXONOMIA-E-RELEVANCIA-DETERMINISTICA.md) | Taxonomia administrável, privacidade pré-ranking e relevância determinística | Aceita |
+| [ADR-0029](ADR-0029-CONFIANCA-INSTITUCIONAL-E-OWNERSHIP-DE-PLATAFORMA.md) | Confiança institucional exclusiva e ownership técnico de plataforma | Aceita |
 
 ADRs são imutáveis após aceitos. Uma decisão substituída recebe novo ADR e referência explícita ao anterior.

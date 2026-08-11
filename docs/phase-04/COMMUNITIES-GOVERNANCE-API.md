@@ -22,3 +22,5 @@ Base: `/api/v1`. Todas as rotas exigem sessão NEXACT ID, integridade HTTP, `no-
 - Listas são paginadas (`limit` 1–50) e fazem join único com perfil, evitando N+1.
 - ID de membership, convite ou report de outra comunidade produz `404` seguro.
 - Reports aceitam inicialmente `member` e `community`; `content` é reservado ao NEX-CON-22.
+
+Comunidades oficiais continuam submetidas a este mesmo RBAC contextual. O selo `Official` não substitui membership, não atravessa banimento e não concede acesso a conteúdo privado; mudanças de confiança e ownership pertencem à administração global documentada em [COMMUNITY-TRUST-API.md](./COMMUNITY-TRUST-API.md).
