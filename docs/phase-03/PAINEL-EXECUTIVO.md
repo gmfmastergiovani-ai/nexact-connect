@@ -6,7 +6,7 @@ Atualizado em 2026-08-10.
 |---|---|---|---|
 | NEX-CON-15 | Cloud Core, providers, objetos e quotas | Concluído | contratos Cloud e regressão API |
 | NEX-CON-16 | Organização lógica de arquivos e pastas | Concluído e revalidado | hierarquia, catálogo, lixeira, IDOR e QA visual |
-| NEX-CON-17 | Versionamento e histórico | Concluído | versões imutáveis e restauração |
+| NEX-CON-17 | Versionamento e histórico | Concluído e revalidado | revision IDs, atomicidade, concorrência, IDOR e QA responsivo |
 | NEX-CON-18 | Sincronização e integridade | Concluído | idempotência, conflitos e reconciliação |
 | NEX-CON-19 | Compartilhamento e ACL | Concluído | matriz de permissões e revogação |
 | NEX-CON-19A | Hardening e encerramento | Concluído | quality gate transversal |
@@ -15,7 +15,17 @@ Atualizado em 2026-08-10.
 
 - Fase 03 tecnicamente concluída, sem pendência P0/P1 interna conhecida.
 - NEX-CON-16 revalidado com profundidade máxima de 12 níveis, prevenção de ciclos, breadcrumb tenant-scoped, metadados allowlisted, filtros, ordenação, paginação, cópia lógica, lixeira, restauração e concorrência otimista.
+- NEX-CON-17 revalidado com revisão técnica independente, ponteiro corrente direto, histórico paginado, autoria/origem controladas, comentário, download histórico, idempotência e restauração não destrutiva.
 - Próxima fase não iniciada; exige autorização específica.
+
+## Fases
+
+- ✅ Fase 00 — Planejamento Estratégico
+- ✅ Fase 01 — Fundação da Plataforma
+- ✅ Fase 02 — Comunicação
+- ✅ Fase 03 — NEXACT Cloud, com NEX-CON-17 revalidado
+- ⏳ Fase 04 — Comunidades
+- ⏳ Fase 05 — Projetos e Workspaces
 
 ## Condicionantes externas
 

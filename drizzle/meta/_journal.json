@@ -120,6 +120,13 @@
       "when": 1786403240883,
       "tag": "0016_flippant_klaw",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1786405242799,
+      "tag": "0017_purple_chimera",
+      "breakpoints": true
     }
   ]
 }

@@ -8,7 +8,7 @@ Data: 2026-08-10 · Estado: consolidado
 | enumeração de arquivo/share | 404 uniforme | regressão negativa API |
 | arquivo disfarçado | allowlist MIME/extensão + assinatura + SHA-256 | política central e gate |
 | overwrite/perda de evidência | objetos e versões imutáveis | ADR-0022 e testes restore |
-| lost update | `expectedVersion` e 409 | versionamento e sync |
+| lost update de conteúdo | `expectedRevision`, batch condicional e 409 | teste R1/R2 concorrente |
 | retry duplicado | chave idempotente por espaço/cliente | replay testado |
 | retry duplicado de upload | `Idempotency-Key` + checksum; conflito para conteúdo diferente | Cloud e Connect Files |
 | divergência D1–R2 | `stat`, tamanho/checksum e registro degradado | integrity API |
@@ -20,6 +20,12 @@ Data: 2026-08-10 · Estado: consolidado
 | ciclo ou árvore excessiva | CTE tenant-scoped, prevenção de self-parent/ciclo e limite de 12 níveis | contratos de hierarquia e QA API |
 | cópia ou movimento cross-tenant | origem, destino e parent resolvidos no mesmo espaço; 404 uniforme | matriz IDOR de pasta/arquivo/cópia |
 | corrida de rename/move | versão esperada e resposta 409 para estado obsoleto | teste de concorrência otimista |
+| IDOR/enumeração de revisão | join file/version/space e 404 uniforme | listar/detalhar/baixar/restaurar/criar cross-tenant |
+| spoofing de autoria/origem/checksum | ator da sessão, origem definida pelo endpoint e checksum calculado | regressão mass-assignment |
+| reescrita de histórico | versões append-only e objetos físicos imutáveis | ADR-0022 e teste V1→V4 |
+| retry criar múltiplas versões | chave idempotente por arquivo e checksum | replay de upload de versão |
+| side-channel por deduplicação | sem deduplicação global e sem hash público | decisão ADR-0022 |
+| versão histórica inconsistente | validação de tenant, objeto, tamanho e checksum | download/restauração histórica |
 
 ## Riscos residuais externos
 

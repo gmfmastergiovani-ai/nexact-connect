@@ -18,7 +18,7 @@ async function initialize(connection: D1Database): Promise<void> {
     await connection.prepare("ALTER TABLE conversations ADD status TEXT DEFAULT 'active' NOT NULL").run();
   }
   const fileColumns = await connection.prepare("PRAGMA table_info(logical_files)").all<{ name: string }>();
-  for (const [name, definition] of [["cloud_space_id","TEXT"],["current_object_id","TEXT"],["version","INTEGER DEFAULT 1 NOT NULL"],["folder_id","TEXT"],["metadata_json","TEXT DEFAULT '{}' NOT NULL"],["trashed_at","TEXT"]] as const) {
+  for (const [name, definition] of [["cloud_space_id","TEXT"],["current_object_id","TEXT"],["current_version_id","TEXT"],["current_revision_id","TEXT"],["content_version_number","INTEGER DEFAULT 1 NOT NULL"],["version","INTEGER DEFAULT 1 NOT NULL"],["folder_id","TEXT"],["metadata_json","TEXT DEFAULT '{}' NOT NULL"],["trashed_at","TEXT"]] as const) {
     if (fileColumns.results.length > 0 && !fileColumns.results.some(column=>column.name===name)) await connection.prepare(`ALTER TABLE logical_files ADD ${name} ${definition}`).run();
   }
   await connection.batch([
@@ -296,7 +296,7 @@ async function initialize(connection: D1Database): Promise<void> {
       size_bytes INTEGER NOT NULL, checksum_sha256 TEXT NOT NULL, storage_provider TEXT DEFAULT 'r2' NOT NULL,
       storage_key TEXT NOT NULL, status TEXT DEFAULT 'active' NOT NULL,
       created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL, deleted_at TEXT,
-      cloud_space_id TEXT, current_object_id TEXT, version INTEGER DEFAULT 1 NOT NULL,
+      cloud_space_id TEXT, current_object_id TEXT, current_version_id TEXT, current_revision_id TEXT, content_version_number INTEGER DEFAULT 1 NOT NULL, version INTEGER DEFAULT 1 NOT NULL,
       folder_id TEXT, metadata_json TEXT DEFAULT '{}' NOT NULL, trashed_at TEXT
     )`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_logical_files_owner_status_created ON logical_files (owner_user_id,status,created_at)`),
@@ -325,11 +325,11 @@ async function initialize(connection: D1Database): Promise<void> {
     connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_cloud_folders_active_name ON cloud_folders (cloud_space_id,parent_folder_id,name) WHERE status='active' AND parent_folder_id IS NOT NULL`),
     connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_cloud_folders_root_active_name ON cloud_folders (cloud_space_id,name) WHERE status='active' AND parent_folder_id IS NULL`),
     connection.prepare(`CREATE TABLE IF NOT EXISTS cloud_file_versions (
-      id TEXT PRIMARY KEY NOT NULL, file_id TEXT NOT NULL REFERENCES logical_files(id) ON DELETE CASCADE,
-      object_id TEXT NOT NULL REFERENCES cloud_objects(id) ON DELETE RESTRICT, version_number INTEGER NOT NULL,
-      size_bytes INTEGER NOT NULL, checksum_sha256 TEXT NOT NULL, mime_type TEXT NOT NULL, reason TEXT DEFAULT 'upload' NOT NULL,
+      id TEXT PRIMARY KEY NOT NULL, revision_id TEXT NOT NULL, file_id TEXT NOT NULL REFERENCES logical_files(id) ON DELETE CASCADE,
+      object_id TEXT NOT NULL REFERENCES cloud_objects(id) ON DELETE RESTRICT, parent_version_id TEXT, version_number INTEGER NOT NULL,
+      size_bytes INTEGER NOT NULL, checksum_sha256 TEXT NOT NULL, mime_type TEXT NOT NULL, origin TEXT DEFAULT 'web' NOT NULL, comment TEXT, reason TEXT DEFAULT 'upload' NOT NULL, status TEXT DEFAULT 'active' NOT NULL, metadata_json TEXT DEFAULT '{}' NOT NULL,
       created_by_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT, created_at TEXT NOT NULL,
-      UNIQUE(file_id,version_number)
+      UNIQUE(file_id,version_number), UNIQUE(revision_id)
     )`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_cloud_file_versions_file_created ON cloud_file_versions (file_id,created_at)`),
     connection.prepare(`CREATE TABLE IF NOT EXISTS cloud_sync_operations (id TEXT PRIMARY KEY NOT NULL,cloud_space_id TEXT NOT NULL REFERENCES cloud_spaces(id) ON DELETE CASCADE,client_id TEXT NOT NULL,idempotency_key TEXT NOT NULL,operation TEXT NOT NULL,resource_id TEXT NOT NULL,expected_version INTEGER NOT NULL,status TEXT NOT NULL,result_json TEXT,error_code TEXT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,UNIQUE(cloud_space_id,client_id,idempotency_key))`),
@@ -360,6 +360,10 @@ async function initialize(connection: D1Database): Promise<void> {
   for(const [name,definition] of [["description","TEXT"],["folder_type","TEXT DEFAULT 'standard' NOT NULL"],["metadata_json","TEXT DEFAULT '{}' NOT NULL"]] as const){
     if(!folderColumns.results.some(column=>column.name===name))await connection.prepare(`ALTER TABLE cloud_folders ADD ${name} ${definition}`).run();
   }
+  const versionColumns=await connection.prepare("PRAGMA table_info(cloud_file_versions)").all<{name:string}>();
+  for(const [name,definition] of [["revision_id","TEXT"],["parent_version_id","TEXT"],["origin","TEXT DEFAULT 'web' NOT NULL"],["comment","TEXT"],["status","TEXT DEFAULT 'active' NOT NULL"],["metadata_json","TEXT DEFAULT '{}' NOT NULL"]] as const){
+    if(!versionColumns.results.some(column=>column.name===name))await connection.prepare(`ALTER TABLE cloud_file_versions ADD ${name} ${definition}`).run();
+  }
   await connection.batch([
     connection.prepare("DROP INDEX IF EXISTS uq_logical_files_storage_key"),
     connection.prepare("CREATE INDEX IF NOT EXISTS idx_logical_files_storage_key ON logical_files (storage_key)"),
@@ -379,9 +383,12 @@ async function initialize(connection: D1Database): Promise<void> {
     connection.prepare(`UPDATE logical_files SET cloud_space_id=(SELECT cloud_space_id FROM cloud_objects WHERE storage_key=logical_files.storage_key),current_object_id=(SELECT id FROM cloud_objects WHERE storage_key=logical_files.storage_key) WHERE current_object_id IS NULL`),
     connection.prepare(`UPDATE cloud_spaces SET used_bytes=COALESCE((SELECT SUM(size_bytes) FROM cloud_objects WHERE cloud_space_id=cloud_spaces.id AND status='active'),0),updated_at=?`).bind(migratedAt),
     connection.prepare(`UPDATE logical_files SET metadata_json='{"classification":"internal"}' WHERE metadata_json IS NULL OR metadata_json='{}'`),
-    connection.prepare(`INSERT INTO cloud_file_versions (id,file_id,object_id,version_number,size_bytes,checksum_sha256,mime_type,reason,created_by_user_id,created_at)
-      SELECT 'initial-version-'||lf.id,lf.id,lf.current_object_id,1,lf.size_bytes,lf.checksum_sha256,lf.mime_type,'initial',lf.owner_user_id,lf.created_at
+    connection.prepare(`INSERT INTO cloud_file_versions (id,revision_id,file_id,object_id,parent_version_id,version_number,size_bytes,checksum_sha256,mime_type,origin,comment,reason,status,metadata_json,created_by_user_id,created_at)
+      SELECT 'initial-version-'||lf.id,'initial-revision-'||lf.id,lf.id,lf.current_object_id,NULL,1,lf.size_bytes,lf.checksum_sha256,lf.mime_type,'connect',NULL,'initial','active','{}',lf.owner_user_id,lf.created_at
       FROM logical_files lf WHERE lf.current_object_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM cloud_file_versions v WHERE v.file_id=lf.id)`),
+    connection.prepare(`UPDATE cloud_file_versions SET revision_id='legacy-revision-'||id WHERE revision_id IS NULL OR revision_id=''`),
+    connection.prepare(`UPDATE logical_files SET current_version_id=(SELECT v.id FROM cloud_file_versions v WHERE v.file_id=logical_files.id ORDER BY v.version_number DESC LIMIT 1),current_revision_id=(SELECT v.revision_id FROM cloud_file_versions v WHERE v.file_id=logical_files.id ORDER BY v.version_number DESC LIMIT 1),content_version_number=COALESCE((SELECT MAX(v.version_number) FROM cloud_file_versions v WHERE v.file_id=logical_files.id),1) WHERE current_object_id IS NOT NULL AND (current_version_id IS NULL OR current_revision_id IS NULL)`),
   ]);
+  await connection.batch([connection.prepare("CREATE UNIQUE INDEX IF NOT EXISTS uq_cloud_file_versions_revision ON cloud_file_versions (revision_id)"),connection.prepare("CREATE INDEX IF NOT EXISTS idx_cloud_file_versions_file_status_number ON cloud_file_versions (file_id,status,version_number)")]);
   await connection.prepare("PRAGMA optimize").run();
 }

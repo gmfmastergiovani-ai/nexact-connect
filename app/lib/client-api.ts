@@ -2,6 +2,10 @@
 
 let sessionPromise: Promise<boolean> | null = null;
 
+export class ApiClientError extends Error {
+  constructor(public readonly code:string,message:string,public readonly status:number,public readonly details?:Record<string,unknown>){super(message);this.name="ApiClientError";}
+}
+
 export async function ensureSession(): Promise<boolean> {
   sessionPromise ??= establishSession();
   try {
@@ -54,8 +58,8 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   });
   const contentType = response.headers.get("content-type") ?? "";
   const body = contentType.includes("application/json")
-    ? ((await response.json()) as T & { error?: { message?: string } })
-    : ({} as T & { error?: { message?: string } });
-  if (!response.ok) throw new Error(body.error?.message ?? "Não foi possível concluir a operação");
+    ? ((await response.json()) as T & { error?: { code?:string;message?: string;details?:Record<string,unknown> } })
+    : ({} as T & { error?: { code?:string;message?: string;details?:Record<string,unknown> } });
+  if (!response.ok) throw new ApiClientError(body.error?.code??"REQUEST_FAILED",body.error?.message ?? "Não foi possível concluir a operação",response.status,body.error?.details);
   return body;
 }

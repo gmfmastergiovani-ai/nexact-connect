@@ -115,12 +115,13 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | ID | Pri. | Fase | Estado | Item / aceite resumido |
 |---|---|---:|---|---|
 | CLD-001 | P1 | 03 | Concluído | Cloud Core, espaço, quota, contrato de provider e integração progressiva com Files implementados |
-| CLD-002 | P1 | 03 | Concluído | Arquivo lógico, objeto privado e histórico imutável separados, com concorrência otimista e restauração não destrutiva |
+| CLD-002 | P1 | 03 | Concluído | Arquivo lógico, revisão técnica e objeto privado separados; histórico paginado, batch atômico, concorrência por revision ID e restauração não destrutiva revalidados |
 | CLD-003 | P1 | 03 | Refinar | Lifecycle, quotas, custo, backup e restore de objetos |
 | CLD-004 | P1 | 03 | Em andamento | Share autenticado revogável, expirável e auditado concluído; link anônimo externo bloqueado por SEC-008/DPO |
 | CLD-005 | P1 | 03 | Em andamento | Reconciliação D1–provider e evidência de divergência concluídas; reparo/remoção de órfãos e alertas externos pendentes |
 | CLD-006 | P1 | 03 | Concluído | Catálogo hierárquico revalidado: profundidade/ciclo, breadcrumb, metadados/tags, filtros, paginação, cópia lógica, concorrência, lixeira/restauração e matriz IDOR |
 | CLD-007 | P1 | 03 | Concluído | Compliance NEX-CON-15: idempotência de upload, auditoria de download, classificação e p50/p95/p99 consolidados |
+| CLD-008 | P1 | 03 | Concluído | Compliance NEX-CON-17: revisão corrente explícita, autoria/origem, comentário, idempotência, IDOR, download histórico, eventos e QA responsivo |
 | PRJ-001 | P1 | 05 | Refinar | Projetos, membros, estados e histórico dentro do workspace |
 | TEC-001 | P1 | 06 | Refinar | Semântica de comentário, revisão e aprovação técnica |
 | TEC-002 | P1 | 06 | Refinar | Evidência/versionamento e vínculo conversa–artefato–decisão |
@@ -178,3 +179,4 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 - 2.3.0 — NEX-CON-19A: threat model, matriz negativa, gate e documentação final da Fase 03 consolidados.
 - 2.4.0 — Revisão integral NEX-CON-15: evidências e controles de upload/download/observabilidade complementados.
 - 2.5.0 — Revisão integral NEX-CON-16: profundidade e ciclos, breadcrumb, metadados/tags, catálogo paginado, cópia lógica, concorrência, lixeira/restauração, IDOR e QA responsivo consolidados.
+- 2.6.0 — Revisão integral NEX-CON-17: revision IDs, atomicidade, histórico paginado, idempotência, restauração não destrutiva, matriz IDOR e interface de conflito consolidados.

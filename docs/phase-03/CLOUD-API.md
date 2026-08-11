@@ -14,7 +14,12 @@ Todos os contratos exigem sessão NEXACT, passam pelo perímetro HTTP comum e re
 | `GET /api/v1/cloud/folders/:id` | metadados e breadcrumb | 404 uniforme por espaço |
 | `PATCH /api/v1/cloud/folders/:id` | rename, move, metadata, trash/restore | ciclo, profundidade, versão e subárvore |
 | `GET /api/v1/cloud/usage` | quota/consumo | espaço pessoal da sessão |
-| `GET/POST /api/v1/cloud/files/:id/versions` | histórico/nova versão | versão esperada e objetos imutáveis |
+| `GET /api/v1/cloud/files/:id` | arquivo e revisão correntes | espaço da sessão e 404 uniforme |
+| `GET /api/v1/cloud/files/:id/versions` | histórico paginado | tenant, `limit` 1–100 e cursor validado |
+| `POST /api/v1/cloud/files/:id/versions` | nova revisão imutável | `expectedRevision`, `Idempotency-Key`, quota e compensação |
+| `GET /api/v1/cloud/files/:id/versions/:versionId` | detalhe histórico | file/version/tenant vinculados |
+| `GET /api/v1/cloud/files/:id/versions/:versionId/content` | download histórico | integridade, auditoria e `no-store` |
+| `POST /api/v1/cloud/files/:id/versions/:versionId/restore` | restauração não destrutiva | confirmação do cliente e `expectedRevision` |
 | `POST /api/v1/cloud/sync` | mutação sincronizada | idempotência e concorrência otimista |
 | `POST /api/v1/cloud/integrity` | reconciliação | `head/stat`, tamanho e checksum |
 | `GET/POST /api/v1/cloud/files/:id/shares` | ACL | proprietário, validade e permissão |
@@ -22,3 +27,7 @@ Todos os contratos exigem sessão NEXACT, passam pelo perímetro HTTP comum e re
 Parâmetros do catálogo: `folderId`, `q`, `trash`, `extension`, `type`, `owner`, `tag`, `from`, `to`, `sort`, `direction`, `limit` e `cursor`. `sort` aceita `name`, `createdAt`, `updatedAt`, `size` ou `type`.
 
 O upload atual é proxy. O contrato do provider permite evoluir para acesso temporário, multipart e resumable sem mover regras de domínio para o fornecedor.
+
+### Contrato de revisão
+
+`versionNumber` é amigável; `revisionId` é o token técnico de concorrência. Criação e restauração exigem a revisão observada, nunca autoria/checksum fornecidos pelo cliente. Conflito responde `CLOUD_VERSION_CONFLICT` 409 com `currentRevisionId`, `currentVersionId` e `contentVersionNumber`. Conteúdo idêntico responde `CLOUD_REDUNDANT_VERSION` 409.

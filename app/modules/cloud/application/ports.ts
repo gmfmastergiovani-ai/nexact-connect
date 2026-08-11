@@ -1,8 +1,10 @@
-import type { CloudFile, CloudFileVersion, CloudFolder, CloudMetadata, CloudObject, CloudSpace, CloudUpload } from "../domain/cloud";
+import type { CloudFile, CloudFileVersion, CloudFolder, CloudMetadata, CloudObject, CloudSpace, CloudUpload, CloudVersionOrigin } from "../domain/cloud";
 
 export type CatalogSort = "name" | "createdAt" | "updatedAt" | "size" | "type";
 export interface CatalogQuery { folderId?:string|null; query?:string; trashed?:boolean; extension?:string; mimeType?:string; ownerUserId?:string; tag?:string; createdFrom?:string; createdTo?:string; sort?:CatalogSort; direction?:"asc"|"desc"; limit?:number; cursor?:string|null; }
 export interface CatalogPage<T> { items:T[]; nextCursor:string|null; }
+export interface VersionPage { items:CloudFileVersion[]; nextCursor:string|null; currentVersionId:string|null; currentRevisionId:string|null; }
+export interface VersionMutation { file:CloudFile; version:CloudFileVersion; replayed?:boolean; }
 
 export interface StoredObject { body:ReadableStream<Uint8Array>; size:number; etag:string; }
 export interface ObjectStorageProvider { readonly provider:string; put(key:string,upload:CloudUpload):Promise<void>; get(key:string):Promise<StoredObject|null>; stat(key:string):Promise<{size:number;checksumSha256:string|null}|null>; delete(key:string):Promise<void>; }
@@ -23,9 +25,12 @@ export interface CloudRepository {
   createLogicalFile(spaceId:string,userId:string,object:CloudObject,upload:CloudUpload&{originalName:string;displayName:string},folderId:string|null,correlationId:string):Promise<CloudFile>;
   updateLogicalFile(spaceId:string,userId:string,fileId:string,input:{name?:string;folderId?:string|null;metadata?:CloudMetadata;expectedVersion?:number;action?:"trash"|"restore"},correlationId:string):Promise<CloudFile>;
   copyLogicalFile(spaceId:string,userId:string,fileId:string,targetFolderId:string|null,name:string|undefined,correlationId:string):Promise<CloudFile>;
-  listVersions(spaceId:string,fileId:string):Promise<CloudFileVersion[]>;
-  appendVersion(spaceId:string,userId:string,fileId:string,object:CloudObject,expectedVersion:number,reason:string,correlationId:string):Promise<CloudFile>;
-  restoreVersion(spaceId:string,userId:string,fileId:string,versionId:string,expectedVersion:number,correlationId:string):Promise<CloudFile>;
+  listVersions(spaceId:string,fileId:string,limit:number,cursor?:string|null):Promise<VersionPage>;
+  findVersion(spaceId:string,fileId:string,versionId:string):Promise<CloudFileVersion|null>;
+  appendVersion(spaceId:string,userId:string,fileId:string,object:CloudObject,expectedRevision:string,comment:string|null,origin:CloudVersionOrigin,correlationId:string):Promise<VersionMutation>;
+  restoreVersion(spaceId:string,userId:string,fileId:string,versionId:string,expectedRevision:string,comment:string|null,origin:CloudVersionOrigin,correlationId:string):Promise<VersionMutation>;
+  recordVersionDownload(userId:string,fileId:string,versionId:string,correlationId:string):Promise<void>;
+  recordVersionConflict(spaceId:string,userId:string,fileId:string,expectedRevision:string,currentRevision:string|null,correlationId:string):Promise<void>;
   synchronizeFile(spaceId:string,userId:string,input:{clientId:string;idempotencyKey:string;operation:"rename"|"move"|"trash"|"restore";fileId:string;expectedVersion:number;name?:string;folderId?:string|null},correlationId:string):Promise<{file:CloudFile;replayed:boolean}>;
   listObjects(spaceId:string):Promise<CloudObject[]>;
   recordIntegrity(spaceId:string,userId:string,result:{checkedObjects:number;missingObjects:number;mismatchedObjects:number;details:Array<{objectId:string;issue:string}>},correlationId:string):Promise<{id:string;status:string}>;

@@ -25,3 +25,20 @@ O limite consolidado de upload permanece em **21 MiB para o envelope HTTP multip
 - [API Cloud](CLOUD-API.md)
 - [ADR do Cloud Core](../adr/ADR-0020-NEXACT-CLOUD-CORE.md)
 - [Threat model da Fase 03](../security/THREAT-MODEL-FASE-03.md)
+
+## Relação entre identidade, revisão e bytes
+
+```text
+logical_files
+  ├─ organização e identidade permanentes
+  ├─ current_version_id/current_revision_id
+  └─ content_version_number
+          │
+          ▼
+cloud_file_versions (append-only)
+          │ object_id
+          ▼
+cloud_objects → provider privado
+```
+
+O catálogo e a pesquisa consultam somente o arquivo lógico atual. Histórico é carregado sob demanda e paginado; uma nova versão nunca altera pasta, nome ou vínculos contextuais.

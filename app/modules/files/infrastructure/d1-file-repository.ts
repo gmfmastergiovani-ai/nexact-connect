@@ -26,12 +26,14 @@ export class D1FileRepository implements FileMetadataRepositoryPort {
 
   async create(userId: string, contextType: FileContextType, contextId: string, upload: ValidatedUpload, object: { id:string; cloudSpaceId:string; provider:string; storageKey:string }, correlationId: string) {
     const id = crypto.randomUUID();
+    const versionId = crypto.randomUUID();
+    const revisionId = crypto.randomUUID();
     const now = new Date().toISOString();
     await this.db.batch([
-      this.db.prepare(`INSERT INTO logical_files (id,owner_user_id,original_name,display_name,mime_type,extension,size_bytes,checksum_sha256,storage_provider,storage_key,cloud_space_id,current_object_id,version,metadata_json,created_at,updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?)`).bind(id,userId,upload.originalName,upload.displayName,upload.mimeType,upload.extension,upload.bytes.byteLength,upload.checksumSha256,object.provider,object.storageKey,object.cloudSpaceId,object.id,JSON.stringify({classification:"internal"}),now,now),
-      this.db.prepare(`INSERT INTO cloud_file_versions (id,file_id,object_id,version_number,size_bytes,checksum_sha256,mime_type,reason,created_by_user_id,created_at) VALUES (?,?,?,1,?,?,?,'initial',?,?)`)
-        .bind(crypto.randomUUID(),id,object.id,upload.bytes.byteLength,upload.checksumSha256,upload.mimeType,userId,now),
+      this.db.prepare(`INSERT INTO logical_files (id,owner_user_id,original_name,display_name,mime_type,extension,size_bytes,checksum_sha256,storage_provider,storage_key,cloud_space_id,current_object_id,current_version_id,current_revision_id,content_version_number,version,metadata_json,created_at,updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,1,?,?,?)`).bind(id,userId,upload.originalName,upload.displayName,upload.mimeType,upload.extension,upload.bytes.byteLength,upload.checksumSha256,object.provider,object.storageKey,object.cloudSpaceId,object.id,versionId,revisionId,JSON.stringify({classification:"internal"}),now,now),
+      this.db.prepare(`INSERT INTO cloud_file_versions (id,revision_id,file_id,object_id,parent_version_id,version_number,size_bytes,checksum_sha256,mime_type,origin,comment,reason,status,metadata_json,created_by_user_id,created_at) VALUES (?,?,?, ?,NULL,1,?,?,?,'connect',NULL,'initial','active','{}',?,?)`)
+        .bind(versionId,revisionId,id,object.id,upload.bytes.byteLength,upload.checksumSha256,upload.mimeType,userId,now),
       this.db.prepare(`INSERT INTO file_links (id,file_id,context_type,context_id,created_by_user_id,created_at) VALUES (?,?,?,?,?,?)`)
         .bind(crypto.randomUUID(),id,contextType,contextId,userId,now),
       this.audit(userId,"file.uploaded",id,correlationId,{ contextType, contextId, sizeBytes: upload.bytes.byteLength }),

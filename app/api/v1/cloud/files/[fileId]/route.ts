@@ -1,3 +1,4 @@
 import { ok,withApiHandler } from "@/app/core/http/api-handler";import { cloudContainer } from "@/app/modules/cloud/api/container";import { requireSession } from "@/app/modules/identity/api/require-session";
 const id=(request:Request)=>new URL(request.url).pathname.split("/").at(-1)!;
+export const GET=withApiHandler(async request=>{const session=await requireSession(request);return ok({file:await (await cloudContainer()).file(session.userId,id(request))},request);});
 export const PATCH=withApiHandler(async request=>{const session=await requireSession(request),input=await request.json() as {name?:string;folderId?:string|null;metadata?:unknown;expectedVersion?:number;action?:"trash"|"restore"};return ok({file:await (await cloudContainer()).updateFile(session.userId,id(request),input,request.headers.get("x-correlation-id")!)},request);});
