@@ -27,5 +27,6 @@
 | [ADR-0023](ADR-0023-SYNC-IDEMPOTENTE-E-RECONCILIACAO.md) | Sync idempotente, conflitos e reconciliação | Aceita |
 | [ADR-0024](ADR-0024-ACL-NO-ARQUIVO-LOGICO.md) | ACL e compartilhamentos no arquivo lógico | Aceita |
 | [ADR-0025](ADR-0025-COMUNIDADE-DOMINIO-TEMATICO.md) | Comunidade como domínio temático independente | Aceita |
+| [ADR-0026](ADR-0026-MEMBERSHIP-CAPABILITIES-E-MODERACAO.md) | Membership, capabilities e moderação contextual | Aceita |
 
 ADRs são imutáveis após aceitos. Uma decisão substituída recebe novo ADR e referência explícita ao anterior.

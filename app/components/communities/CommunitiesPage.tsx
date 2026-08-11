@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Archive, Globe2, LockKeyhole, Plus, ShieldCheck, UsersRound, X } from "lucide-react";
+import { Archive, Check, Globe2, LockKeyhole, MailPlus, Plus, ShieldCheck, UsersRound, X } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { api, ApiClientError } from "@/app/lib/client-api";
 import { Button } from "../ui/Button";
@@ -23,6 +23,7 @@ export interface CommunityView {
 
 type CommunityListResponse = { data: { items: CommunityView[]; nextCursor: string | null } };
 type CommunityResponse = { data: { community: CommunityView } };
+type ReceivedInvitation = { id:string;communityId:string;communityName:string;role:string;expiresAt:string };
 
 const visibility = {
   private: { label: "Privada", description: "Somente você pode encontrá-la nesta etapa.", icon: LockKeyhole },
@@ -46,6 +47,7 @@ export function CommunitiesPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
+  const [invitations,setInvitations]=useState<ReceivedInvitation[]>([]);
 
   const load = useCallback(async (nextScope: "mine" | "accessible") => {
     setLoading(true);
@@ -61,6 +63,8 @@ export function CommunitiesPage() {
   }, []);
 
   useEffect(() => { queueMicrotask(() => void load(scope)); }, [scope, load]);
+  const loadInvitations=useCallback(async()=>{try{const response=await api<{data:{items:ReceivedInvitation[]}}>("/api/v1/community-invitations");setInvitations(response.data.items);}catch{setInvitations([]);}},[]);
+  useEffect(()=>{queueMicrotask(()=>void loadInvitations());},[loadInvitations]);
   useEffect(() => {
     if (!open) return;
     const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
@@ -99,6 +103,12 @@ export function CommunitiesPage() {
     }
   }
 
+  async function respond(invitation:ReceivedInvitation,decision:"accepted"|"declined") {
+    setError("");
+    try { await api(`/api/v1/community-invitations/${invitation.id}`,{method:"PATCH",body:JSON.stringify({decision})}); await Promise.all([loadInvitations(),load(scope)]); setToast(decision==="accepted"?`Você entrou em ${invitation.communityName}.`:"Convite recusado."); }
+    catch(cause){setError(cause instanceof Error?cause.message:"Não foi possível responder ao convite.");}
+  }
+
   return (
     <div className="communities-page">
       <header className="page-heading">
@@ -111,6 +121,8 @@ export function CommunitiesPage() {
         <div><strong>O tema reúne as pessoas</strong><p>Comunidades preservam conhecimento e conexões profissionais. Grupos continuam cuidando da comunicação entre participantes definidos.</p></div>
         <span className="badge"><ShieldCheck size={13} /> Privacidade por padrão</span>
       </section>
+
+      {invitations.length?<section className="community-invitations card" aria-label="Convites recebidos"><div className="community-invitations-head"><span className="community-intro-icon"><MailPlus size={22}/></span><div><strong>Convites aguardando sua resposta</strong><p>Convites privados aparecem somente para a identidade destinatária.</p></div><span className="badge">{invitations.length}</span></div>{invitations.map(invitation=><article key={invitation.id}><div><strong>{invitation.communityName}</strong><small>{invitation.role} · expira {new Date(invitation.expiresAt).toLocaleDateString("pt-BR")}</small></div><div><Button className="primary compact" onClick={()=>void respond(invitation,"accepted")}><Check size={14}/> Aceitar</Button><Button className="ghost compact" onClick={()=>void respond(invitation,"declined")}>Recusar</Button></div></article>)}</section>:null}
 
       <div className="toolbar">
         <div className="filter-tabs" role="tablist" aria-label="Visões de comunidades">

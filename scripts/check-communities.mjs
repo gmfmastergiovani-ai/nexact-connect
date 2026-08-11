@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [repository, payload, search, bootstrap, route, migration] = await Promise.all([
+const [repository, membershipRepository, membershipDomain, payload, search, bootstrap, route, migration, membershipMigration] = await Promise.all([
   readFile("app/modules/communities/infrastructure/d1-community-repository.ts", "utf8"),
+  readFile("app/modules/communities/infrastructure/d1-community-membership-repository.ts", "utf8"),
+  readFile("app/modules/communities/domain/membership.ts", "utf8"),
   readFile("app/modules/communities/api/community-payload.ts", "utf8"),
   readFile("app/modules/search/infrastructure/database-search-providers.ts", "utf8"),
   readFile("db/bootstrap.ts", "utf8"),
   readFile("app/api/v1/communities/route.ts", "utf8"),
   readFile("drizzle/0020_sleepy_eternity.sql", "utf8"),
+  readFile("drizzle/0021_tricky_pyro.sql", "utf8"),
 ]);
 
 assert.match(repository, /ne\(communities\.visibility, "private"\)/, "authorized repository queries must hide private communities");
@@ -20,5 +23,11 @@ assert.match(search, /c\.owner_user_id=\?/, "search must preserve the owner's pr
 assert.match(route, /enforceRateLimit/, "community creation and listing must be rate limited");
 assert.match(bootstrap, /CREATE TABLE IF NOT EXISTS communities/, "runtime bootstrap must include Communities");
 assert.match(migration, /CREATE UNIQUE INDEX `uq_communities_slug`/, "slug uniqueness must be enforced in D1");
-console.log("Communities privacy, mass-assignment, persistence and search contracts: OK");
-
+assert.match(membershipRepository, /hasCommunityCapability/, "membership authorization must use explicit capabilities");
+assert.match(membershipRepository, /Target role is protected/, "owner and privileged roles must be protected");
+assert.match(membershipRepository, /Invitation cannot override a community ban/, "invitations must not bypass bans");
+assert.match(membershipDomain, /const TRANSITIONS/, "membership must use an explicit state machine");
+assert.match(membershipMigration, /uq_community_memberships_community_user/, "membership uniqueness must be enforced in D1");
+assert.match(membershipMigration, /community_moderation_history/, "moderation history must be durable");
+assert.match(membershipMigration, /community_reports/, "reports must be durable");
+console.log("Communities privacy, membership, moderation, mass-assignment, persistence and search contracts: OK");

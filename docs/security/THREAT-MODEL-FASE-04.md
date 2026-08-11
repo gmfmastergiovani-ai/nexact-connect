@@ -1,6 +1,6 @@
 # Threat Model — Fase 04 Communities
 
-Baseline inicial do NEX-CON-20, atualizada em 2026-08-11.
+Baseline do NEX-CON-20 ampliada pelo NEX-CON-21 em 2026-08-11.
 
 ## Ativos e fronteiras
 
@@ -19,6 +19,11 @@ Ativos: identidade temática, ownership, visibilidade, conteúdo descritivo, slu
 | Spam de criação/edição | P1 | feature flag, quota configurável e rate limits por operação | Mitigada inicialmente |
 | Cross-tenant manipulation | P0 | contexto `user`/owner derivado; tenant ausente não é controlável pelo cliente | Mitigada no Core |
 | Abuso administrativo | P1 | trust status indisponível em APIs públicas; tentativas relevantes auditadas | Mitigada no Core |
+| Escalada de papel/capability | P0 | catálogo fechado, capability server-side, proteção do Owner e testes member/mod/admin | Mitigada no NEX-CON-21 |
+| IDOR de membership/invite/report | P0 | vínculo com `communityId`, audiência contextual e `404` uniforme | Mitigada no NEX-CON-21 |
+| Bypass de ban por join/convite/Search | P0 | estado terminal, bloqueio em todos os caminhos e pré-filtro da busca | Mitigada no NEX-CON-21 |
+| Spam/abuso de denúncias | P1 | rate limit diário e deduplicação por alvo/categoria/janela | Mitigada inicialmente |
+| Vazamento da lista privada | P1 | lista exige membership ativa; status não ativos exigem capability administrativa | Mitigada no NEX-CON-21 |
 
 ## Teste crítico
 
@@ -26,5 +31,4 @@ Para Comunidade `private` criada pelo usuário A, o usuário B recebe indisponib
 
 ## Riscos residuais
 
-Memberships, denúncias, papéis e moderação serão modelados no NEX-CON-21. Catálogo institucional de nomes reservados e processo comercial de verificação exigem governança futura. Malware scanning, KMS, backup/PITR, retenção/DPO e observabilidade corporativa permanecem condicionantes externas já registradas.
-
+Appeals, retenção de decisões de moderação, transferência segura de Owner e catálogo institucional exigem governança futura. Reports de conteúdo dependem do NEX-CON-22. Malware scanning, KMS, backup/PITR, retenção/DPO e observabilidade corporativa permanecem condicionantes externas já registradas.

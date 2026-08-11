@@ -53,11 +53,13 @@ test("server-renders product routes inside the shared shell", async () => {
 });
 
 test("keeps Communities as an independent, private-by-default domain", async () => {
-  const [schema, repository, payload, migration] = await Promise.all([
+  const [schema, repository, membershipRepository, payload, migration, membershipMigration] = await Promise.all([
     readFile(new URL("../db/schema.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/modules/communities/infrastructure/d1-community-repository.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/modules/communities/infrastructure/d1-community-membership-repository.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/modules/communities/api/community-payload.ts", import.meta.url), "utf8"),
     readFile(new URL("../drizzle/0020_sleepy_eternity.sql", import.meta.url), "utf8"),
+    readFile(new URL("../drizzle/0021_tricky_pyro.sql", import.meta.url), "utf8"),
   ]);
   assert.match(schema, /export const communities = sqliteTable/);
   assert.match(repository, /trustStatus: "normal"/);
@@ -65,6 +67,10 @@ test("keeps Communities as an independent, private-by-default domain", async () 
   assert.doesNotMatch(payload, /ownerUserId:|tenantId:|trustStatus:/);
   assert.match(migration, /CREATE TABLE `communities`/);
   assert.match(migration, /uq_communities_slug/);
+  assert.match(schema, /export const communityMemberships = sqliteTable/);
+  assert.match(membershipRepository, /Invitation cannot override a community ban/);
+  assert.match(membershipMigration, /CREATE TABLE `community_memberships`/);
+  assert.match(membershipMigration, /CREATE TABLE `community_reports`/);
 });
 
 test("exposes versioned health and readiness endpoints", async () => {

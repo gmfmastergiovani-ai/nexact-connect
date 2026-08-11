@@ -2,12 +2,12 @@
 
 ## Estado
 
-Fase iniciada em 2026-08-11 sobre a baseline consolidada da Fase 03 (`NEX-CON-19A`). O NEX-CON-20 está concluído tecnicamente; NEX-CON-21 é o próximo prompt.
+Fase iniciada em 2026-08-11 sobre a baseline consolidada da Fase 03 (`NEX-CON-19A`). NEX-CON-20 e NEX-CON-21 estão concluídos tecnicamente; NEX-CON-22 é o próximo prompt.
 
 ## Sequência oficial
 
 1. ✅ NEX-CON-20 — Core de Comunidades
-2. NEX-CON-21 — Participantes, Papéis e Moderação
+2. ✅ NEX-CON-21 — Participantes, Papéis e Moderação
 3. NEX-CON-22 — Canais, Discussões e Conteúdo
 4. NEX-CON-23 — Descoberta, Categorias e Diretório
 5. NEX-CON-24 — CAD Connect e Comunidades Oficiais
@@ -25,10 +25,14 @@ Fase iniciada em 2026-08-11 sobre a baseline consolidada da Fase 03 (`NEX-CON-19
 ## Documentos
 
 - [NEX-CON-20 — Core de Comunidades](NEX-CON-20-CORE-DE-COMUNIDADES.md)
+- [NEX-CON-21 — Participantes, Papéis e Moderação](NEX-CON-21-PARTICIPANTES-PAPEIS-MODERACAO.md)
 - [Communities API](COMMUNITIES-API.md)
+- [Governance API](COMMUNITIES-GOVERNANCE-API.md)
+- [Matriz de permissões](COMMUNITIES-PERMISSION-MATRIX.md)
 - [Roadmap da Fase 04](ROADMAP.md)
 - [Painel Executivo](PAINEL-EXECUTIVO.md)
 - [Threat Model](../security/THREAT-MODEL-FASE-04.md)
 - [ADR-0025](../adr/ADR-0025-COMUNIDADE-DOMINIO-TEMATICO.md)
+- [ADR-0026](../adr/ADR-0026-MEMBERSHIP-CAPABILITIES-E-MODERACAO.md)
 
 O Prompt Mestre originalmente recebido terminou no item 6 do fluxo obrigatório. O NEX-CON-20 integral foi recebido separadamente e executado; seu arquivo também termina após “prompts conclu”, sem comprometer requisitos funcionais ou o quality gate descritos anteriormente.

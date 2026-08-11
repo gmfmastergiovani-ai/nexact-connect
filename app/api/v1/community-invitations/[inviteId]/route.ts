@@ -1,0 +1,10 @@
+import { ok, withApiHandler } from "@/app/core/http/api-handler";
+import { createRequestContext } from "@/app/core/observability/request-context";
+import { enforceRateLimit } from "@/app/core/security/rate-limit";
+import { getRuntimeDatabase } from "@/app/infrastructure/persistence/runtime-database";
+import { communityContainer } from "@/app/modules/communities/api/container";
+import { requireSession } from "@/app/modules/identity/api/require-session";
+export const dynamic = "force-dynamic";
+const inviteId = (request: Request) => decodeURIComponent(new URL(request.url).pathname.split("/").at(-1) ?? "");
+export const PATCH = withApiHandler(async request => { const session = await requireSession(request); await enforceRateLimit(await getRuntimeDatabase(), "communities.invites.respond", session.userId, 20, 3_600); const body = await request.json() as { decision?: "accepted" | "declined" }; const { memberships } = await communityContainer(); return ok({ invitation: await memberships.respondInvitation(inviteId(request), session.userId, body.decision as "accepted" | "declined", createRequestContext(request).correlationId) }, request); });
+export const DELETE = withApiHandler(async request => { const session = await requireSession(request); await enforceRateLimit(await getRuntimeDatabase(), "communities.invites.cancel", session.userId, 20, 3_600); const { memberships } = await communityContainer(); return ok({ invitation: await memberships.cancelInvitation(inviteId(request), session.userId, createRequestContext(request).correlationId) }, request); });

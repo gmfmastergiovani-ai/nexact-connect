@@ -1,4 +1,3 @@
-import { NotFoundError } from "@/app/core/http/errors";
 import { ok, withApiHandler } from "@/app/core/http/api-handler";
 import { enforceRateLimit } from "@/app/core/security/rate-limit";
 import { getRuntimeDatabase } from "@/app/infrastructure/persistence/runtime-database";
@@ -12,8 +11,8 @@ export const GET = withApiHandler(async (request) => {
   await enforceRateLimit(await getRuntimeDatabase(), "communities.settings", session.userId, 90, 60);
   const parts = new URL(request.url).pathname.split("/");
   const id = decodeURIComponent(parts[parts.length - 2] ?? "");
-  const { service } = await communityContainer();
+  const { service, memberships } = await communityContainer();
   const community = await service.getById(id, session.userId);
-  if (community.ownerUserId !== session.userId) throw new NotFoundError("Community");
-  return ok({ community, capabilities: ["community.view", "community.edit", "community.archive", "community.manage"] }, request);
+  const access = await memberships.summary(id, session.userId);
+  return ok({ community, capabilities: access.capabilities, membership: access.membership, counts: access.counts }, request);
 });

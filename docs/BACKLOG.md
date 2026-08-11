@@ -1,6 +1,6 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 3.0.0 · Data-base: 2026-08-11
+Versão: 3.1.0 · Data-base: 2026-08-11
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
@@ -107,13 +107,16 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | UX-001 | P1 | 01 | Refinar | Design system base, tokens, acessibilidade e localização |
 | UX-002 | P1 | 01 | Refinar | Jornada responsiva de login/onboarding/workspace |
 | UX-003 | P2 | 02 | Refinar | Estados offline/rede degradada e resolução de reenvio |
-| CMT-001 | P1 | 04 | Refinar | Política, ferramentas e appeals de moderação |
+| CMT-001 | P1 | 04 | Em andamento | Membership, papéis, moderação e reports concluídos; appeals, retenção e governança Trust & Safety permanecem para refinamento |
 | CMT-002 | P2 | 04 | Em andamento | Core e Search inicial concluídos; categorias administráveis, diretório e métricas de saúde avançadas seguem no NEX-CON-23 |
 | CMT-003 | P1 | 04 | Concluído | Core Communities: entidade, lifecycle, owner, policy, APIs, eventos, busca inicial e UX responsiva |
 | CMT-004 | P2 | 04 | Refinar | Transferência segura de ownership com aceite, step-up, auditoria e recuperação |
 | CMT-005 | P2 | 04 | Refinar | Ativar avatar/banner via NEXACT Cloud com processamento seguro e autorização contextual |
 | CMT-006 | P2 | 04 | Refinar | Teste de carga e p95 externo para criação/listagem/leitura/edição em escala representativa |
 | CMT-007 | P1 | 04 | Refinar | Catálogo institucional governado de nomes reservados e processo de verificação organizacional |
+| CMT-008 | P1 | 04 | Concluído | Membership única, máquina de estados, capabilities, convites expiráveis, participantes paginados, moderação e reports |
+| CMT-009 | P2 | 04 | Refinar | Appeals, retenção/expurgo de histórico e métricas operacionais de Trust & Safety com DPO |
+| CMT-010 | P2 | 04 | Refinar | Teste externo de alta cardinalidade para participantes, convites, reports e hot communities |
 
 ## Arquivos, projetos e contexto técnico
 
@@ -197,3 +200,4 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 - 2.8.0 — Revisão integral NEX-CON-19: autorização central, capacidades, grupos, herança, deny, expiração/revogação, pesquisa/sync e matriz IDOR/cross-tenant consolidados.
 - 2.9.0 — NEX-CON-19A revalidado: inventário, provider 503 seguro, rate limits completos, fluxo integrado A/B/revogação, métricas por autorização/sync, acessibilidade e documentação até `0019`.
 - 3.0.0 — NEX-CON-20: Core Communities, migration `0020`, política central, privacidade por UUID/slug/lista/Search, anti-impersonação, mass assignment e UI responsiva concluídos.
+- 3.1.0 — NEX-CON-21: Membership, capabilities, convites, moderação, reports, migration `0021`, testes de privilege escalation/IDOR/ban e UX de governança concluídos.

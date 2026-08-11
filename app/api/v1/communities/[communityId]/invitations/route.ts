@@ -1,0 +1,10 @@
+import { ok, withApiHandler } from "@/app/core/http/api-handler";
+import { createRequestContext } from "@/app/core/observability/request-context";
+import { enforceRateLimit } from "@/app/core/security/rate-limit";
+import { getRuntimeDatabase } from "@/app/infrastructure/persistence/runtime-database";
+import { communityContainer } from "@/app/modules/communities/api/container";
+import { requireSession } from "@/app/modules/identity/api/require-session";
+export const dynamic = "force-dynamic";
+const communityId = (request: Request) => decodeURIComponent(new URL(request.url).pathname.split("/").at(-2) ?? "");
+export const GET = withApiHandler(async request => { const session = await requireSession(request); await enforceRateLimit(await getRuntimeDatabase(), "communities.invites.list", session.userId, 90, 60); const { memberships } = await communityContainer(); return ok({ items: await memberships.invitations(session.userId, communityId(request)) }, request); });
+export const POST = withApiHandler(async request => { const session = await requireSession(request); await enforceRateLimit(await getRuntimeDatabase(), "communities.invites.create", session.userId, 20, 3_600); const { memberships } = await communityContainer(); return ok({ invitation: await memberships.invite(communityId(request), session.userId, await request.json() as Record<string, unknown>, createRequestContext(request).correlationId) }, request, { status: 201 }); });

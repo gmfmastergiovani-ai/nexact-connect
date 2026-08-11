@@ -14,9 +14,18 @@ const descriptor: Record<DomainEvent["type"], { category: NotificationCategory; 
   AccessGranted: { category:"files", title:(a)=>`${a} compartilhou um recurso`, summary:"Um arquivo ou pasta foi disponibilizado no NEXACT Cloud.", priority:"normal" },
   AccessChanged: { category:"administrative", title:(a)=>`${a} alterou uma permissão`, summary:"Seu nível de acesso no NEXACT Cloud foi atualizado.", priority:"high" },
   AccessRevoked: { category:"administrative", title:(a)=>`${a} revogou um acesso`, summary:"Um recurso deixou de estar disponível no NEXACT Cloud.", priority:"high" },
+  CommunityJoinRequested: { category:"administrative", title:(a)=>`${a} solicitou participação`, summary:"Há uma solicitação de entrada aguardando revisão.", priority:"normal" },
+  CommunityMemberJoined: { category:"administrative", title:(a)=>`${a} entrou na comunidade`, summary:"A participação na comunidade está ativa.", priority:"normal" },
+  CommunityInviteCreated: { category:"invitations", title:(a)=>`${a} convidou você para uma comunidade`, summary:"Revise o convite com segurança no NEXACT Connect.", priority:"high" },
+  CommunityInviteAccepted: { category:"administrative", title:(a)=>`${a} aceitou o convite`, summary:"Um convite de comunidade foi aceito.", priority:"normal" },
+  CommunityMemberRemoved: { category:"administrative", title:(a)=>`${a} encerrou uma participação`, summary:"Uma participação na comunidade foi encerrada.", priority:"high" },
+  CommunityMemberSuspended: { category:"administrative", title:(a)=>`${a} suspendeu uma participação`, summary:"Interações na comunidade foram temporariamente bloqueadas.", priority:"high" },
+  CommunityMemberBanned: { category:"administrative", title:(a)=>`${a} aplicou um banimento`, summary:"A participação e o acesso protegido foram bloqueados.", priority:"high" },
+  CommunityRoleChanged: { category:"administrative", title:(a)=>`${a} alterou um papel na comunidade`, summary:"As capacidades da participação foram atualizadas.", priority:"high" },
+  CommunityReportCreated: { category:"administrative", title:(a)=>`${a} registrou uma denúncia`, summary:"Uma ocorrência foi registrada para revisão autorizada.", priority:"normal" },
 };
 
-const href = (event: DomainEvent) => event.type.startsWith("Access") ? "/cloud?shared=with_me" : event.contextType === "conversation" ? `/conversations?context=${event.contextId}` : event.contextType === "group" ? `/groups?context=${event.contextId}` : event.contextType === "project" ? `/projects?context=${event.contextId}` : "/settings";
+const href = (event: DomainEvent) => event.type.startsWith("Access") ? "/cloud?shared=with_me" : event.contextType === "conversation" ? `/conversations?context=${event.contextId}` : event.contextType === "group" ? `/groups?context=${event.contextId}` : event.contextType === "project" ? `/projects?context=${event.contextId}` : event.contextType === "community" ? "/communities" : "/settings";
 
 export class NotificationService implements EventPublisherPort {
   constructor(private readonly repository: NotificationRepositoryPort, private readonly provider: NotificationDeliveryProvider) {}

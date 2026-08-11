@@ -10,6 +10,7 @@ import {
   isSafeCommunitySlug,
 } from "../app/modules/communities/domain/community.ts";
 import { createCommunityPayload, updateCommunityPayload } from "../app/modules/communities/api/community-payload.ts";
+import { capabilitiesFor, canManageTargetRole, canTransitionMembership, hasCommunityCapability } from "../app/modules/communities/domain/membership.ts";
 
 const base = {
   id: "b5dc12cf-95d2-452d-9b35-4c53ef6ff608",
@@ -71,4 +72,27 @@ test("public payloads strip sensitive mass-assignment fields", () => {
   assert.deepEqual(created, { name: "Comunidade Segura", visibility: "public" });
   const updated = updateCommunityPayload({ description: "Atualizada", ownerUserId: "user-b", trustStatus: "official", archivedAt: "now" });
   assert.deepEqual(updated, { description: "Atualizada" });
+});
+
+test("membership state machine denies arbitrary transitions and protects bans", () => {
+  assert.equal(canTransitionMembership("pending", "active"), true);
+  assert.equal(canTransitionMembership("active", "suspended"), true);
+  assert.equal(canTransitionMembership("suspended", "active"), true);
+  assert.equal(canTransitionMembership("banned", "active"), false);
+  assert.equal(canTransitionMembership("active", "invited"), false);
+});
+
+test("capabilities are explicit and denied outside active membership", () => {
+  assert.equal(hasCommunityCapability({ role: "member", status: "active" }, "community.report.create"), true);
+  assert.equal(hasCommunityCapability({ role: "member", status: "active" }, "community.members.ban"), false);
+  assert.equal(capabilitiesFor("owner", "suspended").length, 0);
+  assert.equal(capabilitiesFor("moderator", "active").includes("community.members.suspend"), true);
+});
+
+test("owner and privileged roles cannot be captured through role changes", () => {
+  assert.equal(canManageTargetRole("administrator", "owner"), false);
+  assert.equal(canManageTargetRole("administrator", "member", "owner"), false);
+  assert.equal(canManageTargetRole("administrator", "member", "administrator"), false);
+  assert.equal(canManageTargetRole("moderator", "member", "administrator"), false);
+  assert.equal(canManageTargetRole("owner", "member", "administrator"), true);
 });

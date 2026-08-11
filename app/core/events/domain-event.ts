@@ -1,7 +1,10 @@
 export type DomainEventType =
   | "MessageCreated" | "GroupCreated" | "GroupInviteCreated" | "GroupMemberAdded"
   | "GroupRoleChanged" | "GroupMemberRemoved" | "FileShared" | "FileRemoved"
-  | "AccessGranted" | "AccessChanged" | "AccessRevoked";
+  | "AccessGranted" | "AccessChanged" | "AccessRevoked"
+  | "CommunityJoinRequested" | "CommunityMemberJoined" | "CommunityInviteCreated"
+  | "CommunityInviteAccepted" | "CommunityMemberRemoved" | "CommunityMemberSuspended"
+  | "CommunityMemberBanned" | "CommunityRoleChanged" | "CommunityReportCreated";
 
 export interface DomainEvent {
   id: string;
@@ -10,7 +13,7 @@ export interface DomainEvent {
   actorUserId: string;
   occurredAt: string;
   correlationId: string;
-  contextType: "conversation" | "group" | "project" | "account";
+  contextType: "conversation" | "group" | "project" | "account" | "community";
   contextId: string;
   targetUserId?: string;
   metadata?: Readonly<Record<string, string | number | boolean | null>>;

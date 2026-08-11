@@ -595,3 +595,50 @@ export const communities = sqliteTable(
     index("idx_communities_category_visibility").on(table.categoryId, table.visibility, table.lifecycleStatus),
   ],
 );
+
+export const communityMemberships = sqliteTable("community_memberships", {
+  id: text("id").primaryKey(),
+  communityId: text("community_id").notNull().references(() => communities.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull().references(() => userProfiles.id, { onDelete: "cascade" }),
+  status: text("status").notNull().default("pending"),
+  role: text("role").notNull().default("member"),
+  joinedAt: text("joined_at"), invitedAt: text("invited_at"), invitedBy: text("invited_by").references(() => userProfiles.id, { onDelete: "set null" }),
+  approvedAt: text("approved_at"), approvedBy: text("approved_by").references(() => userProfiles.id, { onDelete: "set null" }),
+  suspendedAt: text("suspended_at"), bannedAt: text("banned_at"), leftAt: text("left_at"), moderationReason: text("moderation_reason"),
+  metadataJson: text("metadata_json").notNull().default("{}"), version: integer("version").notNull().default(1),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`), updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+}, table => [
+  uniqueIndex("uq_community_memberships_community_user").on(table.communityId, table.userId),
+  index("idx_community_memberships_community_status_role").on(table.communityId, table.status, table.role),
+  index("idx_community_memberships_user_status_updated").on(table.userId, table.status, table.updatedAt),
+]);
+
+export const communityInvitations = sqliteTable("community_invitations", {
+  id: text("id").primaryKey(), communityId: text("community_id").notNull().references(() => communities.id, { onDelete: "cascade" }),
+  membershipId: text("membership_id").notNull().references(() => communityMemberships.id, { onDelete: "cascade" }),
+  inviteeUserId: text("invitee_user_id").notNull().references(() => userProfiles.id, { onDelete: "cascade" }),
+  invitedByUserId: text("invited_by_user_id").notNull().references(() => userProfiles.id, { onDelete: "restrict" }),
+  role: text("role").notNull().default("member"), status: text("status").notNull().default("pending"), expiresAt: text("expires_at").notNull(),
+  createdAt: text("created_at").notNull(), respondedAt: text("responded_at"), cancelledAt: text("cancelled_at"),
+}, table => [
+  index("idx_community_invitations_invitee_status_expiry").on(table.inviteeUserId, table.status, table.expiresAt),
+  index("idx_community_invitations_community_status_created").on(table.communityId, table.status, table.createdAt),
+]);
+
+export const communityModerationHistory = sqliteTable("community_moderation_history", {
+  id: text("id").primaryKey(), communityId: text("community_id").notNull().references(() => communities.id, { onDelete: "cascade" }),
+  actorUserId: text("actor_user_id").notNull().references(() => userProfiles.id, { onDelete: "restrict" }),
+  targetUserId: text("target_user_id").references(() => userProfiles.id, { onDelete: "set null" }), action: text("action").notNull(),
+  reason: text("reason"), previousStateJson: text("previous_state_json").notNull().default("{}"), nextStateJson: text("next_state_json").notNull().default("{}"),
+  occurredAt: text("occurred_at").notNull(),
+}, table => [index("idx_community_moderation_community_occurred").on(table.communityId, table.occurredAt)]);
+
+export const communityReports = sqliteTable("community_reports", {
+  id: text("id").primaryKey(), communityId: text("community_id").notNull().references(() => communities.id, { onDelete: "cascade" }),
+  reporterId: text("reporter_id").notNull().references(() => userProfiles.id, { onDelete: "restrict" }), targetType: text("target_type").notNull(), targetId: text("target_id").notNull(),
+  category: text("category").notNull(), description: text("description").notNull().default(""), status: text("status").notNull().default("open"),
+  createdAt: text("created_at").notNull(), reviewedAt: text("reviewed_at"), reviewedBy: text("reviewed_by").references(() => userProfiles.id, { onDelete: "set null" }), resolution: text("resolution"),
+}, table => [
+  index("idx_community_reports_community_status_created").on(table.communityId, table.status, table.createdAt),
+  index("idx_community_reports_reporter_created").on(table.reporterId, table.createdAt),
+]);

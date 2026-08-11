@@ -20,7 +20,7 @@ Atualizado em 2026-08-11.
 ## Fase 04
 
 - ✅ NEX-CON-20 — Core de Comunidades
-- ⏳ NEX-CON-21 — Participantes, Papéis e Moderação
+- ✅ NEX-CON-21 — Participantes, Papéis e Moderação
 - ⏳ NEX-CON-22 — Canais, Discussões e Conteúdo
 - ⏳ NEX-CON-23 — Descoberta, Categorias e Diretório
 - ⏳ NEX-CON-24 — CAD Connect e Comunidades Oficiais
@@ -28,5 +28,4 @@ Atualizado em 2026-08-11.
 
 ## Situação
 
-O Core está concluído com visibilidade privada por padrão, ownership server-side, anti-impersonação, lifecycle não destrutivo, Search autorizado e interface desktop/mobile. O próximo prompt é NEX-CON-21. Condicionantes externos de malware scanning, KMS, backup/PITR, retenção/DPO e observabilidade corporativa continuam monitorados e não são declarados resolvidos.
-
+O Core e a governança multiusuário estão concluídos com Membership, capabilities deny-by-default, convites, moderação, reports, privacidade e interface desktop/mobile. O próximo prompt é NEX-CON-22. Condicionantes externos de malware scanning, KMS, backup/PITR, retenção/DPO e observabilidade corporativa continuam monitorados e não são declarados resolvidos.
