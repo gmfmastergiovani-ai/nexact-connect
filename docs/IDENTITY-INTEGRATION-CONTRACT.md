@@ -12,6 +12,16 @@ Data-base: 2026-08-10
 - dispositivos com fingerprint hasheado, limites de entrada e auditoria de início/revogação de sessão;
 - falhas JOSE registradas somente por código, sem token ou claims.
 
+## Adapter do ambiente privado Sites
+
+No deploy privado, o ingresso autenticado do Sites projeta a identidade do
+visitante nos headers `oai-authenticated-user-id`,
+`oai-authenticated-user-email` e `oai-authenticated-user-full-name`. O
+`IdentityProvider` converte essa identidade em uma sessão opaca do Connect,
+mantendo o mesmo isolamento, expiração e auditoria aplicados ao adapter JWT.
+Esses headers pertencem à fronteira confiável do ingresso e não são uma API
+pública de autenticação do produto.
+
 ## Adapter temporário de desenvolvimento
 
 Os headers `x-nexact-development-*` criam identidades somente quando `NEXACT_ENV=development`. Homologação e produção não aceitam esse fallback. Ele existe para testes locais e não representa login oficial, consentimento, MFA ou federação concluída.

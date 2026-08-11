@@ -33,3 +33,9 @@ Quality gate final aprovado: lint, TypeScript, fronteiras arquiteturais, 91 docu
 ## Impacto
 
 NexactCAD e aplicativos NEXACT podem adotar o mesmo protocolo por cliente e revisão sem acoplamento ao provider. NEX-CON-19/19A permanecem compatíveis. Nenhuma fase posterior foi iniciada.
+
+## Validação do ambiente privado
+
+- o adapter de identidade reconhece os headers autenticados projetados pelo ingresso privado do Sites e cria a sessão opaca do Connect;
+- a integração NEXACT ID por JWT e o fallback estritamente local de desenvolvimento permanecem preservados;
+- a tela Cloud publicada foi validada após autenticação, incluindo carregamento dos dados e estado visual de sincronização.

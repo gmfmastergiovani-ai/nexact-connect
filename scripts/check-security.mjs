@@ -16,6 +16,7 @@ const authRoute = await readFile("app/api/v1/auth/session/route.ts", "utf8");
 const checks = [
   [provider.includes('environment === "development"'), "development identity must be environment-gated"],
   [provider.includes("jwtVerify"), "external tokens must be cryptographically verified"],
+  [provider.includes('"oai-authenticated-user-id"') && provider.includes('"oai-authenticated-user-email"'), "private Sites ingress identity adapter"],
   [cookie.includes("HttpOnly") && cookie.includes("SameSite=Lax") && cookie.includes("Secure"), "session cookie flags"],
   [logger.includes("[REDACTED]"), "structured log redaction"],
   [conversationRepository.includes("cp.archived_at IS NULL") && conversationRepository.includes("c.status='active'"), "conversation audience isolation"],

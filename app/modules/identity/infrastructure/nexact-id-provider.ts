@@ -5,6 +5,23 @@ import { getConfig } from "@/app/core/config";
 import { log } from "@/app/core/observability/logger";
 
 const DEV_SUBJECT_HEADER = "x-nexact-development-subject";
+const SITES_SUBJECT_HEADER = "oai-authenticated-user-id";
+const SITES_EMAIL_HEADER = "oai-authenticated-user-email";
+const SITES_NAME_HEADER = "oai-authenticated-user-full-name";
+const SITES_NAME_ENCODING_HEADER = "oai-authenticated-user-full-name-encoding";
+
+function sitesDisplayName(request: Request, email: string): string {
+  const value = request.headers.get(SITES_NAME_HEADER);
+  if (!value) return email;
+  if (request.headers.get(SITES_NAME_ENCODING_HEADER) !== "percent-encoded-utf-8") {
+    return value;
+  }
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return email;
+  }
+}
 
 export class NexactIdProvider implements IdentityProvider {
   private readonly config = getConfig();
@@ -43,6 +60,22 @@ export class NexactIdProvider implements IdentityProvider {
         roles: Array.isArray(payload.roles)
           ? payload.roles.filter((role: unknown): role is string => typeof role === "string")
           : ["user"],
+      };
+    }
+
+    // Sites private ingress authenticates the visitor and replaces these
+    // headers before dispatching the request to the application worker.
+    const sitesSubject = request.headers.get(SITES_SUBJECT_HEADER);
+    const sitesEmail = request.headers.get(SITES_EMAIL_HEADER);
+    if (sitesSubject && sitesEmail) {
+      return {
+        subjectId: sitesSubject,
+        issuer: "https://sites.openai.com",
+        displayName: sitesDisplayName(request, sitesEmail),
+        email: sitesEmail,
+        avatarUrl: null,
+        locale: "pt-BR",
+        roles: ["user"],
       };
     }
 

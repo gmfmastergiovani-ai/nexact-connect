@@ -32,6 +32,7 @@ const makeClient = (subject, name, email) => {
 
 const suffix = Date.now();
 const anonymous = makeClient("anonymous", "Anonymous", "anonymous@nexact.local");
+const sitesIngress = makeClient("sites-ingress", "Sites Ingress", "sites-ingress@example.test");
 const alice = makeClient(`qa-alice-${suffix}`, "QA Alice", `alice-${suffix}@nexact.local`);
 const bob = makeClient(`qa-bob-${suffix}`, "QA Bob", `bob-${suffix}@nexact.local`);
 const outsider = makeClient(`qa-outsider-${suffix}`, "QA Outsider", `outsider-${suffix}@nexact.local`);
@@ -42,6 +43,13 @@ assert.match(hardenedHealth.response.headers.get("cache-control") ?? "", /no-sto
 assert.equal(hardenedHealth.response.headers.get("x-content-type-options"), "nosniff");
 assert.equal((await anonymous.raw("/api/v1/auth/session", { method: "POST", headers: { origin: "https://attacker.example", "sec-fetch-site": "cross-site" }, body: "{}" })).response.status, 403);
 assert.equal((await anonymous.raw("/api/v1/auth/session", { method: "POST", body: JSON.stringify({ padding: "x".repeat(65 * 1024) }) })).response.status, 413);
+const sitesSession = await sitesIngress.raw("/api/v1/auth/session", { method: "POST", headers: {
+  "oai-authenticated-user-id": `sites-user-${suffix}`,
+  "oai-authenticated-user-email": `sites-${suffix}@example.test`,
+  "oai-authenticated-user-full-name": "Usu%C3%A1rio%20Sites",
+  "oai-authenticated-user-full-name-encoding": "percent-encoded-utf-8",
+}, body: JSON.stringify({ device: { fingerprint: `sites-${suffix}`, platform: "web", clientName: "Sites QA" } }) });
+assert.equal(sitesSession.response.status, 201);
 const aliceSession = await alice.login();
 const bobSession = await bob.login();
 await outsider.login();
