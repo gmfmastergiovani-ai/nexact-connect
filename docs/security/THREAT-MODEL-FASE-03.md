@@ -12,6 +12,7 @@ Data: 2026-08-10 · Estado: consolidado
 | retry duplicado | chave idempotente por espaço/cliente | replay testado |
 | retry duplicado de upload | `Idempotency-Key` + checksum; conflito para conteúdo diferente | Cloud e Connect Files |
 | divergência D1–R2 | `stat`, tamanho/checksum e registro degradado | integrity API |
+| indisponibilidade do provider vaza detalhe/corrompe estado | erro 503 normalizado, compensação e idempotência | contrato R2 e fluxo de upload |
 | escalada por share | autorização central por capacidade, validade e revogação | matriz viewer/contributor/editor/manager |
 | allow herdado vence exceção sensível | deny explícito precede allow direto, de grupo ou herdado | teste deny no arquivo sob pasta compartilhada |
 | acesso residual após saída de grupo | membership consultada dinamicamente em cada decisão | teste join → allow → leave → deny |
@@ -21,6 +22,7 @@ Data: 2026-08-10 · Estado: consolidado
 | enumeração por breadcrumb ou pesquisa | breadcrumb compartilhado mínimo e autorização antes do ranking | QA de catálogo/pesquisa |
 | vazamento de chave física | download mediado e provider encapsulado | CloudService/ports |
 | abuso de upload | limite 20 MiB/21 MiB, quota e rate perimeter | request integrity/Cloud quota |
+| abuso de download, versão, ACL ou reconciliação | buckets por usuário e operação, sem identificador público no key hash | contratos de rate limit Cloud |
 | path traversal e nomes hostis | normalização Unicode, nome lógico sem chave física derivada do usuário | QA de nomes e arquitetura Cloud |
 | mass assignment de metadados | allowlist central de campos e limite de tamanho | testes de metadados/tags |
 | ciclo ou árvore excessiva | CTE tenant-scoped, prevenção de self-parent/ciclo e limite de 12 níveis | contratos de hierarquia e QA API |
@@ -43,6 +45,7 @@ Data: 2026-08-10 · Estado: consolidado
 
 - antivírus/quarentena e preview isolado dependem de serviço corporativo (SEC-008/016);
 - backup/PITR, restore drill, KMS e telemetria externa dependem da plataforma;
+- timeout/circuit breaker e chaos test do provider dependem do SLO e telemetria corporativos (CLD-014);
 - links anônimos ficam desabilitados até aprovação DPO e controles antiabuso;
 - retenção, legal hold e expurgo de versões requerem política LGPD;
 - advisories `image-size` permanecem isolados no tooling Vinext (SEC-015), com produção sem vulnerabilidades.

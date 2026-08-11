@@ -48,3 +48,13 @@ O protocolo completo, semântica de cursor, estados, retries e catálogo de erro
 `viewer`, `contributor`, `editor` e `manager` mapeiam para capacidades explícitas. Grants aceitam `principalType` `user` ou `group`, `effect` `allow`/`deny`, `inherit` e `expiresAt`. Tipos `organization`, `project` e `workspace` estão reservados e respondem `422` até a integração oficial. Campos como owner, tenant, autor, status e origem são ignorados/rejeitados pelo contrato e derivados no servidor.
 
 Recursos privados desconhecidos ou inacessíveis retornam 404. Revogação/expiração é observada na requisição seguinte por download, histórico, versões, sync, catálogo e pesquisa.
+
+### Limites operacionais
+
+- envelope JSON comum: 64 KiB; multipart Cloud: 21 MiB; arquivo validado: 20 MiB;
+- upload direto, versão e sync de conteúdo: 30 operações/hora por usuário;
+- download atual/histórico: 240/min; mutações de metadados: 120/min;
+- leitura de ACL: 180/min; alteração/revogação de ACL: 60/min;
+- sync: 180 leituras/min e 60 mutações/min; reconciliação: 6/hora.
+
+Falhas inesperadas de put/get/head/delete do provider respondem `CLOUD_PROVIDER_UNAVAILABLE` 503. A resposta não inclui bucket, storage key ou mensagem do fornecedor. Retries de mutação são responsabilidade do cliente usando a mesma chave idempotente quando o contrato a oferece.

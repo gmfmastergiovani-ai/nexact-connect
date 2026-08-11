@@ -21,6 +21,8 @@ Resultado: Fase 03 tecnicamente encerrada, com recomendação **SIM, COM RESSALV
 - [NEX-CON-17 — Versionamento e histórico](NEX-CON-17-VERSIONAMENTO.md)
 - [NEX-CON-18 — Sincronização e integridade](NEX-CON-18-SINCRONIZACAO.md)
 - [NEX-CON-19 — Compartilhamento e controle de acesso](NEX-CON-19-COMPARTILHAMENTO.md)
+- [NEX-CON-19A — Consolidação e hardening](NEX-CON-19A-CONSOLIDACAO.md)
+- [Inventário técnico da Fase 03](INVENTARIO-TECNICO.md)
 - [Protocolo de sincronização Cloud v1](SYNC-PROTOCOL.md)
 - [Contrato da API Cloud](CLOUD-API.md)
 - [Roadmap da fase](ROADMAP.md)
@@ -28,3 +30,4 @@ Resultado: Fase 03 tecnicamente encerrada, com recomendação **SIM, COM RESSALV
 - [Relatório final do NEX-CON-17](../reports/NEX-CON-17-RELATORIO.md)
 - [Relatório final do NEX-CON-18](../reports/NEX-CON-18-RELATORIO.md)
 - [Relatório final do NEX-CON-19](../reports/NEX-CON-19-RELATORIO.md)
+- [Relatório final da Fase 03 / NEX-CON-19A](../reports/NEX-CON-19A-RELATORIO-FINAL.md)

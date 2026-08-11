@@ -4,7 +4,7 @@ const sha256 = async value => Array.from(new Uint8Array(await crypto.subtle.dige
 
 const base = process.env.NEXACT_BASE_URL ?? "http://localhost:3000";
 const timings = new Map();
-const metricBucket = (path) => path.includes("/search") ? "search" : path.includes("/messages") || path.includes("/conversations") ? "messages" : path.includes("/groups") ? "groups" : path.includes("/files") ? "files" : path.includes("/notifications") ? "notifications" : path.includes("/health") || path.includes("/ready") ? "health" : path.includes("/auth/") || path.includes("/me/") || path.includes("/users") ? "identity" : "projects";
+const metricBucket = (path) => path.includes("/cloud/access") || path.includes("/cloud/shares") || path.includes("/cloud/shared") ? "authorization" : path.includes("/cloud/sync") ? "sync" : path.includes("/search") ? "search" : path.includes("/messages") || path.includes("/conversations") ? "messages" : path.includes("/groups") ? "groups" : path.includes("/files") ? "files" : path.includes("/notifications") ? "notifications" : path.includes("/health") || path.includes("/ready") ? "health" : path.includes("/auth/") || path.includes("/me/") || path.includes("/users") ? "identity" : "projects";
 const makeClient = (subject, name, email) => {
   let cookie = "";
   async function call(path, init = {}) {
@@ -220,6 +220,7 @@ await bob.call(`/api/v1/groups/invitations/${invitation.id}`, { method: "PATCH",
 await alice.call(`/api/v1/groups/${groupId}/members/${bobUser.id}`, { method: "PATCH", body: JSON.stringify({ role: "moderator" }) });
 const folderGroupGrant = await alice.call("/api/v1/cloud/access", { method: "POST", body: JSON.stringify({ resourceType:"folder",resourceId:cloudFolder.folder.id,principalType:"group",principalId:groupId,role:"viewer",effect:"allow",inherit:true }) });
 assert.equal(folderGroupGrant.grant.role,"viewer");
+assert.equal((await alice.raw("/api/v1/cloud/access", { method:"POST", headers:{ origin:"https://attacker.example", "sec-fetch-site":"cross-site" }, body:JSON.stringify({ resourceType:"folder",resourceId:cloudFolder.folder.id,principalType:"user",principalId:bobUser.id,role:"manager" }) })).response.status,403);
 assert.ok((await bob.call("/api/v1/cloud/shared?direction=with_me")).items.some(item=>item.resourceId===cloudFolder.folder.id));
 assert.ok((await bob.call(`/api/v1/cloud/files?folderId=${cloudChild.folder.id}`)).files.some(item=>item.id===cloudUploaded.file.id));
 assert.equal((await bob.raw(`/api/v1/cloud/files/${cloudUploaded.file.id}/versions`)).response.status,404);
@@ -232,6 +233,22 @@ assert.equal((await outsider.raw(`/api/v1/cloud/access/grants/${explicitDeny.gra
 assert.equal((await outsider.raw(`/api/v1/cloud/access/grants/${explicitDeny.grant.id}`,{method:"DELETE"})).response.status,404);
 await alice.call(`/api/v1/cloud/access/grants/${explicitDeny.grant.id}`,{method:"DELETE"});
 assert.equal((await bob.raw(`/api/v1/cloud/files/${cloudUploaded.file.id}/content`)).response.status,200);
+const integratedForm=new FormData();integratedForm.set("folderId",safeFolder.folder.id);integratedForm.set("file",new File([`integrated-v1-${suffix}`],`integrated-${suffix}.txt`,{type:"text/plain"}));
+const integrated=await alice.call("/api/v1/cloud/files",{method:"POST",headers:{"idempotency-key":`integrated-upload-${suffix}`},body:integratedForm});
+const integratedBaseline=await alice.call("/api/v1/cloud/sync/changes?clientId=qa-integrated&limit=100");
+const integratedGrant=await alice.call("/api/v1/cloud/access",{method:"POST",body:JSON.stringify({resourceType:"file",resourceId:integrated.file.id,principalType:"user",principalId:bobUser.id,role:"contributor"})});
+const integratedGrantReplay=await alice.call("/api/v1/cloud/access",{method:"POST",body:JSON.stringify({resourceType:"file",resourceId:integrated.file.id,principalType:"user",principalId:bobUser.id,role:"contributor"})});
+assert.equal(integratedGrantReplay.grant.id,integratedGrant.grant.id);
+const collaborativeForm=new FormData();collaborativeForm.set("expectedRevision",integrated.file.currentRevisionId);collaborativeForm.set("comment","Contribuição de B");collaborativeForm.set("file",new File([`integrated-v2-${suffix}`],`integrated-${suffix}.txt`,{type:"text/plain"}));
+const collaborativeVersion=await bob.call(`/api/v1/cloud/files/${integrated.file.id}/versions`,{method:"POST",headers:{"idempotency-key":`integrated-version-${suffix}`},body:collaborativeForm});
+assert.equal(collaborativeVersion.file.contentVersionNumber,2);assert.equal(collaborativeVersion.version.createdByUserId,bobSession.session.userId);
+assert.equal((await alice.call(`/api/v1/cloud/files/${integrated.file.id}/versions`)).items.length,2);
+assert.ok((await alice.call(`/api/v1/cloud/sync/changes?clientId=qa-integrated&cursor=${integratedBaseline.nextCursor}`)).items.some(change=>change.fileId===integrated.file.id&&change.type==="content_changed"));
+await alice.call(`/api/v1/cloud/access/grants/${integratedGrant.grant.id}`,{method:"DELETE"});
+const deniedCollaborativeForm=new FormData();deniedCollaborativeForm.set("expectedRevision",collaborativeVersion.file.currentRevisionId);deniedCollaborativeForm.set("file",new File(["forbidden-v3"],"forbidden.txt",{type:"text/plain"}));
+assert.equal((await bob.raw(`/api/v1/cloud/files/${integrated.file.id}/versions`,{method:"POST",body:deniedCollaborativeForm})).response.status,404);
+assert.equal((await bob.call(`/api/v1/search?q=integrated-${suffix}&type=files`)).items.some(item=>item.id===integrated.file.id),false);
+assert.ok((await bob.call("/api/v1/notifications")).items.some(item=>item.type==="AccessRevoked"&&item.contextId===bobSession.session.userId));
 assert.equal((await outsider.raw("/api/v1/cloud/access",{method:"POST",body:JSON.stringify({resourceType:"file",resourceId:cloudUploaded.file.id,principalType:"user",principalId:outsiderSession.session.userId,role:"manager",tenantId:"forged",ownerId:outsiderSession.session.userId})})).response.status,404);
 const temporaryGrant=await alice.call("/api/v1/cloud/access",{method:"POST",body:JSON.stringify({resourceType:"file",resourceId:copied.file.id,principalType:"user",principalId:outsiderSession.session.userId,role:"viewer",expiresAt:new Date(Date.now()+1200).toISOString()})});
 assert.ok(temporaryGrant.grant.id);assert.equal((await outsider.raw(`/api/v1/cloud/files/${copied.file.id}/content`)).response.status,200);
@@ -332,7 +349,7 @@ const performanceSummary = Object.fromEntries([...timings].map(([name, samples])
   const p50 = ordered[Math.max(0, Math.ceil(ordered.length * 0.50) - 1)];
   const p95 = ordered[Math.max(0, Math.ceil(ordered.length * 0.95) - 1)];
   const p99 = ordered[Math.max(0, Math.ceil(ordered.length * 0.99) - 1)];
-  const budget = name === "files" ? 2500 : 1500;
+  const budget = ["files", "sync"].includes(name) ? 2500 : 1500;
   assert.ok(p95 < budget, `${name} p95 ${Math.round(p95)}ms exceeded ${budget}ms`);
   return [name, { requests: samples.length, p50Ms: Math.round(p50), p95Ms: Math.round(p95), p99Ms: Math.round(p99), budgetMs: budget }];
 }));

@@ -6,7 +6,7 @@ Atualizado em: 2026-08-10 após NEX-CON-19A
 
 - Fase atual: 03 — NEXACT Cloud (concluída)
 - Sprint atual: Sprint 08 — NEXACT Cloud (concluída)
-- Prompt atual: NEX-CON-19A — Consolidação (concluído)
+- Prompt atual: NEX-CON-19A — Consolidação (concluído e revalidado)
 - Conclusão da Fase 01: 100% (5/5 prompts)
 - Conclusão da Fase 02: 100% (7/7 prompts, incluindo hardening)
 - Conclusão da Fase 03: 100% (6/6 prompts)
@@ -80,6 +80,8 @@ Atualizado em: 2026-08-10 após NEX-CON-19A
 - Resolvido: árvore produtiva sem vulnerabilidades; dois advisories do tooling Vinext permanecem isolados em SEC-015.
 - Resolvido: isolamento de ex-membro e contexto arquivado coberto por regressões P0.
 - Melhoria: adicionar OpenTelemetry/exportadores quando o destino corporativo for definido.
+- Resolvido: provider Cloud retorna falha controlada, e upload/versão/download/ACL/sync/integridade possuem rate limits proporcionais.
+- Dependência externa: malware scanning, KMS, backup/PITR, chaos/SLO do provider e retenção Cloud permanecem gates corporativos.
 
 ## Indicadores
 

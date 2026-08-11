@@ -1,6 +1,6 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 2.8.0 · Data-base: 2026-08-10
+Versão: 2.9.0 · Data-base: 2026-08-10
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
@@ -120,13 +120,14 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | CLD-004 | P1 | 03 | Em andamento | Share autenticado de usuário/grupo, herdável, revogável, expirável e auditado concluído; link externo bloqueado por SEC-008/DPO |
 | CLD-005 | P1 | 03 | Em andamento | Reconciliação D1–provider e evidência de divergência concluídas; reparo/remoção de órfãos e alertas externos pendentes |
 | CLD-006 | P1 | 03 | Concluído | Catálogo hierárquico revalidado: profundidade/ciclo, breadcrumb, metadados/tags, filtros, paginação, cópia lógica, concorrência, lixeira/restauração e matriz IDOR |
-| CLD-007 | P1 | 03 | Concluído | Compliance NEX-CON-15: idempotência de upload, auditoria de download, classificação e p50/p95/p99 consolidados |
+| CLD-007 | P1 | 03 | Concluído | Compliance NEX-CON-15/19A: idempotência, auditoria, classificação, falha controlada do provider, rate limits e p50/p95/p99 consolidados |
 | CLD-008 | P1 | 03 | Concluído | Compliance NEX-CON-17: revisão corrente explícita, autoria/origem, comentário, idempotência, IDOR, download histórico, eventos e QA responsivo |
 | CLD-009 | P1 | 03 | Concluído | Compliance NEX-CON-18: feed sequencial, cursor opaco tenant/user/client, estados, conflito persistido, checksum, confirmação, rate limit e matriz multi-tenant |
 | CLD-010 | P2 | futura | Refinar | Cliente offline com fila local durável, watcher nativo, multipart/resumable e worker de retry/DLQ |
 | CLD-011 | P2 | contínua | Refinar | Definir retenção/compactação do feed, inventário físico reverso e reparo supervisionado com métricas reais |
 | CLD-012 | P1 | 05/08 | Refinar | Ativar principals de projeto/workspace/organização somente após contratos oficiais de membership e tenant policy |
 | CLD-013 | P2 | futura | Refinar | Guest principal e compartilhamento externo com NEXACT ID, token hash, expiração curta, revogação, rate limit e revisão DPO |
+| CLD-014 | P2 | contínua | Refinar | Validar timeout, circuit breaker e chaos tests do provider com SLO/telemetria corporativos; preservar idempotência e compensação |
 | PRJ-001 | P1 | 05 | Refinar | Projetos, membros, estados e histórico dentro do workspace |
 | TEC-001 | P1 | 06 | Refinar | Semântica de comentário, revisão e aprovação técnica |
 | TEC-002 | P1 | 06 | Refinar | Evidência/versionamento e vínculo conversa–artefato–decisão |
@@ -165,6 +166,7 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | PERF-004 | P2 | 02 | Arquivado | Duplicado de PERF-001/COM-006; decisão de índice permanece em COM-015 |
 | DEBT-001 | P2 | contínua | Refinar | Budget de manutenção, dependências e remoção de flags |
 | DEBT-002 | P2 | contínua | Refinar | Dashboard de dívida com owner, custo e prazo |
+| DEBT-003 | P2 | contínua | Refinar | Extrair catálogo, histórico e modais de `CloudPage` em componentes testáveis sem alterar contratos ou UX |
 
 ## Changelog
 
@@ -188,3 +190,4 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 - 2.6.0 — Revisão integral NEX-CON-17: revision IDs, atomicidade, histórico paginado, idempotência, restauração não destrutiva, matriz IDOR e interface de conflito consolidados.
 - 2.7.0 — Revisão integral NEX-CON-18: protocolo incremental, cursor opaco, estados, conflito persistido, checksum, confirmação, reconciliação segura e QA multi-tenant consolidados.
 - 2.8.0 — Revisão integral NEX-CON-19: autorização central, capacidades, grupos, herança, deny, expiração/revogação, pesquisa/sync e matriz IDOR/cross-tenant consolidados.
+- 2.9.0 — NEX-CON-19A revalidado: inventário, provider 503 seguro, rate limits completos, fluxo integrado A/B/revogação, métricas por autorização/sync, acessibilidade e documentação até `0019`.

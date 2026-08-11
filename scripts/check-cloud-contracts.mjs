@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [service,repository,policy,integrity,provider,directDownload,schema,historyRoute,syncService,syncRepository,syncDomain,migration,authorization,authorizationRepository,accessMigration]=await Promise.all([
+const [service,repository,policy,integrity,provider,directDownload,schema,historyRoute,syncService,syncRepository,syncDomain,migration,authorization,authorizationRepository,accessMigration,cloudRateLimit,accessRoute]=await Promise.all([
   readFile("app/modules/cloud/application/cloud-service.ts","utf8"),
   readFile("app/modules/cloud/infrastructure/d1-cloud-repository.ts","utf8"),
   readFile("app/modules/cloud/application/upload-policy.ts","utf8"),
@@ -17,6 +17,8 @@ const [service,repository,policy,integrity,provider,directDownload,schema,histor
   readFile("app/modules/cloud/application/authorization-service.ts","utf8"),
   readFile("app/modules/cloud/infrastructure/d1-authorization-repository.ts","utf8"),
   readFile("drizzle/0019_lowly_greymalkin.sql","utf8"),
+  readFile("app/modules/cloud/api/rate-limit.ts","utf8"),
+  readFile("app/api/v1/cloud/access/route.ts","utf8"),
 ]);
 
 assert.match(policy,/MAX_FILE_BYTES=20\*1024\*1024/,"validated file limit must remain 20 MiB inside the 21 MiB multipart envelope");
@@ -25,6 +27,7 @@ assert.ok(service.includes("storage.delete(key).catch")&&repository.includes("us
 assert.ok(repository.includes("IDEMPOTENCY_CONFLICT")&&repository.includes("cloud_sync_operations")&&service.includes("claimUpload"),"uploads must preserve idempotency");
 assert.ok(repository.includes("cloud.file.downloaded")&&service.includes("recordDownloadAccess"),"Cloud downloads must be audited");
 assert.ok(provider.includes("bucket.head")&&provider.includes("customMetadata?.checksumSha256"),"provider integrity stat must expose size and checksum");
+assert.ok(provider.includes("CLOUD_PROVIDER_UNAVAILABLE")&&provider.includes("temporarily unavailable")&&!provider.includes("storageKey"),"provider failures must be controlled without exposing physical keys");
 assert.ok(service.includes("Stored object failed post-upload integrity verification")&&service.includes("persisted.checksumSha256"),"uploads must verify provider size and checksum before metadata commit");
 assert.ok(directDownload.includes('"cache-control":"private, no-store"')&&directDownload.includes('"x-content-type-options":"nosniff"'),"direct downloads must remain private and hardened");
 assert.ok(/MAX_CLOUD_FOLDER_DEPTH\s*=\s*12/.test(service)&&repository.includes("CLOUD_FOLDER_CYCLE")&&repository.includes("WITH RECURSIVE"),"logical hierarchy must preserve bounded depth and cycle protection");
@@ -44,4 +47,5 @@ assert.ok(authorization.includes('reason: "owner"')&&authorization.includes('"ex
 assert.ok(authorizationRepository.includes("group_memberships")&&authorizationRepository.includes("WITH RECURSIVE ancestors")&&authorizationRepository.includes("revoked_at IS NULL"),"user/group grants, inheritance and immediate revocation must remain dynamic");
 assert.ok(service.includes('"VIEW_HISTORY"')&&service.includes('"CREATE_VERSION"')&&service.includes('"RESTORE"')&&service.includes('"DOWNLOAD"'),"version and download operations must check separate capabilities");
 assert.ok(accessMigration.includes("effect")&&accessMigration.includes("inherit")&&accessMigration.includes("revoked_by_user_id")&&schema.includes("idx_cloud_shares_creator_active"),"ACL schema and indexes must remain versioned");
+assert.ok(cloudRateLimit.includes("cloud.access.mutation")&&cloudRateLimit.includes("cloud.access.read")&&cloudRateLimit.includes("cloud.download")&&cloudRateLimit.includes("cloud.version.content")&&cloudRateLimit.includes("cloud.integrity")&&accessRoute.includes("limitCloudAccess"),"access, download, version content and reconciliation must remain rate-limited");
 console.log("Cloud contracts: storage, versions, sync, authorization precedence, inherited grants, group access, revocation, audit and private download OK");

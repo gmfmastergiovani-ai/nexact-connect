@@ -343,4 +343,4 @@ Escala: probabilidade P (1–5), impacto I (1–5), score P×I. 15–25 crítico
 ## Changelog
 
 - 1.0.0 — Baseline arquitetural inicial de segurança e privacidade.
-
+- 1.1.0 — Fase 03 consolidada: autorização Cloud central deny-by-default, capacidades por papel, herança calculada, deny explícito, revogação/expiração por requisição, downloads mediados, rate limits por operação e matriz IDOR/cross-tenant.
