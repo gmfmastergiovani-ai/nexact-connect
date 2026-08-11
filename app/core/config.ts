@@ -7,6 +7,7 @@ export interface AppConfig {
   environment: AppEnvironment;
   logLevel: LogLevel;
   cloud: { defaultQuotaBytes: number };
+  communities: { creationEnabled: boolean; maxOwnedPerUser: number };
   nexactId: {
     issuer: string;
     audience: string;
@@ -70,6 +71,10 @@ export function loadConfig(
   }
   const defaultQuotaBytes = Number(source.NEXACT_CLOUD_DEFAULT_QUOTA_BYTES ?? String(1024 * 1024 * 1024));
   if (!Number.isSafeInteger(defaultQuotaBytes) || defaultQuotaBytes < 20 * 1024 * 1024) throw new Error("NEXACT_CLOUD_DEFAULT_QUOTA_BYTES must be an integer of at least 20 MiB");
+  const maxOwnedCommunities = Number(source.NEXACT_COMMUNITIES_MAX_OWNED ?? "10");
+  if (!Number.isInteger(maxOwnedCommunities) || maxOwnedCommunities < 1 || maxOwnedCommunities > 100) {
+    throw new Error("NEXACT_COMMUNITIES_MAX_OWNED must be an integer between 1 and 100");
+  }
 
   return Object.freeze({
     appName: source.NEXACT_APP_NAME ?? "nexact-connect",
@@ -77,6 +82,10 @@ export function loadConfig(
     environment: environment as AppEnvironment,
     logLevel: logLevel as LogLevel,
     cloud: { defaultQuotaBytes },
+    communities: {
+      creationEnabled: source.NEXACT_COMMUNITIES_CREATION_ENABLED !== "false",
+      maxOwnedPerUser: maxOwnedCommunities,
+    },
     nexactId: {
       issuer: issuerUrl.href.replace(/\/$/, ""),
       audience: source.NEXACT_ID_AUDIENCE ?? "nexact-connect",

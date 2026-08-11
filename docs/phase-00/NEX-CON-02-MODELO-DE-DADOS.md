@@ -73,15 +73,15 @@ Todas as entidades persistentes possuem `id`, `created_at` e, quando mutáveis, 
 | `project_links` | Relações com artefatos externos | project, provider, external_type/id, metadata |
 | `project_milestones` | Marcos de alto nível | project, título, due_at, status |
 
-### Comunidades — 5
+### Comunidades — 1 implementada + 4 planejadas
 
 | Entidade | Propósito | Campos/relações essenciais |
 |---|---|---|
-| `communities` | Espaço comunitário | workspace opcional, nome, visibility, status |
-| `community_categories` | Taxonomia hierárquica | community, parent opcional, nome, position |
-| `community_memberships` | Participação | community/user, status, joined_at |
-| `community_moderators` | Escopo de moderação | community/membership, scope, expires_at |
-| `moderation_actions` | Decisão de moderação | community, actor, target, action, reason, status |
+| `communities` | Espaço temático independente | UUID, owner/contexto confiável, tenant opcional, nome normalizado, slug único, descrição, categoria mínima, idioma, visibility, lifecycle, trust status, refs Cloud, regras, metadata, version/timestamps |
+| `community_categories` | Taxonomia hierárquica planejada para NEX-CON-23 | parent opcional, slug, nomes localizados, status, position |
+| `community_memberships` | Participação planejada para NEX-CON-21 | community/user, role/capabilities, status, joined_at |
+| `community_moderators` | Escopo de moderação planejado para NEX-CON-21 | community/membership, scope, expires_at |
+| `moderation_actions` | Decisão de moderação planejada para NEX-CON-21 | community, actor, target, action, reason, status |
 
 ### Conversas e mensagens — 9
 

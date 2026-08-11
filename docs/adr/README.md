@@ -26,5 +26,6 @@
 | [ADR-0022](ADR-0022-VERSOES-IMUTAVEIS-CLOUD.md) | Versões imutáveis e restauração não destrutiva | Aceita |
 | [ADR-0023](ADR-0023-SYNC-IDEMPOTENTE-E-RECONCILIACAO.md) | Sync idempotente, conflitos e reconciliação | Aceita |
 | [ADR-0024](ADR-0024-ACL-NO-ARQUIVO-LOGICO.md) | ACL e compartilhamentos no arquivo lógico | Aceita |
+| [ADR-0025](ADR-0025-COMUNIDADE-DOMINIO-TEMATICO.md) | Comunidade como domínio temático independente | Aceita |
 
 ADRs são imutáveis após aceitos. Uma decisão substituída recebe novo ADR e referência explícita ao anterior.

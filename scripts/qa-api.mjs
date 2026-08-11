@@ -4,7 +4,7 @@ const sha256 = async value => Array.from(new Uint8Array(await crypto.subtle.dige
 
 const base = process.env.NEXACT_BASE_URL ?? "http://localhost:3000";
 const timings = new Map();
-const metricBucket = (path) => path.includes("/cloud/access") || path.includes("/cloud/shares") || path.includes("/cloud/shared") ? "authorization" : path.includes("/cloud/sync") ? "sync" : path.includes("/search") ? "search" : path.includes("/messages") || path.includes("/conversations") ? "messages" : path.includes("/groups") ? "groups" : path.includes("/files") ? "files" : path.includes("/notifications") ? "notifications" : path.includes("/health") || path.includes("/ready") ? "health" : path.includes("/auth/") || path.includes("/me/") || path.includes("/users") ? "identity" : "projects";
+const metricBucket = (path) => path.includes("/cloud/access") || path.includes("/cloud/shares") || path.includes("/cloud/shared") ? "authorization" : path.includes("/cloud/sync") ? "sync" : path.includes("/search") ? "search" : path.includes("/messages") || path.includes("/conversations") ? "messages" : path.includes("/communities") ? "communities" : path.includes("/groups") ? "groups" : path.includes("/files") ? "files" : path.includes("/notifications") ? "notifications" : path.includes("/health") || path.includes("/ready") ? "health" : path.includes("/auth/") || path.includes("/me/") || path.includes("/users") ? "identity" : "projects";
 const makeClient = (subject, name, email) => {
   let cookie = "";
   async function call(path, init = {}) {
@@ -206,6 +206,34 @@ assert.equal((await outsider.raw(`/api/v1/projects/${project.project.id}`)).resp
 const profile = await alice.call("/api/v1/me/profile");
 assert.ok(profile.profile);
 
+const privateCommunity = await alice.call("/api/v1/communities", { method: "POST", body: JSON.stringify({ name: `Estruturas QA ${suffix}`, description: `Privada ${suffix}`, categoryId: "engineering", language: "pt-BR", visibility: "private", ownerUserId: bobSession.session.userId, tenantId: "forged-tenant", official: true, verified: true, trustStatus: "official", platformManaged: true }) });
+assert.equal(privateCommunity.community.ownerUserId, aliceSession.session.userId);
+assert.equal(privateCommunity.community.visibility, "private");
+assert.equal(privateCommunity.community.trustStatus, "normal");
+assert.equal(privateCommunity.community.platformManaged, false);
+assert.equal(privateCommunity.community.contextId, aliceSession.session.userId);
+assert.equal(privateCommunity.community.tenantId, null);
+assert.equal((await bob.raw(`/api/v1/communities/${privateCommunity.community.id}`)).response.status, 404);
+assert.equal((await bob.raw(`/api/v1/communities/by-slug/${privateCommunity.community.slug}`)).response.status, 404);
+assert.equal((await bob.call("/api/v1/communities?scope=accessible&limit=50")).items.some(item=>item.id===privateCommunity.community.id), false);
+assert.equal((await bob.call(`/api/v1/search?q=Estruturas%20QA%20${suffix}&type=communities`)).items.some(item=>item.id===privateCommunity.community.id), false);
+assert.equal((await bob.raw(`/api/v1/communities/${privateCommunity.community.id}`, { method: "PATCH", body: JSON.stringify({ description: "IDOR", ownerUserId: bobSession.session.userId, tenantId: "forged" }) })).response.status, 404);
+assert.equal((await bob.raw(`/api/v1/communities/${privateCommunity.community.id}`, { method: "DELETE" })).response.status, 404);
+assert.equal((await alice.raw("/api/v1/communities", { method: "POST", body: JSON.stringify({ name: "NËXACT 0ficial", visibility: "public" }) })).response.status, 400);
+assert.equal((await alice.raw("/api/v1/communities", { method: "POST", body: JSON.stringify({ name: "Comunidade <script>alert(1)</script>", visibility: "public" }) })).response.status, 400);
+const publishedCommunity = await alice.call(`/api/v1/communities/${privateCommunity.community.id}`, { method: "PATCH", body: JSON.stringify({ visibility: "public", description: `Conhecimento aberto ${suffix}`, official: true, ownerId: bobSession.session.userId }) });
+assert.equal(publishedCommunity.community.visibility, "public");
+assert.equal(publishedCommunity.community.trustStatus, "normal");
+assert.equal((await bob.call(`/api/v1/communities/${privateCommunity.community.id}`)).community.id, privateCommunity.community.id);
+assert.equal((await bob.call(`/api/v1/communities/by-slug/${privateCommunity.community.slug}`)).community.id, privateCommunity.community.id);
+assert.ok((await bob.call(`/api/v1/search?q=Estruturas%20QA%20${suffix}&type=communities`)).items.some(item=>item.id===privateCommunity.community.id));
+assert.ok((await alice.call(`/api/v1/communities/${privateCommunity.community.id}/settings`)).capabilities.includes("community.manage"));
+const archivedCommunity = await alice.call(`/api/v1/communities/${privateCommunity.community.id}`, { method: "DELETE" });
+assert.equal(archivedCommunity.community.lifecycleStatus, "archived");
+assert.equal((await bob.raw(`/api/v1/communities/${privateCommunity.community.id}`)).response.status, 404);
+assert.equal((await bob.call(`/api/v1/search?q=Estruturas%20QA%20${suffix}&type=communities`)).items.some(item=>item.id===privateCommunity.community.id), false);
+assert.ok((await alice.call("/api/v1/communities?scope=mine&limit=50")).items.some(item=>item.id===privateCommunity.community.id&&item.lifecycleStatus==="archived"));
+
 const groupCreated = await alice.call("/api/v1/groups", { method: "POST", body: JSON.stringify({ name: `Grupo QA ${suffix}`, description: "Teste de isolamento", privacy: "private" }) });
 const groupId = groupCreated.group.id;
 const groupConversationId = groupCreated.group.conversationId;
@@ -353,5 +381,5 @@ const performanceSummary = Object.fromEntries([...timings].map(([name, samples])
   assert.ok(p95 < budget, `${name} p95 ${Math.round(p95)}ms exceeded ${budget}ms`);
   return [name, { requests: samples.length, p50Ms: Math.round(p50), p95Ms: Math.round(p95), p99Ms: Math.round(p99), budgetMs: budget }];
 }));
-console.log(`API QA: identity, DMs, groups, files, notifications, transversal search (${Math.round(searchDurationMs)}ms), pagination and critical isolation OK`);
+console.log(`API QA: identity, Communities privacy, DMs, groups, files, notifications, transversal search (${Math.round(searchDurationMs)}ms), pagination and critical isolation OK`);
 console.log(`API performance: ${JSON.stringify(performanceSummary)}`);

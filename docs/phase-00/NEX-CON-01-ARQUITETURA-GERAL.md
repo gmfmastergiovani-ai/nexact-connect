@@ -86,13 +86,17 @@ flowchart LR
 | Workspaces | Ciclo de vida, membros, papéis, políticas e limites |
 | Projetos | Projetos, participantes, estados, vínculos e histórico técnico |
 | Conversas | DMs, grupos, canais, mensagens, threads, reações e leitura |
-| Comunidades | Comunidades, categorias, membros e moderação |
+| Comunidades | Identidade temática, visibilidade, lifecycle e ownership; categorias, membros e moderação evoluem dentro da mesma fronteira |
 | Arquivos | Metadados, referências, versões e permissões contextuais; não binários |
 | Notificações | Preferências, eventos notificáveis, entrega e histórico |
 | Busca | Projeções indexáveis e consulta respeitando autorização |
 | IA | Solicitações, contexto autorizado, consumo e resultados |
 | Auditoria | Eventos de segurança e negócio imutáveis e consultáveis |
 | Administração | Configuração global, suporte controlado e feature flags |
+
+### Communities — decisão do NEX-CON-20
+
+Comunidade é um agregado temático independente de Grupo e Workspace. O módulo possui camadas Domain, Application, Infrastructure/Persistence, API, Events e UI. Identidade, rate limit, auditoria, eventos, Search e NEXACT Cloud são reutilizados por contratos compartilhados. UUID é a identidade interna; slug é apenas rota amigável. Toda consulta aplica audience policy antes de retornar ou indexar dados.
 
 ## 5. Serviços compartilhados
 
@@ -314,4 +318,3 @@ As decisões normativas estão em `docs/adr`: monólito modular, workspace como 
 ## Changelog
 
 - 1.0.0 — Arquitetura de referência inicial.
-

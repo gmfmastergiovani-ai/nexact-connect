@@ -33,10 +33,11 @@ test("server-renders the NEXACT Connect application shell", async () => {
 });
 
 test("server-renders product routes inside the shared shell", async () => {
-  const [projects, settings, conversations] = await Promise.all([
+  const [projects, settings, conversations, communities] = await Promise.all([
     request("/projects"),
     request("/settings"),
     request("/conversations"),
+    request("/communities"),
   ]);
   assert.equal(projects.status, 200);
   assert.match(await projects.text(), /Organização técnica/);
@@ -44,6 +45,26 @@ test("server-renders product routes inside the shared shell", async () => {
   assert.match(await settings.text(), /Experiência pessoal/);
   assert.equal(conversations.status, 200);
   assert.match(await conversations.text(), /Conversas privadas/);
+  assert.equal(communities.status, 200);
+  const communityHtml = await communities.text();
+  assert.match(communityHtml, /Rede profissional especializada/);
+  assert.match(communityHtml, /Minhas Comunidades/);
+  assert.match(communityHtml, /Privacidade por padrão/);
+});
+
+test("keeps Communities as an independent, private-by-default domain", async () => {
+  const [schema, repository, payload, migration] = await Promise.all([
+    readFile(new URL("../db/schema.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/modules/communities/infrastructure/d1-community-repository.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/modules/communities/api/community-payload.ts", import.meta.url), "utf8"),
+    readFile(new URL("../drizzle/0020_sleepy_eternity.sql", import.meta.url), "utf8"),
+  ]);
+  assert.match(schema, /export const communities = sqliteTable/);
+  assert.match(repository, /trustStatus: "normal"/);
+  assert.match(repository, /ne\(communities\.visibility, "private"\)/);
+  assert.doesNotMatch(payload, /ownerUserId:|tenantId:|trustStatus:/);
+  assert.match(migration, /CREATE TABLE `communities`/);
+  assert.match(migration, /uq_communities_slug/);
 });
 
 test("exposes versioned health and readiness endpoints", async () => {

@@ -2,11 +2,11 @@
 
 ## Estado
 
-Fase recebida e registrada em 2026-08-11 sobre a baseline consolidada da Fase 03 (`NEX-CON-19A`). A implementação funcional ainda não foi iniciada.
+Fase iniciada em 2026-08-11 sobre a baseline consolidada da Fase 03 (`NEX-CON-19A`). O NEX-CON-20 está concluído tecnicamente; NEX-CON-21 é o próximo prompt.
 
 ## Sequência oficial
 
-1. NEX-CON-20 — Core de Comunidades
+1. ✅ NEX-CON-20 — Core de Comunidades
 2. NEX-CON-21 — Participantes, Papéis e Moderação
 3. NEX-CON-22 — Canais, Discussões e Conteúdo
 4. NEX-CON-23 — Descoberta, Categorias e Diretório
@@ -22,8 +22,13 @@ Fase recebida e registrada em 2026-08-11 sobre a baseline consolidada da Fase 03
 - A infraestrutura existente de mensagens, arquivos, notificações, pesquisa e autorização deverá ser reutilizada sem duplicação de motores.
 - Integração funcional profunda com NexactCAD, Marketplace, IA, feed social geral, vagas, monetização avançada e coautoria permanecem fora do escopo desta fase.
 
-## Integridade da entrada
+## Documentos
 
-O arquivo do Prompt Mestre recebido termina abruptamente no item 6 da seção “Fluxo obrigatório por prompt”. Por isso, o restante das instruções do mestre não pôde ser validado.
+- [NEX-CON-20 — Core de Comunidades](NEX-CON-20-CORE-DE-COMUNIDADES.md)
+- [Communities API](COMMUNITIES-API.md)
+- [Roadmap da Fase 04](ROADMAP.md)
+- [Painel Executivo](PAINEL-EXECUTIVO.md)
+- [Threat Model](../security/THREAT-MODEL-FASE-04.md)
+- [ADR-0025](../adr/ADR-0025-COMUNIDADE-DOMINIO-TEMATICO.md)
 
-Para cumprir a exigência de leitura integral antes de implementar, o próximo insumo necessário é o arquivo completo do Prompt Mestre ou o prompt integral `NEX-CON-20`.
+O Prompt Mestre originalmente recebido terminou no item 6 do fluxo obrigatório. O NEX-CON-20 integral foi recebido separadamente e executado; seu arquivo também termina após “prompts conclu”, sem comprometer requisitos funcionais ou o quality gate descritos anteriormente.

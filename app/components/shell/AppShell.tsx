@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, ChevronDown, CircleHelp, Cloud, Files, FolderKanban, Gauge, LayoutGrid, MessageCircle, Moon, Settings, ShieldCheck, Sparkles, Sun, UsersRound } from "lucide-react";
+import { Building2, ChevronDown, CircleHelp, Cloud, Files, FolderKanban, Gauge, Globe2, LayoutGrid, MessageCircle, Moon, Settings, ShieldCheck, Sparkles, Sun, UsersRound } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { api } from "@/app/lib/client-api";
 import { NotificationCenter } from "@/app/components/notifications/NotificationCenter";
@@ -12,10 +12,10 @@ const navigation = [
   { href: "/", label: "Dashboard", icon: Gauge },
   { href: "/projects", label: "Projetos", icon: FolderKanban },
   { href: "/conversations", label: "Conversas", icon: MessageCircle },
+  { href: "/communities", label: "Comunidades", icon: Globe2 },
   { href: "/groups", label: "Grupos", icon: UsersRound },
   { href: "/files", label: "Arquivos", icon: Files },
   { href: "/cloud", label: "NEXACT Cloud", icon: Cloud },
-  { href: "/communities", label: "Comunidades", icon: UsersRound },
   { href: "/companies", label: "Empresas", icon: Building2 },
   { href: "/settings", label: "Configurações", icon: Settings },
   { href: "/admin", label: "Administração", icon: ShieldCheck },

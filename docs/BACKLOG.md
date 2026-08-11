@@ -1,6 +1,6 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 2.9.0 · Data-base: 2026-08-10
+Versão: 3.0.0 · Data-base: 2026-08-11
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
@@ -96,7 +96,7 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | COM-012 | P1 | 02 | Bloqueado | Definir retenção e expurgo de notificações com DPO/LGPD |
 | COM-013 | P2 | 02 | Refinar | Implementar providers Web Push, mobile, desktop e e-mail conforme estratégia corporativa |
 | COM-005 | P2 | 02 | Concluído | Busca básica de mensagens limitada às conversas do participante |
-| COM-014 | P1 | 02 | Concluído | Pesquisa transversal com seis providers, autorização pré-ranking, filtros e paginação |
+| COM-014 | P1 | 02 | Concluído | Pesquisa transversal com sete providers, incluindo Communities, autorização pré-ranking, filtros e paginação |
 | COM-015 | P2 | 02 | Refinar | Evoluir relevância com stemming, tolerância a erros e sinônimos quando métricas justificarem |
 | COM-016 | P3 | futura | Refinar | Avaliar reações a mensagens após discovery de uso e moderação |
 | COM-007 | P1 | 02 | Concluído | Participantes, não lidas, recibos de leitura e indicador de digitação para DMs |
@@ -108,7 +108,12 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | UX-002 | P1 | 01 | Refinar | Jornada responsiva de login/onboarding/workspace |
 | UX-003 | P2 | 02 | Refinar | Estados offline/rede degradada e resolução de reenvio |
 | CMT-001 | P1 | 04 | Refinar | Política, ferramentas e appeals de moderação |
-| CMT-002 | P2 | 04 | Refinar | Comunidades, categorias, descoberta e métricas de saúde |
+| CMT-002 | P2 | 04 | Em andamento | Core e Search inicial concluídos; categorias administráveis, diretório e métricas de saúde avançadas seguem no NEX-CON-23 |
+| CMT-003 | P1 | 04 | Concluído | Core Communities: entidade, lifecycle, owner, policy, APIs, eventos, busca inicial e UX responsiva |
+| CMT-004 | P2 | 04 | Refinar | Transferência segura de ownership com aceite, step-up, auditoria e recuperação |
+| CMT-005 | P2 | 04 | Refinar | Ativar avatar/banner via NEXACT Cloud com processamento seguro e autorização contextual |
+| CMT-006 | P2 | 04 | Refinar | Teste de carga e p95 externo para criação/listagem/leitura/edição em escala representativa |
+| CMT-007 | P1 | 04 | Refinar | Catálogo institucional governado de nomes reservados e processo de verificação organizacional |
 
 ## Arquivos, projetos e contexto técnico
 
@@ -191,3 +196,4 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 - 2.7.0 — Revisão integral NEX-CON-18: protocolo incremental, cursor opaco, estados, conflito persistido, checksum, confirmação, reconciliação segura e QA multi-tenant consolidados.
 - 2.8.0 — Revisão integral NEX-CON-19: autorização central, capacidades, grupos, herança, deny, expiração/revogação, pesquisa/sync e matriz IDOR/cross-tenant consolidados.
 - 2.9.0 — NEX-CON-19A revalidado: inventário, provider 503 seguro, rate limits completos, fluxo integrado A/B/revogação, métricas por autorização/sync, acessibilidade e documentação até `0019`.
+- 3.0.0 — NEX-CON-20: Core Communities, migration `0020`, política central, privacidade por UUID/slug/lista/Search, anti-impersonação, mass assignment e UI responsiva concluídos.

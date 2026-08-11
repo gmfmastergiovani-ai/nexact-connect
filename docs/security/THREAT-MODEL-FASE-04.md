@@ -1,0 +1,30 @@
+# Threat Model — Fase 04 Communities
+
+Baseline inicial do NEX-CON-20, atualizada em 2026-08-11.
+
+## Ativos e fronteiras
+
+Ativos: identidade temática, ownership, visibilidade, conteúdo descritivo, slug, trust status, eventos e auditoria. Fronteiras: cliente não confiável → API autenticada → policy/service → D1; Search recebe somente resultados previamente autorizados; imagens futuras usam NEXACT Cloud.
+
+## Ameaças e controles
+
+| Ameaça | Impacto | Controle verificável | Estado |
+|---|---|---|---|
+| IDOR/BOLA por UUID ou slug | P0 | query de audiência central, `404` uniforme, teste A/B | Mitigada no Core |
+| Vazamento em lista/Search | P0 | `private` excluída antes do ranking; owner explicitamente escopado | Mitigada no Core |
+| Mass assignment de owner/tenant/official | P0/P1 | DTO allowlist; valores sensíveis derivados/forçados no servidor | Mitigada no Core |
+| Impersonação NEXACT | P1 | NFKD, redução de diacríticos/leet trivial e catálogo reservado | Mitigada; governança ampliará catálogo |
+| XSS armazenado | P1 | limite, NFKC, rejeição de conteúdo ativo e escaping do React | Mitigada no Core |
+| Slug traversal/enumeração | P1 | geração server-side, gramática restrita, UUID separado | Mitigada no Core |
+| Spam de criação/edição | P1 | feature flag, quota configurável e rate limits por operação | Mitigada inicialmente |
+| Cross-tenant manipulation | P0 | contexto `user`/owner derivado; tenant ausente não é controlável pelo cliente | Mitigada no Core |
+| Abuso administrativo | P1 | trust status indisponível em APIs públicas; tentativas relevantes auditadas | Mitigada no Core |
+
+## Teste crítico
+
+Para Comunidade `private` criada pelo usuário A, o usuário B recebe indisponibilidade por UUID e slug, não a recebe em listagem e não a recebe no provider Search. Conhecer o identificador não altera a decisão. Qualquer regressão é P0 e bloqueia publicação.
+
+## Riscos residuais
+
+Memberships, denúncias, papéis e moderação serão modelados no NEX-CON-21. Catálogo institucional de nomes reservados e processo comercial de verificação exigem governança futura. Malware scanning, KMS, backup/PITR, retenção/DPO e observabilidade corporativa permanecem condicionantes externas já registradas.
+
