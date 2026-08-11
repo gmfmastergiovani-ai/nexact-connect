@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+.directory-page > .filter-tabs button {
+  min-height: 40px;
+}
+
 :root {
   --navy-950: #071a2d;
   --navy-900: #0b2239;
