@@ -11,9 +11,12 @@ const descriptor: Record<DomainEvent["type"], { category: NotificationCategory; 
   GroupMemberRemoved: { category:"administrative", title:(a)=>`${a} removeu um participante`, summary:"A composição do grupo foi atualizada.", priority:"high" },
   FileShared: { category:"files", title:(a)=>`${a} compartilhou um arquivo`, summary:"Novo arquivo disponível em um contexto autorizado.", priority:"normal" },
   FileRemoved: { category:"files", title:(a)=>`${a} removeu um arquivo`, summary:"Um arquivo deixou de estar disponível.", priority:"low" },
+  AccessGranted: { category:"files", title:(a)=>`${a} compartilhou um recurso`, summary:"Um arquivo ou pasta foi disponibilizado no NEXACT Cloud.", priority:"normal" },
+  AccessChanged: { category:"administrative", title:(a)=>`${a} alterou uma permissão`, summary:"Seu nível de acesso no NEXACT Cloud foi atualizado.", priority:"high" },
+  AccessRevoked: { category:"administrative", title:(a)=>`${a} revogou um acesso`, summary:"Um recurso deixou de estar disponível no NEXACT Cloud.", priority:"high" },
 };
 
-const href = (event: DomainEvent) => event.contextType === "conversation" ? `/conversations?context=${event.contextId}` : event.contextType === "group" ? `/groups?context=${event.contextId}` : event.contextType === "project" ? `/projects?context=${event.contextId}` : "/settings";
+const href = (event: DomainEvent) => event.type.startsWith("Access") ? "/cloud?shared=with_me" : event.contextType === "conversation" ? `/conversations?context=${event.contextId}` : event.contextType === "group" ? `/groups?context=${event.contextId}` : event.contextType === "project" ? `/projects?context=${event.contextId}` : "/settings";
 
 export class NotificationService implements EventPublisherPort {
   constructor(private readonly repository: NotificationRepositoryPort, private readonly provider: NotificationDeliveryProvider) {}

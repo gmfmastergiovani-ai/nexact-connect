@@ -27,7 +27,11 @@ Todos os contratos exigem sessão NEXACT, passam pelo perímetro HTTP comum e re
 | `POST /api/v1/cloud/sync/confirm` | confirmar aplicação local | cursor, revisão e checksum ainda correntes |
 | `GET /api/v1/cloud/sync/conflicts/:id` | consultar conflito | 404 uniforme e escopo da sessão |
 | `POST /api/v1/cloud/integrity` | reconciliação | `head/stat`, tamanho e checksum |
-| `GET/POST /api/v1/cloud/files/:id/shares` | ACL | proprietário, validade e permissão |
+| `GET/POST /api/v1/cloud/files/:id/shares` | alias compatível de ACL de arquivo | capacidade `MANAGE_ACCESS`, principal e validade |
+| `GET/POST /api/v1/cloud/folders/:id/shares` | ACL de pasta | papel, efeito, herança e expiração |
+| `GET/POST /api/v1/cloud/access` | listar grants do recurso/criar grant | autorização central e payload allowlisted |
+| `PATCH/DELETE /api/v1/cloud/access/grants/:id` | alterar/revogar grant | `MANAGE_ACCESS`, 404 uniforme e auditoria |
+| `GET /api/v1/cloud/shared?direction=with_me|by_me` | alias compatível de itens compartilhados | grants ativos e membership dinâmica |
 
 Parâmetros do catálogo: `folderId`, `q`, `trash`, `extension`, `type`, `owner`, `tag`, `from`, `to`, `sort`, `direction`, `limit` e `cursor`. `sort` aceita `name`, `createdAt`, `updatedAt`, `size` ou `type`.
 
@@ -38,3 +42,9 @@ O upload atual é proxy. O contrato do provider permite evoluir para acesso temp
 `versionNumber` é amigável; `revisionId` é o token técnico de concorrência. Criação e restauração exigem a revisão observada, nunca autoria/checksum fornecidos pelo cliente. Conflito responde `CLOUD_VERSION_CONFLICT` 409 com `currentRevisionId`, `currentVersionId` e `contentVersionNumber`. Conteúdo idêntico responde `CLOUD_REDUNDANT_VERSION` 409.
 
 O protocolo completo, semântica de cursor, estados, retries e catálogo de erros está em [SYNC-PROTOCOL.md](SYNC-PROTOCOL.md).
+
+### Contrato de autorização
+
+`viewer`, `contributor`, `editor` e `manager` mapeiam para capacidades explícitas. Grants aceitam `principalType` `user` ou `group`, `effect` `allow`/`deny`, `inherit` e `expiresAt`. Tipos `organization`, `project` e `workspace` estão reservados e respondem `422` até a integração oficial. Campos como owner, tenant, autor, status e origem são ignorados/rejeitados pelo contrato e derivados no servidor.
+
+Recursos privados desconhecidos ou inacessíveis retornam 404. Revogação/expiração é observada na requisição seguinte por download, histórico, versões, sync, catálogo e pesquisa.

@@ -19,5 +19,137 @@ export function databaseSearchProviders(db:D1Database):SearchProvider[] { return
   new DatabaseSearchProvider("messages",db,`SELECT m.id,u.display_name title,substr(m.body,1,180) summary,COALESCE(g.name,'Conversa privada') context,m.created_at date,${score("m.body")} score,'/conversations?context='||m.conversation_id||'&message='||m.id href FROM messages m JOIN conversations c ON c.id=m.conversation_id AND c.status='active' JOIN conversation_participants cp ON cp.conversation_id=m.conversation_id AND cp.user_id=? AND cp.archived_at IS NULL JOIN user_profiles u ON u.id=m.sender_user_id LEFT JOIN groups g ON g.conversation_id=m.conversation_id WHERE m.deleted_at IS NULL AND lower(m.body) LIKE lower(?) AND (? IS NULL OR m.created_at>=?) ORDER BY score DESC,date DESC LIMIT 50`,q=>values(q,1,1)),
   new DatabaseSearchProvider("groups",db,`SELECT g.id,g.name title,substr(g.description,1,180) summary,'Grupos' context,g.updated_at date,${score("g.name")} score,'/groups?context='||g.id href FROM groups g JOIN group_memberships gm ON gm.group_id=g.id AND gm.user_id=? AND gm.status='active' WHERE g.status='active' AND (lower(g.name) LIKE lower(?) OR lower(g.description) LIKE lower(?)) AND (? IS NULL OR g.updated_at>=?) ORDER BY score DESC,date DESC LIMIT 50`,q=>values(q,1,2)),
   new DatabaseSearchProvider("projects",db,`SELECT p.id,p.name title,substr(p.description,1,180) summary,'Projetos' context,p.updated_at date,${score("p.name")} score,'/projects?context='||p.id href FROM projects p LEFT JOIN project_memberships pm ON pm.project_id=p.id AND pm.user_id=? AND pm.status='active' WHERE p.status='active' AND (p.owner_user_id=? OR pm.user_id IS NOT NULL) AND (lower(p.name) LIKE lower(?) OR lower(p.description) LIKE lower(?)) AND (? IS NULL OR p.updated_at>=?) ORDER BY score DESC,date DESC LIMIT 50`,q=>values(q,2,2)),
-  new DatabaseSearchProvider("files",db,`SELECT DISTINCT lf.id,lf.display_name title,upper(lf.extension)||' · '||u.display_name summary,fl.context_type context,lf.created_at date,${score("lf.display_name")} score,CASE fl.context_type WHEN 'group' THEN '/groups?context='||fl.context_id WHEN 'conversation' THEN '/conversations?context='||fl.context_id ELSE '/projects?context='||fl.context_id END href FROM logical_files lf JOIN user_profiles u ON u.id=lf.owner_user_id JOIN file_links fl ON fl.file_id=lf.id AND fl.deleted_at IS NULL WHERE lf.status='active' AND ((fl.context_type='conversation' AND EXISTS(SELECT 1 FROM conversation_participants cp JOIN conversations c ON c.id=cp.conversation_id WHERE cp.conversation_id=fl.context_id AND cp.user_id=? AND cp.archived_at IS NULL AND c.status='active')) OR (fl.context_type='group' AND EXISTS(SELECT 1 FROM group_memberships gm JOIN groups g ON g.id=gm.group_id WHERE gm.group_id=fl.context_id AND gm.user_id=? AND gm.status='active' AND g.status='active')) OR (fl.context_type='project' AND EXISTS(SELECT 1 FROM project_memberships pm JOIN projects p ON p.id=pm.project_id WHERE pm.project_id=fl.context_id AND pm.user_id=? AND pm.status='active' AND p.status='active'))) AND (lower(lf.display_name) LIKE lower(?) OR lower(lf.extension) LIKE lower(?) OR lower(lf.mime_type) LIKE lower(?)) AND (? IS NULL OR lf.created_at>=?) ORDER BY score DESC,date DESC LIMIT 50`,q=>values(q,3,3)),
+  new DatabaseSearchProvider("files",db,`
+    WITH RECURSIVE folder_tree(file_id, folder_id) AS (
+      SELECT id, folder_id FROM logical_files WHERE folder_id IS NOT NULL
+      UNION ALL
+      SELECT tree.file_id, folder.parent_folder_id
+      FROM folder_tree tree
+      JOIN cloud_folders folder ON folder.id=tree.folder_id
+      WHERE folder.parent_folder_id IS NOT NULL
+    )
+    SELECT DISTINCT
+      lf.id,
+      lf.display_name title,
+      upper(lf.extension)||' · '||u.display_name summary,
+      COALESCE(fl.context_type,'NEXACT Cloud') context,
+      lf.created_at date,
+      ${score("lf.display_name")} score,
+      CASE fl.context_type
+        WHEN 'group' THEN '/groups?context='||fl.context_id
+        WHEN 'conversation' THEN '/conversations?context='||fl.context_id
+        WHEN 'project' THEN '/projects?context='||fl.context_id
+        ELSE '/cloud?file='||lf.id
+      END href
+    FROM logical_files lf
+    JOIN user_profiles u ON u.id=lf.owner_user_id
+    LEFT JOIN file_links fl ON fl.file_id=lf.id AND fl.deleted_at IS NULL
+    WHERE lf.status='active'
+      AND (
+        lf.owner_user_id=?
+        OR (
+          EXISTS (
+            SELECT 1 FROM cloud_shares allow_grant
+            WHERE allow_grant.cloud_space_id=lf.cloud_space_id
+              AND allow_grant.effect='allow'
+              AND allow_grant.status='active'
+              AND allow_grant.revoked_at IS NULL
+              AND (allow_grant.expires_at IS NULL OR julianday(allow_grant.expires_at)>julianday('now'))
+              AND (
+                (allow_grant.resource_type='file' AND allow_grant.resource_id=lf.id)
+                OR (
+                  allow_grant.resource_type='folder'
+                  AND allow_grant.inherit=1
+                  AND allow_grant.resource_id IN (
+                    SELECT folder_id FROM folder_tree WHERE file_id=lf.id
+                  )
+                )
+              )
+              AND (
+                (allow_grant.grantee_type='user' AND allow_grant.grantee_id=?)
+                OR (
+                  allow_grant.grantee_type='group'
+                  AND EXISTS (
+                    SELECT 1 FROM group_memberships gm
+                    WHERE gm.group_id=allow_grant.grantee_id
+                      AND gm.user_id=?
+                      AND gm.status='active'
+                  )
+                )
+              )
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM cloud_shares deny_grant
+            WHERE deny_grant.cloud_space_id=lf.cloud_space_id
+              AND deny_grant.effect='deny'
+              AND deny_grant.status='active'
+              AND deny_grant.revoked_at IS NULL
+              AND (deny_grant.expires_at IS NULL OR julianday(deny_grant.expires_at)>julianday('now'))
+              AND (
+                (deny_grant.resource_type='file' AND deny_grant.resource_id=lf.id)
+                OR (
+                  deny_grant.resource_type='folder'
+                  AND deny_grant.inherit=1
+                  AND deny_grant.resource_id IN (
+                    SELECT folder_id FROM folder_tree WHERE file_id=lf.id
+                  )
+                )
+              )
+              AND (
+                (deny_grant.grantee_type='user' AND deny_grant.grantee_id=?)
+                OR (
+                  deny_grant.grantee_type='group'
+                  AND EXISTS (
+                    SELECT 1 FROM group_memberships gm
+                    WHERE gm.group_id=deny_grant.grantee_id
+                      AND gm.user_id=?
+                      AND gm.status='active'
+                  )
+                )
+              )
+          )
+        )
+        OR (
+          fl.context_type='conversation'
+          AND EXISTS (
+            SELECT 1 FROM conversation_participants cp
+            JOIN conversations c ON c.id=cp.conversation_id
+            WHERE cp.conversation_id=fl.context_id
+              AND cp.user_id=?
+              AND cp.archived_at IS NULL
+              AND c.status='active'
+          )
+        )
+        OR (
+          fl.context_type='group'
+          AND EXISTS (
+            SELECT 1 FROM group_memberships gm
+            JOIN groups g ON g.id=gm.group_id
+            WHERE gm.group_id=fl.context_id
+              AND gm.user_id=?
+              AND gm.status='active'
+              AND g.status='active'
+          )
+        )
+        OR (
+          fl.context_type='project'
+          AND EXISTS (
+            SELECT 1 FROM project_memberships pm
+            JOIN projects p ON p.id=pm.project_id
+            WHERE pm.project_id=fl.context_id
+              AND pm.user_id=?
+              AND pm.status='active'
+              AND p.status='active'
+          )
+        )
+      )
+      AND (
+        lower(lf.display_name) LIKE lower(?)
+        OR lower(lf.extension) LIKE lower(?)
+        OR lower(lf.mime_type) LIKE lower(?)
+      )
+      AND (? IS NULL OR lf.created_at>=?)
+    ORDER BY score DESC,date DESC
+    LIMIT 50
+  `,q=>values(q,8,3)),
 ]; }

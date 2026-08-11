@@ -12,7 +12,13 @@ Data: 2026-08-10 · Estado: consolidado
 | retry duplicado | chave idempotente por espaço/cliente | replay testado |
 | retry duplicado de upload | `Idempotency-Key` + checksum; conflito para conteúdo diferente | Cloud e Connect Files |
 | divergência D1–R2 | `stat`, tamanho/checksum e registro degradado | integrity API |
-| escalada por share | ACL lógica, permissão, validade e revogação | matriz view/download/revoke |
+| escalada por share | autorização central por capacidade, validade e revogação | matriz viewer/contributor/editor/manager |
+| allow herdado vence exceção sensível | deny explícito precede allow direto, de grupo ou herdado | teste deny no arquivo sob pasta compartilhada |
+| acesso residual após saída de grupo | membership consultada dinamicamente em cada decisão | teste join → allow → leave → deny |
+| grant expirado ainda pesquisável/sincronizável | expiração avaliada em autorização, catálogo, pesquisa e sync | teste antes/depois de `expiresAt` |
+| mass assignment de owner/tenant/grantedBy | payload allowlisted e contexto derivado da sessão/recurso | teste cross-tenant e campos sensíveis |
+| IDOR/BOLA de grant | grant resolve recurso e exige `MANAGE_ACCESS`; 404 uniforme | patch/delete por terceiro |
+| enumeração por breadcrumb ou pesquisa | breadcrumb compartilhado mínimo e autorização antes do ranking | QA de catálogo/pesquisa |
 | vazamento de chave física | download mediado e provider encapsulado | CloudService/ports |
 | abuso de upload | limite 20 MiB/21 MiB, quota e rate perimeter | request integrity/Cloud quota |
 | path traversal e nomes hostis | normalização Unicode, nome lógico sem chave física derivada do usuário | QA de nomes e arquitetura Cloud |

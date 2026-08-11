@@ -1,6 +1,7 @@
 export type DomainEventType =
   | "MessageCreated" | "GroupCreated" | "GroupInviteCreated" | "GroupMemberAdded"
-  | "GroupRoleChanged" | "GroupMemberRemoved" | "FileShared" | "FileRemoved";
+  | "GroupRoleChanged" | "GroupMemberRemoved" | "FileShared" | "FileRemoved"
+  | "AccessGranted" | "AccessChanged" | "AccessRevoked";
 
 export interface DomainEvent {
   id: string;

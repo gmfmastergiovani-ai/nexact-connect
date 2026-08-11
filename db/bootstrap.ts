@@ -21,6 +21,11 @@ async function initialize(connection: D1Database): Promise<void> {
   for (const [name, definition] of [["cloud_space_id","TEXT"],["current_object_id","TEXT"],["current_version_id","TEXT"],["current_revision_id","TEXT"],["content_version_number","INTEGER DEFAULT 1 NOT NULL"],["version","INTEGER DEFAULT 1 NOT NULL"],["folder_id","TEXT"],["metadata_json","TEXT DEFAULT '{}' NOT NULL"],["trashed_at","TEXT"]] as const) {
     if (fileColumns.results.length > 0 && !fileColumns.results.some(column=>column.name===name)) await connection.prepare(`ALTER TABLE logical_files ADD ${name} ${definition}`).run();
   }
+  const shareColumns = await connection.prepare("PRAGMA table_info(cloud_shares)").all<{ name: string }>();
+  for (const [name, definition] of [["effect","TEXT DEFAULT 'allow' NOT NULL"],["inherit","INTEGER DEFAULT 1 NOT NULL"],["status","TEXT DEFAULT 'active' NOT NULL"],["source","TEXT DEFAULT 'direct' NOT NULL"],["revoked_by_user_id","TEXT"],["updated_at","TEXT DEFAULT '' NOT NULL"]] as const) {
+    if (shareColumns.results.length > 0 && !shareColumns.results.some(column=>column.name===name)) await connection.prepare(`ALTER TABLE cloud_shares ADD ${name} ${definition}`).run();
+  }
+  if (shareColumns.results.length > 0) await connection.prepare(`UPDATE cloud_shares SET updated_at=CASE WHEN updated_at='' THEN created_at ELSE updated_at END,status=CASE WHEN revoked_at IS NULL THEN status ELSE 'revoked' END,permission=CASE permission WHEN 'view' THEN 'viewer' WHEN 'download' THEN 'viewer' WHEN 'edit' THEN 'editor' WHEN 'manage' THEN 'manager' ELSE permission END`).run();
   await connection.batch([
     connection.prepare(`CREATE TABLE IF NOT EXISTS user_profiles (
       id TEXT PRIMARY KEY NOT NULL,
@@ -346,9 +351,10 @@ async function initialize(connection: D1Database): Promise<void> {
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_cloud_sync_conflicts_file ON cloud_sync_conflicts (file_id,created_at)`),
     connection.prepare(`CREATE TABLE IF NOT EXISTS cloud_integrity_checks (id TEXT PRIMARY KEY NOT NULL,cloud_space_id TEXT NOT NULL REFERENCES cloud_spaces(id) ON DELETE CASCADE,checked_objects INTEGER NOT NULL,missing_objects INTEGER NOT NULL,mismatched_objects INTEGER NOT NULL,status TEXT NOT NULL,details_json TEXT NOT NULL,created_by_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT,created_at TEXT NOT NULL)`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_cloud_integrity_space_created ON cloud_integrity_checks (cloud_space_id,created_at)`),
-    connection.prepare(`CREATE TABLE IF NOT EXISTS cloud_shares (id TEXT PRIMARY KEY NOT NULL,cloud_space_id TEXT NOT NULL REFERENCES cloud_spaces(id) ON DELETE CASCADE,resource_type TEXT NOT NULL,resource_id TEXT NOT NULL,grantee_type TEXT NOT NULL,grantee_id TEXT NOT NULL,permission TEXT NOT NULL,expires_at TEXT,revoked_at TEXT,created_by_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT,created_at TEXT NOT NULL)`),
-    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_cloud_shares_resource_active ON cloud_shares (cloud_space_id,resource_type,resource_id,revoked_at)`),
-    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_cloud_shares_grantee_active ON cloud_shares (grantee_type,grantee_id,revoked_at)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS cloud_shares (id TEXT PRIMARY KEY NOT NULL,cloud_space_id TEXT NOT NULL REFERENCES cloud_spaces(id) ON DELETE CASCADE,resource_type TEXT NOT NULL,resource_id TEXT NOT NULL,grantee_type TEXT NOT NULL,grantee_id TEXT NOT NULL,permission TEXT NOT NULL,effect TEXT DEFAULT 'allow' NOT NULL,inherit INTEGER DEFAULT 1 NOT NULL,status TEXT DEFAULT 'active' NOT NULL,source TEXT DEFAULT 'direct' NOT NULL,expires_at TEXT,revoked_at TEXT,revoked_by_user_id TEXT REFERENCES user_profiles(id) ON DELETE RESTRICT,created_by_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_cloud_shares_resource_active_v2 ON cloud_shares (cloud_space_id,resource_type,resource_id,status,revoked_at)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_cloud_shares_grantee_active_v2 ON cloud_shares (grantee_type,grantee_id,status,revoked_at)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_cloud_shares_creator_active ON cloud_shares (created_by_user_id,status,created_at)`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_logical_files_cloud_folder_status ON logical_files (cloud_space_id,folder_id,status,updated_at)`),
     connection.prepare(`CREATE TABLE IF NOT EXISTS file_links (
       id TEXT PRIMARY KEY NOT NULL, file_id TEXT NOT NULL REFERENCES logical_files(id) ON DELETE CASCADE,

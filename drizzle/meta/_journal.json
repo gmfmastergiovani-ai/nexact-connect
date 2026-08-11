@@ -134,6 +134,13 @@
       "when": 1786406976880,
       "tag": "0018_lame_havok",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1786411262838,
+      "tag": "0019_lowly_greymalkin",
+      "breakpoints": true
     }
   ]
 }
