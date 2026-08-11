@@ -6,7 +6,7 @@ const MAX_UPLOAD_BODY_BYTES = 21 * 1024 * 1024;
 
 function bodyLimit(request: Request): number {
   const { pathname } = new URL(request.url);
-  return request.method === "POST" && (pathname === "/api/v1/files" || pathname === "/api/v1/cloud/files")
+  return request.method === "POST" && (pathname === "/api/v1/files" || pathname === "/api/v1/cloud/files" || pathname === "/api/v1/cloud/sync/content")
     ? MAX_UPLOAD_BODY_BYTES
     : MAX_API_BODY_BYTES;
 }

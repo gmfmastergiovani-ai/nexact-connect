@@ -33,6 +33,7 @@ export interface CloudRepository {
   recordVersionConflict(spaceId:string,userId:string,fileId:string,expectedRevision:string,currentRevision:string|null,correlationId:string):Promise<void>;
   synchronizeFile(spaceId:string,userId:string,input:{clientId:string;idempotencyKey:string;operation:"rename"|"move"|"trash"|"restore";fileId:string;expectedVersion:number;name?:string;folderId?:string|null},correlationId:string):Promise<{file:CloudFile;replayed:boolean}>;
   listObjects(spaceId:string):Promise<CloudObject[]>;
+  reconciliationInventory(spaceId:string):Promise<{orphanObjectIds:string[];stuckOperationIds:string[]}>;
   recordIntegrity(spaceId:string,userId:string,result:{checkedObjects:number;missingObjects:number;mismatchedObjects:number;details:Array<{objectId:string;issue:string}>},correlationId:string):Promise<{id:string;status:string}>;
   createShare(spaceId:string,userId:string,fileId:string,input:{granteeUserId:string;permission:"view"|"download"|"edit"|"manage";expiresAt?:string|null},correlationId:string):Promise<Record<string,unknown>>;
   listShares(spaceId:string,fileId:string):Promise<Array<Record<string,unknown>>>;

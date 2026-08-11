@@ -173,6 +173,7 @@ export function CloudPage() {
 
   const usage = catalog ? Math.min(100, (catalog.space.usedBytes / catalog.space.quotaBytes) * 100) : 0;
   const items = (catalog?.folders.length ?? 0) + (catalog?.files.length ?? 0);
+  const syncLabel = conflict ? "Conflito" : busy ? "Enviando" : loading ? "Baixando" : error ? "Falha" : "Sincronizado";
   const editorTitle = editor?.kind === "create" ? "Criar nova pasta" : editor?.kind === "rename" ? "Renomear item" : editor?.kind === "tags" ? "Editar tags" : editor?.kind === "copy" ? "Criar cópia lógica" : "Compartilhar arquivo";
   const editorDefault = !editor || editor.kind === "create" || editor.kind === "share" ? "" : editor.kind === "copy" ? `Cópia de ${editor.item.displayName}` : editor.kind === "tags" ? editor.item.metadata.tags?.join(", ") ?? "" : "itemKind" in editor && editor.itemKind === "file" ? (editor.item as FileItem).displayName : (editor.item as FolderItem).name;
 
@@ -187,6 +188,8 @@ export function CloudPage() {
     {error ? <div className="cloud-feedback error" role="alert"><strong>Não foi possível concluir</strong><span>{error}</span><button onClick={() => void load()}>Tentar novamente</button></div> : null}
     {notice ? <div className="cloud-feedback success" role="status"><span>{notice}</span><button aria-label="Fechar aviso" onClick={() => setNotice(null)}>×</button></div> : null}
     {conflict ? <div className="cloud-feedback conflict" role="alert"><strong>Este arquivo foi atualizado</strong><span>A versão atual agora é {conflict.contentVersionNumber||"mais recente"}. Reabra o histórico antes de tentar novamente.</span><button onClick={() => {setConflict(null);setRestoreTarget(null);setSelected(null);void load();}}>Atualizar</button></div>:null}
+
+    <div className={`cloud-sync-indicator state-${syncLabel.toLowerCase()}`} role="status" aria-live="polite">{syncLabel}</div>
 
     <div className="cloud-toolbar">
       <nav className="cloud-breadcrumb" aria-label="Caminho da pasta"><button onClick={() => setFolderId(null)}>Meus arquivos</button>{catalog?.breadcrumb.map(folder => <span key={folder.id}>/ <button onClick={() => setFolderId(folder.id)}>{folder.name}</button></span>)}</nav>

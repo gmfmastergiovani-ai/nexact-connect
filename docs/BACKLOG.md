@@ -1,6 +1,6 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 2.4.0 · Data-base: 2026-08-10
+Versão: 2.7.0 · Data-base: 2026-08-10
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
@@ -122,6 +122,9 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | CLD-006 | P1 | 03 | Concluído | Catálogo hierárquico revalidado: profundidade/ciclo, breadcrumb, metadados/tags, filtros, paginação, cópia lógica, concorrência, lixeira/restauração e matriz IDOR |
 | CLD-007 | P1 | 03 | Concluído | Compliance NEX-CON-15: idempotência de upload, auditoria de download, classificação e p50/p95/p99 consolidados |
 | CLD-008 | P1 | 03 | Concluído | Compliance NEX-CON-17: revisão corrente explícita, autoria/origem, comentário, idempotência, IDOR, download histórico, eventos e QA responsivo |
+| CLD-009 | P1 | 03 | Concluído | Compliance NEX-CON-18: feed sequencial, cursor opaco tenant/user/client, estados, conflito persistido, checksum, confirmação, rate limit e matriz multi-tenant |
+| CLD-010 | P2 | futura | Refinar | Cliente offline com fila local durável, watcher nativo, multipart/resumable e worker de retry/DLQ |
+| CLD-011 | P2 | contínua | Refinar | Definir retenção/compactação do feed, inventário físico reverso e reparo supervisionado com métricas reais |
 | PRJ-001 | P1 | 05 | Refinar | Projetos, membros, estados e histórico dentro do workspace |
 | TEC-001 | P1 | 06 | Refinar | Semântica de comentário, revisão e aprovação técnica |
 | TEC-002 | P1 | 06 | Refinar | Evidência/versionamento e vínculo conversa–artefato–decisão |
@@ -180,3 +183,4 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 - 2.4.0 — Revisão integral NEX-CON-15: evidências e controles de upload/download/observabilidade complementados.
 - 2.5.0 — Revisão integral NEX-CON-16: profundidade e ciclos, breadcrumb, metadados/tags, catálogo paginado, cópia lógica, concorrência, lixeira/restauração, IDOR e QA responsivo consolidados.
 - 2.6.0 — Revisão integral NEX-CON-17: revision IDs, atomicidade, histórico paginado, idempotência, restauração não destrutiva, matriz IDOR e interface de conflito consolidados.
+- 2.7.0 — Revisão integral NEX-CON-18: protocolo incremental, cursor opaco, estados, conflito persistido, checksum, confirmação, reconciliação segura e QA multi-tenant consolidados.

@@ -26,6 +26,12 @@ Data: 2026-08-10 · Estado: consolidado
 | retry criar múltiplas versões | chave idempotente por arquivo e checksum | replay de upload de versão |
 | side-channel por deduplicação | sem deduplicação global e sem hash público | decisão ADR-0022 |
 | versão histórica inconsistente | validação de tenant, objeto, tamanho e checksum | download/restauração histórica |
+| cursor manipulado, adivinhado ou reutilizado entre clientes | token aleatório persistido e consulta por espaço+usuário+cliente | testes tamper e multi-tenant |
+| eventos fora de ordem ou reaplicados | sequência monotônica e checkpoint opaco | teste de cursor sem repetição |
+| spoof de revisão/checksum no sync | revisão corrente no D1 e SHA-256 recalculado | testes `REVISION_CONFLICT` e mismatch |
+| confirmação ou conflito por IDOR | arquivo/conflito/cursor resolvidos no espaço da sessão, 404 uniforme | matriz negativa NEX-CON-18 |
+| abuso/payload excessivo no sync | 21 MiB, validação de arquivo e rate limits separados | request integrity e QA API |
+| deleção indevida durante reconciliação | somente sinalização auditável, `repairApplied:false` | contrato e teste de integridade |
 
 ## Riscos residuais externos
 

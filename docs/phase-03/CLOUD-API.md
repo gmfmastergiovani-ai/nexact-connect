@@ -21,6 +21,11 @@ Todos os contratos exigem sessão NEXACT, passam pelo perímetro HTTP comum e re
 | `GET /api/v1/cloud/files/:id/versions/:versionId/content` | download histórico | integridade, auditoria e `no-store` |
 | `POST /api/v1/cloud/files/:id/versions/:versionId/restore` | restauração não destrutiva | confirmação do cliente e `expectedRevision` |
 | `POST /api/v1/cloud/sync` | mutação sincronizada | idempotência e concorrência otimista |
+| `GET /api/v1/cloud/sync/changes` | feed incremental ordenado | cursor opaco por espaço/usuário/cliente, limite 1–100 |
+| `GET /api/v1/cloud/sync/state` | estado por cliente/arquivo | sessão, tenant e paginação limitada |
+| `POST /api/v1/cloud/sync/content` | nova revisão via protocolo | SHA-256, `expectedRevision`, idempotência e quota |
+| `POST /api/v1/cloud/sync/confirm` | confirmar aplicação local | cursor, revisão e checksum ainda correntes |
+| `GET /api/v1/cloud/sync/conflicts/:id` | consultar conflito | 404 uniforme e escopo da sessão |
 | `POST /api/v1/cloud/integrity` | reconciliação | `head/stat`, tamanho e checksum |
 | `GET/POST /api/v1/cloud/files/:id/shares` | ACL | proprietário, validade e permissão |
 
@@ -31,3 +36,5 @@ O upload atual é proxy. O contrato do provider permite evoluir para acesso temp
 ### Contrato de revisão
 
 `versionNumber` é amigável; `revisionId` é o token técnico de concorrência. Criação e restauração exigem a revisão observada, nunca autoria/checksum fornecidos pelo cliente. Conflito responde `CLOUD_VERSION_CONFLICT` 409 com `currentRevisionId`, `currentVersionId` e `contentVersionNumber`. Conteúdo idêntico responde `CLOUD_REDUNDANT_VERSION` 409.
+
+O protocolo completo, semântica de cursor, estados, retries e catálogo de erros está em [SYNC-PROTOCOL.md](SYNC-PROTOCOL.md).

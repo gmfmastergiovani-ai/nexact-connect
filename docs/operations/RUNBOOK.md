@@ -3,8 +3,10 @@
 ## Sinais vitais
 
 - `GET /api/v1/health`: processo, versão e ambiente;
-- `POST /api/v1/cloud/integrity`: reconciliação autenticada D1–provider; estado `degraded` exige investigação antes de qualquer reparo;
-- retries de mutações Cloud devem reutilizar `clientId` e `idempotencyKey`; conflitos 409 exigem recarregar a versão lógica;
+- `POST /api/v1/cloud/integrity`: reconciliação autenticada D1–provider; estado `degraded` exige investigação antes de qualquer reparo e nunca autoriza exclusão automática;
+- retries de mutações Cloud devem reutilizar `clientId` e `idempotencyKey`; `REVISION_CONFLICT` exige recarregar a revisão e decisão explícita;
+- aumento de `stuck_sync_state`, `orphan_metadata`, `CLOUD_CHECKSUM_MISMATCH` ou `CLOUD_SYNC_CURSOR_INVALID` deve ser correlacionado por usuário/cliente e tratado como sinal operacional ou de abuso;
+- cursor perdido deve reiniciar discovery incremental; nunca fabricar cursor nem avançar checkpoint sem `sync/confirm` bem-sucedido;
 - `GET /api/v1/ready`: configuração carregada;
 - `x-correlation-id`: chave de busca em logs e auditoria;
 - eventos `request.completed`, `request.failed` e `identity.token.rejected`.
