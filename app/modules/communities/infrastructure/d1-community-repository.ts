@@ -75,6 +75,11 @@ export class D1CommunityRepository implements CommunityRepository {
     await db.insert(communities).values(row);
     await this.connection.prepare(`INSERT INTO community_memberships (id,community_id,user_id,status,role,joined_at,approved_at,approved_by,metadata_json,version,created_at,updated_at)
       VALUES (?,?,?,'active','owner',?,?,?,'{}',1,?,?) ON CONFLICT(community_id,user_id) DO NOTHING`).bind(crypto.randomUUID(), id, ownerUserId, now, now, ownerUserId, now, now).run();
+    const conversationId = crypto.randomUUID();
+    await this.connection.batch([
+      this.connection.prepare("INSERT INTO conversations (id,kind,direct_key,created_by,status,created_at,updated_at) VALUES (?,'community_channel',?,?,'active',?,?)").bind(conversationId, `community:${id}:geral`, ownerUserId, now, now),
+      this.connection.prepare("INSERT INTO community_channels (id,community_id,conversation_id,name,slug,description,type,visibility,position,status,created_by,created_at,updated_at) VALUES (?,?,?,?,?,'Canal principal da comunidade','text','community',0,'active',?,?,?)").bind(crypto.randomUUID(), id, conversationId, "geral", "geral", ownerUserId, now, now),
+    ]);
     await this.record(db, ownerUserId, "CommunityCreated", "community.created", id, correlationId, { visibility: row.visibility });
     return toCommunity((await db.select().from(communities).where(eq(communities.id, id)).get())!);
   }

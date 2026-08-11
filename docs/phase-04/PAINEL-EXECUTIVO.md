@@ -21,11 +21,11 @@ Atualizado em 2026-08-11.
 
 - ✅ NEX-CON-20 — Core de Comunidades
 - ✅ NEX-CON-21 — Participantes, Papéis e Moderação
-- ⏳ NEX-CON-22 — Canais, Discussões e Conteúdo
+- ✅ NEX-CON-22 — Canais, Discussões e Conteúdo
 - ⏳ NEX-CON-23 — Descoberta, Categorias e Diretório
 - ⏳ NEX-CON-24 — CAD Connect e Comunidades Oficiais
 - ⏳ NEX-CON-24A — Sprint de Consolidação
 
 ## Situação
 
-O Core e a governança multiusuário estão concluídos com Membership, capabilities deny-by-default, convites, moderação, reports, privacidade e interface desktop/mobile. O próximo prompt é NEX-CON-22. Condicionantes externos de malware scanning, KMS, backup/PITR, retenção/DPO e observabilidade corporativa continuam monitorados e não são declarados resolvidos.
+Core, governança e conteúdo comunitário estão concluídos: três de seis prompts da Fase 04 (50%) e 23 prompts numerados do programa até o NEX-CON-22. Canais, mensagens, discussões, respostas, Cloud, Search e Notifications passaram pelo gate funcional e de privacidade; erros críticos conhecidos: zero. O próximo prompt é NEX-CON-23. Condicionantes externos de malware scanning, KMS, backup/PITR, retenção/DPO e observabilidade corporativa continuam monitorados e não são declarados resolvidos.

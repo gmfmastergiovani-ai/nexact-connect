@@ -283,6 +283,38 @@ const reports = await alice.call(`/api/v1/communities/${publicMembershipCommunit
 assert.ok(reports.items.some(item => item.id === createdReport.report.id && item.status === "open"));
 await alice.call(`/api/v1/communities/${publicMembershipCommunity.community.id}/reports/${createdReport.report.id}`, { method: "PATCH", body: JSON.stringify({ status: "resolved", resolution: "Verificado em QA", platformPrivileges: ["*"] }) });
 
+// NEX-CON-22: channels, reused messages, discussions, moderation, privacy, BOLA, XSS and Cloud attachments.
+const privateChannels = await bob.call(`/api/v1/communities/${privateCommunity.community.id}/channels`);
+assert.ok(privateChannels.items.some(item => item.slug === "geral"), "existing communities receive an idempotent default channel");
+const qaChannel = await alice.call(`/api/v1/communities/${privateCommunity.community.id}/channels`, { method: "POST", body: JSON.stringify({ name: `Dúvidas ${suffix}`, description: "Canal funcional", type: "text", visibility: "community", position: 999, createdBy: bobUser.id }) });
+assert.equal(qaChannel.channel.name, `Dúvidas ${suffix}`);
+await bob.call(`/api/v1/communities/${privateCommunity.community.id}/channels/${qaChannel.channel.id}`, { method: "PATCH", body: JSON.stringify({ name: `Dúvidas técnicas ${suffix}`, position: 1 }) });
+assert.equal((await outsider.raw(`/api/v1/communities/${privateCommunity.community.id}/channels`)).response.status, 404, "banned user cannot enumerate channels");
+const communityMessage = await bob.call(`/api/v1/communities/${privateCommunity.community.id}/channels/${qaChannel.channel.id}/messages`, { method: "POST", body: JSON.stringify({ body: `Mensagem técnica ${suffix}`, senderUserId: aliceSession.session.userId, deletedAt: null }) });
+assert.equal(communityMessage.message.authorId, bobSession.session.userId, "message author comes from the session");
+assert.equal((await outsider.raw(`/api/v1/communities/${privateCommunity.community.id}/channels/${qaChannel.channel.id}/messages`)).response.status, 404);
+assert.equal((await outsider.raw(`/api/v1/communities/${privateCommunity.community.id}/channels/${qaChannel.channel.id}/messages`, { method: "POST", body: JSON.stringify({ body: "ban bypass" }) })).response.status, 404);
+assert.equal((await bob.raw(`/api/v1/communities/${privateCommunity.community.id}/channels/${qaChannel.channel.id}/messages`, { method: "POST", body: JSON.stringify({ body: "<script>alert(1)</script>" }) })).response.status, 400);
+await bob.call(`/api/v1/communities/${privateCommunity.community.id}/content/message/${communityMessage.message.id}`, { method: "PATCH", body: JSON.stringify({ body: `Mensagem editada ${suffix}`, authorId: aliceSession.session.userId }) });
+assert.equal((await alice.call(`/api/v1/communities/${privateCommunity.community.id}/content/message/${communityMessage.message.id}/reactions`, { method: "POST", body: JSON.stringify({ emoji: "👍" }) })).active, true);
+assert.equal((await alice.call(`/api/v1/communities/${privateCommunity.community.id}/content/message/${communityMessage.message.id}/reactions`, { method: "POST", body: JSON.stringify({ emoji: "👍" }) })).active, false, "reaction retry cannot create duplicates");
+const communityDiscussion = await bob.call(`/api/v1/communities/${privateCommunity.community.id}/discussions`, { method: "POST", body: JSON.stringify({ title: `Como configurar escalas ${suffix}?`, body: "Procedimento técnico seguro", tags: ["escala", "plotagem"], channelId: qaChannel.channel.id, status: "locked", pinnedAt: "forged" }) });
+assert.equal(communityDiscussion.discussion.status, "open", "discussion status cannot be mass-assigned");
+const communityReply = await alice.call(`/api/v1/communities/${privateCommunity.community.id}/discussions/${communityDiscussion.discussion.id}/replies`, { method: "POST", body: JSON.stringify({ body: "Resposta técnica validada" }) });
+const attachmentData = new FormData(); attachmentData.set("contextType", "community_discussion"); attachmentData.set("contextId", communityDiscussion.discussion.id); attachmentData.set("file", new File([`anexo-${suffix}`], `escala-${suffix}.txt`, { type: "text/plain" }));
+const attachment = await bob.call("/api/v1/files", { method: "POST", body: attachmentData, headers: { "idempotency-key": `community-attachment-${suffix}` } });
+assert.equal((await alice.raw(`/api/v1/files/${attachment.file.id}/content`)).response.status, 200);
+assert.equal((await outsider.raw(`/api/v1/files/${attachment.file.id}/content`)).response.status, 404, "banned user cannot download community attachment");
+assert.ok((await bob.call(`/api/v1/search?q=escalas%20${suffix}&type=discussions`)).items.some(item => item.id === communityDiscussion.discussion.id));
+assert.equal((await outsider.call(`/api/v1/search?q=escalas%20${suffix}&type=discussions`)).items.length, 0, "private discussion must not leak through Search");
+assert.equal((await outsider.call(`/api/v1/search?q=Mensagem%20editada%20${suffix}&type=community_content`)).items.length, 0, "private message snippet must not leak");
+await alice.call(`/api/v1/communities/${privateCommunity.community.id}/discussions/${communityDiscussion.discussion.id}`, { method: "PATCH", body: JSON.stringify({ action: "pin" }) });
+await alice.call(`/api/v1/communities/${privateCommunity.community.id}/discussions/${communityDiscussion.discussion.id}`, { method: "PATCH", body: JSON.stringify({ action: "lock" }) });
+assert.equal((await bob.raw(`/api/v1/communities/${privateCommunity.community.id}/discussions/${communityDiscussion.discussion.id}/replies`, { method: "POST", body: JSON.stringify({ body: "Resposta após bloqueio" }) })).response.status, 403);
+assert.equal((await outsider.raw(`/api/v1/communities/${privateCommunity.community.id}/content/discussion/${communityDiscussion.discussion.id}/reactions`, { method: "POST", body: JSON.stringify({ emoji: "❤️" }) })).response.status, 404);
+const contentReport = await bob.call(`/api/v1/communities/${privateCommunity.community.id}/reports`, { method: "POST", body: JSON.stringify({ targetType: "content", targetId: communityReply.reply.id, category: "other", description: "Revisão de conteúdo QA" }) });
+assert.equal(contentReport.report.targetId, communityReply.reply.id);
+
 const publishedCommunity = await alice.call(`/api/v1/communities/${privateCommunity.community.id}`, { method: "PATCH", body: JSON.stringify({ visibility: "public", description: `Conhecimento aberto ${suffix}`, official: true, ownerId: bobSession.session.userId }) });
 assert.equal(publishedCommunity.community.visibility, "public");
 assert.equal(publishedCommunity.community.trustStatus, "normal");

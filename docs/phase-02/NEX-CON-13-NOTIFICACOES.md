@@ -55,3 +55,7 @@ O processamento atual é síncrono e leve, usando D1. A porta de eventos e a out
 ## Retenção, observabilidade e evolução
 
 A retenção permanece configurável e depende da política LGPD. Métricas futuras devem contar geração, entrega, leitura, descarte, falha, latência e duplicidades sem dados pessoais. Push, Web Push, mobile, desktop e e-mail permanecem desativados até existirem providers e infraestrutura corporativa aprovados.
+
+## Extensão NEX-CON-22
+
+`CommunityReplyCreated` notifica o autor da discussão e `CommunityMentioned` notifica somente a identidade mencionada que possua Membership ativa. Mensagens comuns não geram fan-out para toda a Comunidade. A ação de moderação possui evento administrativo direcionável; preferências existentes de mensagens, menções e administração continuam sendo respeitadas.

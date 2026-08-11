@@ -1,6 +1,6 @@
 # Threat Model — Fase 04 Communities
 
-Baseline do NEX-CON-20 ampliada pelo NEX-CON-21 em 2026-08-11.
+Baseline do NEX-CON-20 ampliada pelos NEX-CON-21 e NEX-CON-22 em 2026-08-11.
 
 ## Ativos e fronteiras
 
@@ -24,6 +24,12 @@ Ativos: identidade temática, ownership, visibilidade, conteúdo descritivo, slu
 | Bypass de ban por join/convite/Search | P0 | estado terminal, bloqueio em todos os caminhos e pré-filtro da busca | Mitigada no NEX-CON-21 |
 | Spam/abuso de denúncias | P1 | rate limit diário e deduplicação por alvo/categoria/janela | Mitigada inicialmente |
 | Vazamento da lista privada | P1 | lista exige membership ativa; status não ativos exigem capability administrativa | Mitigada no NEX-CON-21 |
+| BOLA de canal/conteúdo/anexo | P0 | vínculo alvo→canal→comunidade, Membership ativa e `404` uniforme | Mitigada no NEX-CON-22 |
+| Vazamento de trecho no Search | P0 | providers de conteúdo exigem Membership ativa antes do ranking | Mitigada no NEX-CON-22 |
+| XSS em mensagem/título/corpo/resposta/canal | P1 | NFKC, rejeição de conteúdo ativo, URL não promovida e escaping React | Mitigada no NEX-CON-22 |
+| Moderação cross-community | P0 | capability local e nova vinculação do alvo ao `communityId` em toda mutação | Mitigada no NEX-CON-22 |
+| Flood/replay de conteúdo | P1 | rate limit por operação, duplicata recente bloqueada e reação única | Mitigada inicialmente |
+| Download após ban/revogação | P0 | File Service revalida Membership pelo contexto do conteúdo a cada acesso | Mitigada no NEX-CON-22 |
 
 ## Teste crítico
 
@@ -31,4 +37,4 @@ Para Comunidade `private` criada pelo usuário A, o usuário B recebe indisponib
 
 ## Riscos residuais
 
-Appeals, retenção de decisões de moderação, transferência segura de Owner e catálogo institucional exigem governança futura. Reports de conteúdo dependem do NEX-CON-22. Malware scanning, KMS, backup/PITR, retenção/DPO e observabilidade corporativa permanecem condicionantes externas já registradas.
+Appeals, retenção de decisões de moderação, transferência segura de Owner, ACL restrita por papel/grupo e catálogo institucional exigem governança futura. Malware scanning, KMS, backup/PITR, retenção/DPO e observabilidade corporativa permanecem condicionantes externas já registradas.

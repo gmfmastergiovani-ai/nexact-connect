@@ -5,6 +5,8 @@ export const COMMUNITY_CAPABILITIES = [
   "community.members.approve", "community.members.remove", "community.roles.manage",
   "community.content.moderate", "community.members.suspend", "community.members.ban",
   "community.reports.review", "community.report.create",
+  "community.channel.create", "community.channel.manage", "community.channel.view",
+  "community.message.create", "community.discussion.create", "community.reply.create",
 ] as const;
 export const COMMUNITY_REPORT_CATEGORIES = ["spam", "harassment", "impersonation", "inappropriate_content", "fraud", "other"] as const;
 export const COMMUNITY_REPORT_STATUSES = ["open", "under_review", "resolved", "dismissed"] as const;
@@ -70,13 +72,16 @@ const ROLE_CAPABILITIES: Readonly<Record<CommunityRole, ReadonlySet<CommunityCap
     "community.members.approve", "community.members.remove", "community.roles.manage",
     "community.content.moderate", "community.members.suspend", "community.members.ban",
     "community.reports.review", "community.report.create",
+    "community.channel.create", "community.channel.manage", "community.channel.view",
+    "community.message.create", "community.discussion.create", "community.reply.create",
   ]),
   moderator: new Set<CommunityCapability>([
     "community.view", "community.members.view", "community.members.approve",
     "community.content.moderate", "community.members.suspend", "community.reports.review",
-    "community.report.create",
+    "community.report.create", "community.channel.create", "community.channel.manage", "community.channel.view",
+    "community.message.create", "community.discussion.create", "community.reply.create",
   ]),
-  member: new Set<CommunityCapability>(["community.view", "community.members.view", "community.report.create"]),
+  member: new Set<CommunityCapability>(["community.view", "community.members.view", "community.report.create", "community.channel.view", "community.message.create", "community.discussion.create", "community.reply.create"]),
 });
 
 const TRANSITIONS: Readonly<Record<CommunityMembershipStatus, ReadonlySet<CommunityMembershipStatus>>> = Object.freeze({

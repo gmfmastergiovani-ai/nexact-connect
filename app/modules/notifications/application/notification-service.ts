@@ -23,6 +23,9 @@ const descriptor: Record<DomainEvent["type"], { category: NotificationCategory; 
   CommunityMemberBanned: { category:"administrative", title:(a)=>`${a} aplicou um banimento`, summary:"A participação e o acesso protegido foram bloqueados.", priority:"high" },
   CommunityRoleChanged: { category:"administrative", title:(a)=>`${a} alterou um papel na comunidade`, summary:"As capacidades da participação foram atualizadas.", priority:"high" },
   CommunityReportCreated: { category:"administrative", title:(a)=>`${a} registrou uma denúncia`, summary:"Uma ocorrência foi registrada para revisão autorizada.", priority:"normal" },
+  CommunityReplyCreated: { category:"messages", title:(a)=>`${a} respondeu à sua discussão`, summary:"Há uma nova resposta em uma discussão acompanhada.", priority:"normal" },
+  CommunityMentioned: { category:"mentions", title:(a)=>`${a} mencionou você`, summary:"Você foi mencionado em conteúdo de uma comunidade autorizada.", priority:"high" },
+  CommunityContentModerated: { category:"administrative", title:(a)=>`${a} moderou um conteúdo`, summary:"Uma ação de moderação foi registrada na comunidade.", priority:"high" },
 };
 
 const href = (event: DomainEvent) => event.type.startsWith("Access") ? "/cloud?shared=with_me" : event.contextType === "conversation" ? `/conversations?context=${event.contextId}` : event.contextType === "group" ? `/groups?context=${event.contextId}` : event.contextType === "project" ? `/projects?context=${event.contextId}` : event.contextType === "community" ? "/communities" : "/settings";

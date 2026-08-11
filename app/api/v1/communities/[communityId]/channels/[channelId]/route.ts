@@ -1,0 +1,3 @@
+import { ok,withApiHandler } from "@/app/core/http/api-handler";import { communityContainer } from "@/app/modules/communities/api/container";import { requireSession } from "@/app/modules/identity/api/require-session";
+const ids=(r:Request)=>{const p=new URL(r.url).pathname.split("/");return {communityId:decodeURIComponent(p.at(-3)??""),channelId:decodeURIComponent(p.at(-1)??"")};};
+export const PATCH=withApiHandler(async r=>{const s=await requireSession(r),p=ids(r);return ok({channel:await (await communityContainer()).content.updateChannel(p.communityId,p.channelId,s.userId,await r.json() as Record<string,unknown>,r.headers.get("x-correlation-id")!)},r);});

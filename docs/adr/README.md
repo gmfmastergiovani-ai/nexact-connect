@@ -28,5 +28,6 @@
 | [ADR-0024](ADR-0024-ACL-NO-ARQUIVO-LOGICO.md) | ACL e compartilhamentos no arquivo lógico | Aceita |
 | [ADR-0025](ADR-0025-COMUNIDADE-DOMINIO-TEMATICO.md) | Comunidade como domínio temático independente | Aceita |
 | [ADR-0026](ADR-0026-MEMBERSHIP-CAPABILITIES-E-MODERACAO.md) | Membership, capabilities e moderação contextual | Aceita |
+| [ADR-0027](ADR-0027-CANAIS-REUTILIZAM-MOTOR-DE-MENSAGENS.md) | Canais reutilizam mensagens; discussões permanecem conteúdo persistente | Aceita |
 
 ADRs são imutáveis após aceitos. Uma decisão substituída recebe novo ADR e referência explícita ao anterior.

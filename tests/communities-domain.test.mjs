@@ -87,6 +87,9 @@ test("capabilities are explicit and denied outside active membership", () => {
   assert.equal(hasCommunityCapability({ role: "member", status: "active" }, "community.members.ban"), false);
   assert.equal(capabilitiesFor("owner", "suspended").length, 0);
   assert.equal(capabilitiesFor("moderator", "active").includes("community.members.suspend"), true);
+  assert.equal(capabilitiesFor("member", "active").includes("community.message.create"), true);
+  assert.equal(capabilitiesFor("member", "active").includes("community.channel.manage"), false);
+  assert.equal(capabilitiesFor("moderator", "active").includes("community.content.moderate"), true);
 });
 
 test("owner and privileged roles cannot be captured through role changes", () => {

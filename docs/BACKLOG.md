@@ -1,6 +1,6 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 3.1.0 · Data-base: 2026-08-11
+Versão: 3.2.0 · Data-base: 2026-08-11
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
@@ -98,7 +98,7 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | COM-005 | P2 | 02 | Concluído | Busca básica de mensagens limitada às conversas do participante |
 | COM-014 | P1 | 02 | Concluído | Pesquisa transversal com sete providers, incluindo Communities, autorização pré-ranking, filtros e paginação |
 | COM-015 | P2 | 02 | Refinar | Evoluir relevância com stemming, tolerância a erros e sinônimos quando métricas justificarem |
-| COM-016 | P3 | futura | Refinar | Avaliar reações a mensagens após discovery de uso e moderação |
+| COM-016 | P3 | futura | Concluído | Reações simples e idempotentes entregues para conteúdo comunitário; gamificação permanece fora do escopo |
 | COM-007 | P1 | 02 | Concluído | Participantes, não lidas, recibos de leitura e indicador de digitação para DMs |
 | COM-008 | P1 | 02 | Concluído | Grupos, memberships, convites, papéis, administração e isolamento contextual |
 | COM-009 | P2 | 02 | Refinar | Transferência de propriedade de grupo com aceite, auditoria e recuperação |
@@ -117,6 +117,11 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | CMT-008 | P1 | 04 | Concluído | Membership única, máquina de estados, capabilities, convites expiráveis, participantes paginados, moderação e reports |
 | CMT-009 | P2 | 04 | Refinar | Appeals, retenção/expurgo de histórico e métricas operacionais de Trust & Safety com DPO |
 | CMT-010 | P2 | 04 | Refinar | Teste externo de alta cardinalidade para participantes, convites, reports e hot communities |
+| CMT-011 | P1 | 04 | Concluído | Canais e mensagens comunitárias reutilizando motor da Fase 02, com paginação, edição e tombstone |
+| CMT-012 | P1 | 04 | Concluído | Discussões, respostas rasas, tags, pin/lock, reações, reports e moderação contextual |
+| CMT-013 | P1 | 04 | Concluído | Anexos comunitários no NEXACT Cloud com revogação por Membership e teste negativo |
+| CMT-014 | P2 | 04 | Refinar | ACL de canal restrito por papel/grupo quando requisitos do NEX-CON-23/24 justificarem |
+| CMT-015 | P2 | 04 | Refinar | Teste externo de hot channel, fan-out, soak e backpressure em escala representativa |
 
 ## Arquivos, projetos e contexto técnico
 
@@ -201,3 +206,4 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 - 2.9.0 — NEX-CON-19A revalidado: inventário, provider 503 seguro, rate limits completos, fluxo integrado A/B/revogação, métricas por autorização/sync, acessibilidade e documentação até `0019`.
 - 3.0.0 — NEX-CON-20: Core Communities, migration `0020`, política central, privacidade por UUID/slug/lista/Search, anti-impersonação, mass assignment e UI responsiva concluídos.
 - 3.1.0 — NEX-CON-21: Membership, capabilities, convites, moderação, reports, migration `0021`, testes de privilege escalation/IDOR/ban e UX de governança concluídos.
+- 3.2.0 — NEX-CON-22: canais, mensagens reutilizadas, discussões, respostas, reações, anexos Cloud, Search, reports, migration `0022` e QA desktop/mobile concluídos.

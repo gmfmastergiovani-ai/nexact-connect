@@ -183,7 +183,14 @@ export class D1CommunityMembershipRepository implements MembershipRepository {
       const target = await this.membershipById(input.targetId);
       if (!target || target.communityId !== communityId) throw new NotFoundError("Report target");
     } else if (input.targetType === "community" && input.targetId !== communityId) throw new NotFoundError("Report target");
-    if (input.targetType === "content") throw new ValidationError("Content reports become available with community content in NEX-CON-22");
+    if (input.targetType === "content") {
+      const target = await this.db.prepare(`SELECT communityId FROM (
+        SELECT ch.community_id communityId,m.id targetId FROM messages m JOIN community_channels ch ON ch.conversation_id=m.conversation_id WHERE m.deleted_at IS NULL
+        UNION ALL SELECT d.community_id,d.id FROM community_discussions d WHERE d.deleted_at IS NULL
+        UNION ALL SELECT d.community_id,r.id FROM community_discussion_replies r JOIN community_discussions d ON d.id=r.discussion_id WHERE r.deleted_at IS NULL
+      ) WHERE targetId=? AND communityId=? LIMIT 1`).bind(input.targetId,communityId).first();
+      if (!target) throw new NotFoundError("Report target");
+    }
     const duplicate = await this.db.prepare("SELECT * FROM community_reports WHERE community_id=? AND reporter_id=? AND target_type=? AND target_id=? AND category=? AND status IN ('open','under_review') AND created_at>? LIMIT 1").bind(communityId, reporterId, input.targetType, input.targetId, input.category, new Date(Date.now() - 86_400_000).toISOString()).first<Record<string, unknown>>();
     if (duplicate) return this.toReport(duplicate);
     const report: CommunityReport = { id: crypto.randomUUID(), communityId, reporterId, ...input, status: "open", createdAt: new Date().toISOString(), reviewedAt: null, reviewedBy: null, resolution: null };

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [repository, membershipRepository, membershipDomain, payload, search, bootstrap, route, migration, membershipMigration] = await Promise.all([
+const [repository, membershipRepository, membershipDomain, payload, search, bootstrap, route, migration, membershipMigration, contentService, contentMigration, fileRepository] = await Promise.all([
   readFile("app/modules/communities/infrastructure/d1-community-repository.ts", "utf8"),
   readFile("app/modules/communities/infrastructure/d1-community-membership-repository.ts", "utf8"),
   readFile("app/modules/communities/domain/membership.ts", "utf8"),
@@ -11,6 +11,9 @@ const [repository, membershipRepository, membershipDomain, payload, search, boot
   readFile("app/api/v1/communities/route.ts", "utf8"),
   readFile("drizzle/0020_sleepy_eternity.sql", "utf8"),
   readFile("drizzle/0021_tricky_pyro.sql", "utf8"),
+  readFile("app/modules/communities/infrastructure/community-content-service.ts", "utf8"),
+  readFile("drizzle/0022_old_ikaris.sql", "utf8"),
+  readFile("app/modules/files/infrastructure/d1-file-repository.ts", "utf8"),
 ]);
 
 assert.match(repository, /ne\(communities\.visibility, "private"\)/, "authorized repository queries must hide private communities");
@@ -30,4 +33,13 @@ assert.match(membershipDomain, /const TRANSITIONS/, "membership must use an expl
 assert.match(membershipMigration, /uq_community_memberships_community_user/, "membership uniqueness must be enforced in D1");
 assert.match(membershipMigration, /community_moderation_history/, "moderation history must be durable");
 assert.match(membershipMigration, /community_reports/, "reports must be durable");
-console.log("Communities privacy, membership, moderation, mass-assignment, persistence and search contracts: OK");
+assert.match(contentService, /community\.channel\.view/, "community content must require server-side capabilities");
+assert.match(contentService, /community\.content\.moderate/, "community moderation must be explicit");
+assert.match(contentService, /ACTIVE_CONTENT/, "community content must reject active-content payloads");
+assert.match(contentService, /Repeated content was blocked/, "community content must include deterministic anti-spam");
+assert.match(contentMigration, /community_channels/, "channels must be durable");
+assert.match(contentMigration, /community_discussions/, "discussions must be durable");
+assert.match(contentMigration, /community-general-/, "default channel backfill must be idempotent");
+assert.match(fileRepository, /community_discussion/, "Cloud authorization must understand community content contexts");
+assert.match(search, /community_content/, "Search must include authorized community content");
+console.log("Communities privacy, membership, content, moderation, Cloud, persistence and search contracts: OK");

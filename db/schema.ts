@@ -642,3 +642,29 @@ export const communityReports = sqliteTable("community_reports", {
   index("idx_community_reports_community_status_created").on(table.communityId, table.status, table.createdAt),
   index("idx_community_reports_reporter_created").on(table.reporterId, table.createdAt),
 ]);
+
+export const communityChannels = sqliteTable("community_channels", {
+  id: text("id").primaryKey(), communityId: text("community_id").notNull().references(() => communities.id, { onDelete: "cascade" }),
+  conversationId: text("conversation_id").notNull().references(() => conversations.id, { onDelete: "restrict" }),
+  name: text("name").notNull(), slug: text("slug").notNull(), description: text("description").notNull().default(""),
+  type: text("type").notNull().default("text"), visibility: text("visibility").notNull().default("community"), position: integer("position").notNull().default(0),
+  status: text("status").notNull().default("active"), createdBy: text("created_by").notNull().references(() => userProfiles.id, { onDelete: "restrict" }),
+  createdAt: text("created_at").notNull(), updatedAt: text("updated_at").notNull(),
+}, table => [uniqueIndex("uq_community_channels_community_slug").on(table.communityId, table.slug), uniqueIndex("uq_community_channels_conversation").on(table.conversationId), index("idx_community_channels_community_status_position").on(table.communityId, table.status, table.position)]);
+
+export const communityDiscussions = sqliteTable("community_discussions", {
+  id: text("id").primaryKey(), communityId: text("community_id").notNull().references(() => communities.id, { onDelete: "cascade" }),
+  channelId: text("channel_id").references(() => communityChannels.id, { onDelete: "set null" }), authorId: text("author_id").notNull().references(() => userProfiles.id, { onDelete: "restrict" }),
+  title: text("title").notNull(), body: text("body").notNull(), tagsJson: text("tags_json").notNull().default("[]"), status: text("status").notNull().default("open"),
+  editedAt: text("edited_at"), lockedAt: text("locked_at"), pinnedAt: text("pinned_at"), deletedAt: text("deleted_at"), createdAt: text("created_at").notNull(), updatedAt: text("updated_at").notNull(),
+}, table => [index("idx_community_discussions_community_status_pinned_created").on(table.communityId, table.status, table.pinnedAt, table.createdAt), index("idx_community_discussions_channel_created").on(table.channelId, table.createdAt)]);
+
+export const communityDiscussionReplies = sqliteTable("community_discussion_replies", {
+  id: text("id").primaryKey(), discussionId: text("discussion_id").notNull().references(() => communityDiscussions.id, { onDelete: "cascade" }), authorId: text("author_id").notNull().references(() => userProfiles.id, { onDelete: "restrict" }),
+  body: text("body").notNull(), editedAt: text("edited_at"), deletedAt: text("deleted_at"), createdAt: text("created_at").notNull(), updatedAt: text("updated_at").notNull(),
+}, table => [index("idx_community_replies_discussion_created").on(table.discussionId, table.createdAt)]);
+
+export const communityContentReactions = sqliteTable("community_content_reactions", {
+  id: text("id").primaryKey(), communityId: text("community_id").notNull().references(() => communities.id, { onDelete: "cascade" }), targetType: text("target_type").notNull(), targetId: text("target_id").notNull(),
+  userId: text("user_id").notNull().references(() => userProfiles.id, { onDelete: "cascade" }), emoji: text("emoji").notNull(), createdAt: text("created_at").notNull(),
+}, table => [uniqueIndex("uq_community_reactions_target_user_emoji").on(table.targetType, table.targetId, table.userId, table.emoji), index("idx_community_reactions_target").on(table.targetType, table.targetId)]);

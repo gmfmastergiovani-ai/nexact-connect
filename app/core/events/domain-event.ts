@@ -4,7 +4,8 @@ export type DomainEventType =
   | "AccessGranted" | "AccessChanged" | "AccessRevoked"
   | "CommunityJoinRequested" | "CommunityMemberJoined" | "CommunityInviteCreated"
   | "CommunityInviteAccepted" | "CommunityMemberRemoved" | "CommunityMemberSuspended"
-  | "CommunityMemberBanned" | "CommunityRoleChanged" | "CommunityReportCreated";
+  | "CommunityMemberBanned" | "CommunityRoleChanged" | "CommunityReportCreated"
+  | "CommunityReplyCreated" | "CommunityMentioned" | "CommunityContentModerated";
 
 export interface DomainEvent {
   id: string;

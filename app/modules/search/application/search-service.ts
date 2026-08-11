@@ -1,7 +1,7 @@
 import { ValidationError } from "@/app/core/http/errors";
 import type { SearchProvider } from "./ports";
 import type { SearchQuery,SearchType } from "../domain/search";
-const TYPES=new Set<SearchType>(["people","conversations","messages","groups","projects","files","communities"]);
+const TYPES=new Set<SearchType>(["people","conversations","messages","groups","projects","files","communities","channels","discussions","community_content"]);
 export class SearchService {
   constructor(private readonly providers:SearchProvider[]){}
   async search(input:{userId:string;q:string;type?:string;from?:string;cursor?:string;limit?:number}){

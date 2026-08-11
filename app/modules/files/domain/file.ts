@@ -1,4 +1,4 @@
-export type FileContextType = "project" | "conversation" | "group";
+export type FileContextType = "project" | "conversation" | "group" | "community_message" | "community_discussion" | "community_reply";
 
 export interface LogicalFileView {
   id: string;
