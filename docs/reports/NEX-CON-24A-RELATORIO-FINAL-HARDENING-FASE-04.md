@@ -1,12 +1,19 @@
 # NEX-CON-24A — Relatório Final de Hardening da Fase 04
 
-Data-base: 2026-08-12  
-Workspace: `NEXACT Connect`  
-Branch local: `codex/nex-con-23-publish`  
-Commit inicial auditado: `5884ad7a95b2c7d5fb525583a30356b72f364fd9`  
-Commit de consolidação: pendente até o versionamento final desta sprint  
-Versão privada anterior: 28  
-Deploy anterior: `https://nexact-connect.giovani-mf.chatgpt.site`  
+Data-base: 2026-08-12
+
+Workspace: `NEXACT Connect`
+
+Branch local: `codex/nex-con-23-publish`
+
+Commit inicial auditado: `5884ad7a95b2c7d5fb525583a30356b72f364fd9`
+
+Commit de consolidação: `94ba77d`
+
+Versão privada anterior: 28
+
+Deploy anterior: `https://nexact-connect.giovani-mf.chatgpt.site`
+
 Erros críticos conhecidos: zero
 
 ## 1. Situação geral
