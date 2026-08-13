@@ -4,7 +4,28 @@ const sha256 = async value => Array.from(new Uint8Array(await crypto.subtle.dige
 
 const base = process.env.NEXACT_BASE_URL ?? "http://localhost:3000";
 const timings = new Map();
-const metricBucket = (path) => path.includes("/cloud/access") || path.includes("/cloud/shares") || path.includes("/cloud/shared") ? "authorization" : path.includes("/cloud/sync") ? "sync" : path.includes("/search") ? "search" : path.includes("/messages") || path.includes("/conversations") ? "messages" : path.includes("/communities") || path.includes("/community-directory") || path.includes("/community-categories") ? "communities" : path.includes("/groups") ? "groups" : path.includes("/files") ? "files" : path.includes("/notifications") ? "notifications" : path.includes("/health") || path.includes("/ready") ? "health" : path.includes("/auth/") || path.includes("/me/") || path.includes("/users") ? "identity" : "projects";
+const metricBuckets = (path) => {
+  if (path.includes("/community-directory") || path.includes("/community-categories")) return ["directory", "communities"];
+  if (path.includes("/communities")) {
+    if (path.includes("/memberships") || path.includes("/invitations")) return ["membership", "communities"];
+    if (path.includes("/channels") && path.includes("/messages")) return ["messages", "communities"];
+    if (path.includes("/channels")) return ["channels", "communities"];
+    if (path.includes("/discussions")) return ["discussions", "communities"];
+    if (path.includes("/reports") || path.includes("/content/")) return ["moderation", "communities"];
+    if (path.includes("/trust") || path.includes("/admin/communities")) return ["authorization", "communities"];
+    return ["community-core", "communities"];
+  }
+  if (path.includes("/cloud/access") || path.includes("/cloud/shares") || path.includes("/cloud/shared")) return ["authorization"];
+  if (path.includes("/cloud/sync")) return ["sync"];
+  if (path.includes("/search")) return ["search"];
+  if (path.includes("/messages") || path.includes("/conversations")) return ["messages"];
+  if (path.includes("/groups")) return ["groups"];
+  if (path.includes("/files")) return ["files"];
+  if (path.includes("/notifications")) return ["notifications"];
+  if (path.includes("/health") || path.includes("/ready")) return ["health"];
+  if (path.includes("/auth/") || path.includes("/me/") || path.includes("/users")) return ["identity"];
+  return ["projects"];
+};
 const makeClient = (subject, name, email) => {
   let cookie = "";
   async function call(path, init = {}) {
@@ -22,7 +43,8 @@ const makeClient = (subject, name, email) => {
     const setCookie = response.headers.get("set-cookie");
     if (setCookie) cookie = setCookie.split(";")[0];
     const body = response.headers.get("content-type")?.includes("application/json") ? await response.json() : await response.text();
-    const bucket = metricBucket(path); timings.set(bucket, [...(timings.get(bucket) ?? []), performance.now() - startedAt]);
+    const elapsed = performance.now() - startedAt;
+    for (const bucket of metricBuckets(path)) timings.set(bucket, [...(timings.get(bucket) ?? []), elapsed]);
     return { response, body };
   }
   return { call, raw, login: () => call("/api/v1/auth/session", { method: "POST", headers: {

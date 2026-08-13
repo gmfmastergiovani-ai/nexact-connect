@@ -1,8 +1,8 @@
 # NEX-CON-04 — Roadmap Oficial
 
 Status: aprovado como plano executivo inicial  
-Versão: 1.0.0  
-Data-base: 2026-08-02  
+Versão: 1.1.0
+Data-base: 2026-08-12
 Unidade de planejamento: fases por resultado; datas dependem de capacidade e discovery
 
 ## 1. Visão geral
@@ -100,6 +100,29 @@ Resultado: colaboração integrada e coautoria entre produtos NEXACT.
 Inclui: compartilhamento inteligente, sincronização entre aplicações, infraestrutura de coautoria e evolução do workspace.  
 Gate: modelo de conflitos, consistência, presença, recuperação, interoperabilidade e SLOs multi-produto validados.
 
+### Iniciativa transversal futura — NEXACT Work Intelligence
+
+Resultado: integrar ao Connect sinais objetivos e autorizados do trabalho executado em aplicações NEXACT compatíveis, preservando finalidade, transparência, contexto e privacidade. Esta iniciativa não constitui uma fase autônoma nem autoriza implementação antecipada; seus incrementos entram somente nos gates das fases 05 a 11 aos quais pertencem.
+
+| Serviço | Previsão arquitetural | Encaixe principal |
+|---|---|---|
+| NEXACT Live View | Compartilhamento sob demanda e em tempo real exclusivamente da janela autorizada de uma aplicação NEXACT, inicialmente o NexactCAD; somente leitura por padrão, sem controle remoto implícito, sem gravação contínua por padrão, com indicador permanente e lista inequívoca de espectadores | Fase 07, após NEXACT ID, autorização contextual, auditoria, protocolo versionado e revisão LGPD |
+| NEXACT Worklog | Ingestão e exibição de sessões, projeto ativo, arquivo, tempo registrado, eventos relevantes, versões, entregas e histórico de atividade | Fases 05–08, com contrato inicial na Fase 07 e correlação por workspace, projeto, organização e aplicação |
+| NEXACT Performance | Dashboards de trabalho, equipes, projetos e produtividade baseados em métricas consolidadas e explicáveis | Fases 08–11, depois de modelo semântico, qualidade de dados, governança e controles corporativos |
+| Central de Acompanhamento de Equipes | Cards de profissionais vinculados a licenças corporativas, com aplicação, projeto, arquivo, sessão, atividade, última interação relevante e status | Fase 08, consumindo Worklog; Live View é iniciado individualmente e somente sob solicitação |
+
+Princípios obrigatórios:
+
+- nenhuma captura ampla de tela: Live View transmite apenas a janela da aplicação expressamente autorizada;
+- visualização é somente leitura por padrão e controle remoto exige capacidade futura separada, consentimento e threat model próprios;
+- streaming permanece desligado até solicitação autorizada e nunca é iniciado permanentemente para todas as estações;
+- o profissional recebe indicação contínua de transmissão ativa e de quem está visualizando;
+- vídeo não é gravado continuamente por padrão; qualquer retenção futura exige finalidade, base legal, política explícita e revisão do DPO;
+- NEXACT ID, autorização contextual, menor privilégio, auditoria, minimização, retenção e direitos LGPD aplicam-se a todos os serviços;
+- produtividade nunca é inferida isoladamente de CPU, movimentação do mouse, teclado ou tempo sem interação;
+- os modelos e dashboards separam sempre `tempo de sessão`, `tempo de atividade relevante` e `produção/entregas efetivas`, com origem e limitações explicáveis;
+- indicadores não podem ser usados como ranking individual opaco nem substituir avaliação humana contextualizada.
+
 ## 4. Dependências
 
 ```mermaid
@@ -137,6 +160,7 @@ flowchart LR
 | 09 | 03, 08 | Partner Hub, jurídico, pagamentos/contratos futuros |
 | 10 | 02, 03, 05 | Gateway IA, avaliação de privacidade e custo |
 | 11 | 07, 09, 10 | Protocolos de coautoria e SLOs multi-produto |
+| Work Intelligence | 05, 06, 07 e 08 conforme incremento | NEXACT ID; licenciamento corporativo; contrato de eventos das aplicações; RIPD/LGPD; autorização de visualização; qualidade e semântica dos indicadores |
 
 Fases podem ter discovery antecipado, mas implementação dependente não atravessa gate sem exceção registrada em ADR e risco aceito.
 
@@ -260,3 +284,4 @@ Mudanças relevantes usam proposta → análise de impacto → ADR/RFC → aprov
 ## Changelog
 
 - 1.0.0 — Roadmap oficial inicial da Fase 00.
+- 1.1.0 — NEXACT Work Intelligence incorporada como iniciativa transversal futura, com Live View, Worklog, Performance e Central de Acompanhamento de Equipes distribuídos entre as fases 05–11 e sem antecipação de implementação.

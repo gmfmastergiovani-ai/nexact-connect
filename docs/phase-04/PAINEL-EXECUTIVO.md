@@ -1,6 +1,6 @@
 # Painel executivo — Fase 04
 
-Atualizado em 2026-08-11.
+Atualizado em 2026-08-12.
 
 ## Fases
 
@@ -8,7 +8,7 @@ Atualizado em 2026-08-11.
 - ✅ Fase 01 — Fundação da Plataforma
 - ✅ Fase 02 — Comunicação
 - ✅ Fase 03 — NEXACT Cloud
-- 🔄 Fase 04 — Comunidades
+- ✅ Fase 04 — Comunidades
 - ⏳ Fase 05 — Projetos e Workspaces
 - ⏳ Fase 06 — Contexto Técnico
 - ⏳ Fase 07 — Integração NexactCAD
@@ -24,11 +24,20 @@ Atualizado em 2026-08-11.
 - ✅ NEX-CON-22 — Canais, Discussões e Conteúdo
 - ✅ NEX-CON-23 — Descoberta, Categorias e Diretório
 - ✅ NEX-CON-24 — CAD Connect e Comunidades Oficiais
-- ⏳ NEX-CON-24A — Sprint de Consolidação
+- ✅ NEX-CON-24A — Sprint de Consolidação
 
 ## Situação
 
-Core, governança, conteúdo, descoberta e confiança institucional estão concluídos: cinco de seis prompts da Fase 04 (83,3%) e 25 prompts numerados do programa até o NEX-CON-24. CAD Connect é a primeira Comunidade Oficial, com ownership técnico, canais idempotentes e administração global auditada; erros críticos conhecidos: zero. O próximo prompt é NEX-CON-24A. Condicionantes externos de malware scanning, KMS, backup/PITR, retenção/DPO e observabilidade corporativa continuam monitorados.
+Core, governança, conteúdo, descoberta, confiança institucional e hardening estão concluídos: seis de seis prompts da Fase 04 (100%) e 26 prompts numerados do programa até o NEX-CON-24A. CAD Connect é a primeira Comunidade Oficial, com ownership técnico, canais idempotentes e administração global auditada. Erros críticos conhecidos e pendências internas P0/P1: zero. Condicionantes externos de malware scanning, KMS, backup/PITR, retenção/DPO, NEXACT ID real e observabilidade corporativa continuam monitorados e não foram mascarados como concluídos.
+
+## Gate final NEX-CON-24A
+
+- lint, typecheck, build, arquitetura, documentação, segurança, Cloud e Communities: aprovados;
+- testes unitários/SSR: 22 de 22 aprovados;
+- teste funcional/API: 311 asserções, incluindo privacidade, privilege escalation, cross-community, multi-tenant, IDOR/BOLA, XSS, impersonação, moderação, pesquisa, trust e CAD Connect;
+- vulnerabilidades de produção: zero; duas vulnerabilidades de tooling via `image-size` permanecem em `SEC-015`;
+- performance local representativa dentro dos budgets: Community Core p95 309 ms; membership 209 ms; canais 308 ms; mensagens 163 ms; discussões 352 ms; moderação 374 ms; diretório 340 ms; Search 172 ms; autorização 273 ms;
+- recomendação: Fase 04 apta a encerrar; Fase 05 apta a iniciar com ressalvas externas já registradas.
 
 ## Indicadores NEX-CON-23
 

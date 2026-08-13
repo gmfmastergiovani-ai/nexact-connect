@@ -1,6 +1,6 @@
 # Roadmap — Fase 04
 
-Atualizado em 2026-08-11.
+Atualizado em 2026-08-12.
 
 | Prompt | Objetivo | Estado |
 |---|---|---|
@@ -9,6 +9,6 @@ Atualizado em 2026-08-11.
 | NEX-CON-22 | Canais, Discussões e Conteúdo | Concluído tecnicamente |
 | NEX-CON-23 | Descoberta, Categorias e Diretório | Concluído tecnicamente |
 | NEX-CON-24 | CAD Connect e Comunidades Oficiais | Concluído tecnicamente |
-| NEX-CON-24A | Hardening e consolidação | Planejado |
+| NEX-CON-24A | Hardening e consolidação | Concluído tecnicamente |
 
-O NEX-CON-24 consolidou confiança institucional, verificação/revogação auditável e o CAD Connect oficial com provisionamento idempotente. O próximo prompt é NEX-CON-24A; integração funcional NexactCAD, licenciamento, Marketplace e IA permanecem fora do escopo.
+O NEX-CON-24A encerrou a Fase 04 após regressão integral, 311 asserções funcionais/API, classificação das pendências, métricas representativas e auditoria documental. Não há pendência interna P0/P1 conhecida. Integração funcional NexactCAD, NEXACT Work Intelligence, licenciamento, Marketplace e IA permanecem fora do escopo e nas fases futuras correspondentes.

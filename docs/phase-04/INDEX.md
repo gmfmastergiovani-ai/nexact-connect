@@ -2,7 +2,7 @@
 
 ## Estado
 
-Fase iniciada em 2026-08-11 sobre a baseline consolidada da Fase 03 (`NEX-CON-19A`). NEX-CON-20 a NEX-CON-24 estão concluídos tecnicamente; NEX-CON-24A é o próximo prompt.
+Fase iniciada em 2026-08-11 sobre a baseline consolidada da Fase 03 (`NEX-CON-19A`) e encerrada tecnicamente em 2026-08-12. NEX-CON-20 a NEX-CON-24A estão concluídos; não há pendência interna P0/P1 conhecida.
 
 ## Sequência oficial
 
@@ -11,7 +11,7 @@ Fase iniciada em 2026-08-11 sobre a baseline consolidada da Fase 03 (`NEX-CON-19
 3. ✅ NEX-CON-22 — Canais, Discussões e Conteúdo
 4. ✅ NEX-CON-23 — Descoberta, Categorias e Diretório
 5. ✅ NEX-CON-24 — CAD Connect e Comunidades Oficiais
-6. NEX-CON-24A — Sprint de Consolidação (Hardening da Fase 04)
+6. ✅ NEX-CON-24A — Sprint de Consolidação (Hardening da Fase 04)
 
 ## Baseline e condicionantes
 
@@ -29,6 +29,7 @@ Fase iniciada em 2026-08-11 sobre a baseline consolidada da Fase 03 (`NEX-CON-19
 - [NEX-CON-22 — Canais, Discussões e Conteúdo](NEX-CON-22-CANAIS-DISCUSSOES-CONTEUDO.md)
 - [NEX-CON-23 — Descoberta, Categorias e Diretório](NEX-CON-23-DESCOBERTA-CATEGORIAS-DIRETORIO.md)
 - [NEX-CON-24 — CAD Connect e Comunidades Oficiais](NEX-CON-24-CAD-CONNECT-COMUNIDADES-OFICIAIS.md)
+- [NEX-CON-24A — Relatório Final de Hardening](../reports/NEX-CON-24A-RELATORIO-FINAL-HARDENING-FASE-04.md)
 - [API de confiança institucional](COMMUNITY-TRUST-API.md)
 - [Governança do CAD Connect](CAD-CONNECT-GOVERNANCE.md)
 - [Communities API](COMMUNITIES-API.md)

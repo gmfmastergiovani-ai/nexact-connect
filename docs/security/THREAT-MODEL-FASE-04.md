@@ -1,6 +1,6 @@
 # Threat Model — Fase 04 Communities
 
-Baseline do NEX-CON-20 ampliada pelos NEX-CON-21, NEX-CON-22 e NEX-CON-23 em 2026-08-11.
+Baseline do NEX-CON-20 ampliada até o NEX-CON-24 e revalidada no hardening NEX-CON-24A em 2026-08-12.
 
 ## Ativos e fronteiras
 
@@ -47,3 +47,7 @@ Para Comunidade `private` criada pelo usuário A, o usuário B recebe indisponib
 ## Riscos residuais
 
 Appeals, retenção de decisões de moderação, transferência segura de Owner, ACL restrita por papel/grupo e catálogo institucional exigem governança futura. Malware scanning, KMS, backup/PITR, retenção/DPO e observabilidade corporativa permanecem condicionantes externas já registradas.
+
+## Encerramento NEX-CON-24A
+
+A regressão final revalidou privacidade de comunidade privada, escalada de papéis, moderação cross-community, isolamento multi-tenant, IDOR/BOLA, XSS, impersonação institucional, mass assignment de Official/Verified/Featured e provisionamento idempotente do CAD Connect. Nenhuma pendência interna P0/P1 conhecida permaneceu aberta. Riscos residuais são P2/P3 ou condicionantes externos e continuam no Backlog Oficial.

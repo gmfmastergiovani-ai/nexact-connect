@@ -1,6 +1,6 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 3.4.0 · Data-base: 2026-08-11
+Versão: 3.6.0 · Data-base: 2026-08-12
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
@@ -107,10 +107,10 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | UX-001 | P1 | 01 | Refinar | Design system base, tokens, acessibilidade e localização |
 | UX-002 | P1 | 01 | Refinar | Jornada responsiva de login/onboarding/workspace |
 | UX-003 | P2 | 02 | Refinar | Estados offline/rede degradada e resolução de reenvio |
-| CMT-001 | P1 | 04 | Em andamento | Membership, papéis, moderação e reports concluídos; appeals, retenção e governança Trust & Safety permanecem para refinamento |
+| CMT-001 | P1 | 04 | Concluído | Membership, papéis, moderação e reports entregues; evoluções de appeals e retenção permanecem separadas em CMT-009 |
 | CMT-002 | P2 | 04 | Concluído | Taxonomia administrável, diretório, filtros, autocomplete, relacionadas, atividade agregada e analytics minimizado concluídos no NEX-CON-23 |
 | CMT-003 | P1 | 04 | Concluído | Core Communities: entidade, lifecycle, owner, policy, APIs, eventos, busca inicial e UX responsiva |
-| CMT-004 | P2 | 04 | Refinar | Transferência segura de ownership com aceite, step-up, auditoria e recuperação |
+| CMT-004 | P2 | 04 | Arquivado | Duplicado de CMT-020; transferência de ownership institucional permanece centralizada no item sucessor |
 | CMT-005 | P2 | 04 | Refinar | Ativar avatar/banner via NEXACT Cloud com processamento seguro e autorização contextual |
 | CMT-006 | P2 | 04 | Refinar | Teste de carga e p95 externo para criação/listagem/leitura/edição em escala representativa |
 | CMT-007 | P1 | 04 | Concluído | Trust model exclusivo, nomes/slugs reservados, registros de verificação/revogação e CAD Connect oficial implementados |
@@ -162,6 +162,21 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | INT-004 | P1 | 09 | Refinar | Contrato Partner Hub e responsabilidades comerciais |
 | INT-005 | P2 | 09 | Refinar | Catálogo/revisão de apps e processo de incidentes de parceiro |
 | INT-006 | P2 | 01 | Refinar | Padrão de contratos REST/eventos, versionamento e depreciação |
+
+## NEXACT Work Intelligence
+
+Os itens abaixo registram uma iniciativa futura e não autorizam implementação fora da fase indicada. Todo tratamento de dados exige finalidade, minimização, transparência, autorização contextual, auditoria e validação LGPD proporcionais ao risco.
+
+| ID | Pri. | Fase | Estado | Item / aceite resumido |
+|---|---|---:|---|---|
+| NWI-001 | P1 | 06/07 | Refinar | Definir arquitetura transversal, vocabulário de eventos e contrato versionado para Work Intelligence; documentar fronteiras entre Connect, NexactCAD, NEXACT ID, licenciamento e aplicações futuras, com threat model e RIPD antes da implementação |
+| NWI-002 | P1 | 07 | Refinar | Projetar NEXACT Live View sob demanda, restrito à janela autorizada da aplicação; somente leitura por padrão, sem controle remoto implícito, sem transmissão coletiva permanente e sem gravação contínua por padrão |
+| NWI-003 | P1 | 07 | Refinar | Garantir no Live View indicador permanente, espectadores identificados, início/encerramento inequívocos, autorização contextual, revogação imediata, auditoria e controles LGPD; inicialmente compatível apenas com NexactCAD |
+| NWI-004 | P1 | 05/07 | Refinar | Definir NEXACT Worklog para sessões, projeto ativo, arquivo, tempo registrado, eventos relevantes, versões, entregas e histórico, com idempotência, origem, qualidade, retenção e correlação autorizada por workspace/projeto |
+| NWI-005 | P1 | 08 | Refinar | Modelar NEXACT Performance separando obrigatoriamente tempo de sessão, atividade relevante e produção/entregas; proibir inferência isolada por CPU, mouse, teclado ou inatividade e documentar limitações dos indicadores |
+| NWI-006 | P1 | 08/11 | Refinar | Projetar dashboards explicáveis para usuários e gestores, com escopos por pessoa, equipe, projeto e organização, agregação mínima necessária, acesso auditável e proteção contra ranking individual opaco |
+| NWI-007 | P1 | 08 | Refinar | Projetar Central de Acompanhamento de Equipes para licenças corporativas com cards de profissional, aplicação, projeto, arquivo, sessão, atividade, última interação relevante e status; Live View somente por solicitação individual autorizada |
+| NWI-008 | P2 | 08/11 | Refinar | Definir SLOs, limites de escala, custos, observabilidade, expurgo, direitos do titular, exportação e testes de abuso para Worklog, Performance e Live View antes de piloto corporativo |
 
 ## IA e evolução futura
 
@@ -215,3 +230,6 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 - 3.1.0 — NEX-CON-21: Membership, capabilities, convites, moderação, reports, migration `0021`, testes de privilege escalation/IDOR/ban e UX de governança concluídos.
 - 3.2.0 — NEX-CON-22: canais, mensagens reutilizadas, discussões, respostas, reações, anexos Cloud, Search, reports, migration `0022` e QA desktop/mobile concluídos.
 - 3.3.0 — NEX-CON-23: taxonomia, diretório, tags, filtros, autocomplete, relacionadas, relevância determinística, privacidade P0, migration `0023` e QA responsivo concluídos.
+- 3.4.0 — NEX-CON-24: confiança institucional, CAD Connect oficial, ownership técnico, registros de verificação/revogação, migration `0024` e QA responsivo concluídos.
+- 3.5.0 — NEXACT Work Intelligence registrada para evolução futura: Live View, Worklog, Performance e Central de Acompanhamento de Equipes distribuídos entre as fases 05–11, com limites de privacidade, transparência e não vigilância explícitos.
+- 3.6.0 — NEX-CON-24A: Fase 04 consolidada; CMT-001 concluído, CMT-004 arquivado como duplicado de CMT-020, pendências classificadas e gate final registrado sem P0/P1 internas.
