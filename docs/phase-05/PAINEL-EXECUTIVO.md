@@ -3,9 +3,9 @@
 Atualizado em 2026-08-13.
 
 - ✅ Fases 00–04 concluídas
-- 🔄 Fase 05 — 5/6 prompts (83%)
+- ✅ Fase 05 — 6/6 prompts (100%)
 - ⏳ Fases 06–11 não iniciadas
 
-NEX-CON-25 a 29 estão concluídos localmente. NEX-CON-29 entrega Central de Trabalho, timelines autorizadas e contrato futuro Work Intelligence sem coleta. QA A/B/outsider cobre privacidade, revogação, cross-workspace, injection, paginação e agregação. Activity p95 420 ms e Central p95 440 ms, sob budget de 1.500 ms. P0/P1 internas conhecidas: zero.
+NEX-CON-25 a 29A estão concluídos localmente. O hardening corrigiu revogação do Group contextual, lifecycle de Team e expiração em Search. QA A/B/outsider cobre privacidade, origem dupla, revogação, cross-workspace, injection, paginação e agregação. Medições integradas: autorização p95 212 ms, Project 230 ms, Activity 414 ms, Central 322 ms e Search 283 ms, sob budget de 1.500 ms. P0/P1 internas conhecidas: zero.
 
-Próximo: NEX-CON-29A. Condicionantes externos: NEXACT ID oficial, DPO/retenção, malware scanning, KMS, backup/PITR, observabilidade e carga real. Publicação atual continua na versão privada 29 até autorização do conjunto local.
+Próximo: publicação autorizada da cadeia consolidada; somente depois, Fase 06. Condicionantes externos: NEXACT ID oficial, DPO/retenção, malware scanning, KMS, backup/PITR, observabilidade e carga real. A versão privada permanece 29 até autorização.

@@ -28,6 +28,8 @@ Workspace contém contexto profissional sensível. NEXACT ID autentica; membersh
 | Cross-project/workspace binding | unicidade de recurso e validação do contexto impedem relação arbitrária | mesmo conversation/file em dois Projects: constraint/deny |
 | Autoria como bypass | autoria não prevalece em Cloud Space de Project | autor removido recebe `404` em conteúdo e versões |
 | Conversa residual após revogação | participant + acesso atual ao Project são exigidos | mensagem/histórico após remoção: deny |
+| Group residual ou confused deputy | Group vinculado é `systemManaged`, reautoriza Project e rejeita mutações genéricas | acesso/mutação após última revogação: deny; outra origem válida: allow |
+| Grant direto expirado em Search | participação direta exige `expires_at` futuro e Team ativa antes do ranking | Project/arquivo/conversa/Group expirado não aparece |
 | Search pós-revogação | audience é aplicada antes da resposta e owner bypass é excluído em Cloud Project | arquivo/mensagem desaparecem da busca global/contextual |
 | Deep link/notificação antiga | URL carrega identidade do recurso, nunca autorização | Project/arquivo/conversa revalidam e negam |
 | Activity revela recurso revogado | projeção recalcula Workspace/Project por item e não usa autorização histórica | B removido recebe `404`; Central não retorna Project/arquivo/conversa |
@@ -37,4 +39,4 @@ Workspace contém contexto profissional sensível. NEXACT ID autentica; membersh
 | Recente como vigilância | somente último acesso ao Project, sem duração, idle ou inferência | schema mínimo e sem score |
 | Confusão Activity/Audit/Work Intelligence | fontes, acesso e finalidade separados por ADR-0034 | Audit não aparece; Work Intelligence informa `collecting=false` |
 
-Riscos externos permanecem no Backlog: alta cardinalidade/carga, retenção LGPD, identidade oficial, observabilidade corporativa, backup/PITR e KMS.
+Hardening NEX-CON-29A: P0/P1 internas conhecidas foram zeradas após corrigir lifecycle de Team, revogação multi-origem, Group contextual e expiração em Search. Riscos externos permanecem no Backlog: alta cardinalidade/carga, retenção LGPD, identidade oficial, observabilidade corporativa, backup/PITR e KMS.

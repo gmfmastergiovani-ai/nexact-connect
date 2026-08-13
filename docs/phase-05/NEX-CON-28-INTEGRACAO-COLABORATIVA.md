@@ -24,6 +24,8 @@ O Cloud Authorization Engine identifica o scope Project e recalcula o papel em c
 
 Project Home oferece Visão geral, Arquivos, Conversas, Equipe e Atividade; raiz Cloud, conversa principal, arquivos/mensagens recentes, pesquisa “neste Projeto” e estados vazios/degradados. Contexto técnico aparece apenas como extensão futura, sem NexactCAD funcional, Worklog, Live View, Performance ou monitoramento.
 
+Hardening NEX-CON-29A: o Group da conversa principal é `systemManaged` e reautorizado pelo Project. Mutação genérica de Group não pode convidar, remover ou alterar participantes do contexto, evitando confused deputy e divergência com Team/Project Participation.
+
 ## Eventos e histórico
 
 Eventos de domínio existentes alimentam a atividade básica sem copiar Audit Log. Relações Cloud/conversa são auditadas. A timeline completa permanece no NEX-CON-29. URLs temporárias continuam limitadas pela expiração já emitida; revogação impede novas emissões e todo acesso mediado pela API.

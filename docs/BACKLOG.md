@@ -1,6 +1,6 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 4.1.0 · Data-base: 2026-08-13
+Versão: 4.2.0 · Data-base: 2026-08-13
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
@@ -149,12 +149,13 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | CLD-013 | P2 | futura | Refinar | Guest principal e compartilhamento externo com NEXACT ID, token hash, expiração curta, revogação, rate limit e revisão DPO |
 | CLD-014 | P2 | contínua | Refinar | Validar timeout, circuit breaker e chaos tests do provider com SLO/telemetria corporativos; preservar idempotência e compensação |
 | PRJ-001 | P1 | 05 | Concluído | Project profissional dentro do Workspace: identity, lifecycle, responsável, metadados, policy, audit/eventos, Search, migração legada e UI responsiva |
-| PRJ-002 | P1 | 05 | Concluído | Equipes, convites, papéis e participações granulares entregues no NEX-CON-27 |
+| PRJ-002 | P1 | 05 | Concluído | Equipes, convites, papéis, lifecycle completo e participações granulares consolidados no NEX-CON-29A |
 | PRJ-005 | P2 | 05+ | Planejado | Transferência explícita de ownership e regras ABAC `deny` por sujeito, com dupla confirmação e auditoria |
 | PRJ-003 | P1 | 05 | Concluído | Cloud Root, conversa principal, bindings, Search contextual e revogação integrada entregues no NEX-CON-28 |
 | PRJ-004 | P2 | 05 | Concluído | Activity Feed projetada de eventos existentes, timeline autorizada e Central de Trabalho entregues no NEX-CON-29 |
 | PRJ-006 | P2 | 05+ | Refinar | Fluxo administrativo para vincular grupo existente ao Project, exigindo mesmo Workspace e validação cross-binding |
 | PRJ-007 | P2 | futura | Refinar | Acesso externo/guest a Project e arquivos somente após contrato NEXACT ID, política DPO, expiração e auditoria |
+| PRJ-008 | P1 | 05 | Concluído | Revogação multi-origem sincroniza Project, conversa e Group gerenciado; expiração aplicada em Search; P0/P1 internas zeradas no NEX-CON-29A |
 | TEC-001 | P1 | 06 | Refinar | Semântica de comentário, revisão e aprovação técnica |
 | TEC-002 | P1 | 06 | Refinar | Evidência/versionamento e vínculo conversa–artefato–decisão |
 
@@ -244,3 +245,4 @@ Os itens abaixo registram uma iniciativa futura e não autorizam implementação
 - 3.9.0 — NEX-CON-27: convites, papéis, Equipes, participações diretas/via Equipe, visibilidade restrita, revogação imediata e enforcement em Project/Search/Files concluídos.
 - 4.0.0 — NEX-CON-28: Project agregador, Cloud Root e conversa principal idempotentes, Search contextual, recentes, atividade básica e revogação ponta a ponta concluídos localmente.
 - 4.1.0 — NEX-CON-29: Activity Feed como projeção autorizada, timelines, Central de Trabalho, recentes mínimos, migration `0029` e contrato futuro Work Intelligence concluídos localmente.
+- 4.2.0 — NEX-CON-29A: Fase 05 consolidada com lifecycle de Team, confirmação destrutiva, revogação multi-origem, Group de Project gerenciado, expiração em Search, inventário e gate sem P0/P1 internas.

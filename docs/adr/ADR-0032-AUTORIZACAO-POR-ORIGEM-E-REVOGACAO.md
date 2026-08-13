@@ -10,6 +10,8 @@ Papéis do Workspace: proprietário, administrador, gerente de projetos, colabor
 
 Membership, convite, Equipe e participação usam lifecycle explícito. Remoção é lógica e consultada imediatamente, sem cache de autorização. O proprietário não pode ser removido ou rebaixado por esses endpoints. Referências cross-workspace são rejeitadas. Negação ocorre por padrão e recursos não autorizados retornam `404` quando sua existência é sensível.
 
+O hardening NEX-CON-29A fixa a sincronização de recursos contextuais: revogar a última origem arquiva o participante da conversa e remove sua membership do Group gerenciado; uma origem independente ainda válida preserva ambas. Expiração e lifecycle da Team são verificados em Project, Search, Activity e Group. Team pode ser editada e arquivada; o arquivamento revoga participações derivadas e reconcilia os recursos do Project.
+
 ## Consequências
 
 - Search e Files repetem o mesmo predicado de audiência para impedir vazamento lateral.

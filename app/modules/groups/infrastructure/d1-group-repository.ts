@@ -12,8 +12,8 @@ export class D1GroupRepository implements GroupRepositoryPort {
       g.category,g.privacy,gm.role,(SELECT COUNT(*) FROM group_memberships x WHERE x.group_id=g.id AND x.status='active') AS memberCount,
       c.last_message_at AS lastMessageAt,g.created_at AS createdAt FROM groups g
       JOIN group_memberships gm ON gm.group_id=g.id AND gm.user_id=? AND gm.status='active'
-      JOIN conversations c ON c.id=g.conversation_id WHERE g.status='active' ORDER BY COALESCE(c.last_message_at,g.updated_at) DESC`)
-      .bind(userId).all<GroupSummary>();
+      JOIN conversations c ON c.id=g.conversation_id WHERE g.status='active' AND (NOT EXISTS(SELECT 1 FROM project_resource_bindings b WHERE b.resource_type='group' AND b.resource_id=g.id AND b.status='active') OR EXISTS(SELECT 1 FROM project_resource_bindings b JOIN projects p ON p.id=b.project_id JOIN workspace_contexts w ON w.id=p.workspace_id JOIN workspace_memberships wm ON wm.workspace_id=p.workspace_id AND wm.user_id=? AND wm.status='active' WHERE b.resource_type='group' AND b.resource_id=g.id AND b.status='active' AND w.status IN ('active','archived') AND (p.owner_user_id=? OR wm.role IN ('owner','administrator') OR p.visibility IN ('workspace','organization','public') OR EXISTS(SELECT 1 FROM project_memberships pm WHERE pm.project_id=p.id AND pm.user_id=? AND pm.status='active' AND (pm.expires_at IS NULL OR pm.expires_at>CURRENT_TIMESTAMP)) OR EXISTS(SELECT 1 FROM project_team_participations pt JOIN workspace_team_memberships tm ON tm.team_id=pt.team_id AND tm.user_id=? AND tm.status='active' JOIN workspace_teams t ON t.id=pt.team_id AND t.status='active' WHERE pt.project_id=p.id AND pt.status='active')))) ORDER BY COALESCE(c.last_message_at,g.updated_at) DESC`)
+      .bind(userId,userId,userId,userId,userId).all<GroupSummary>();
     return result.results;
   }
 
@@ -56,6 +56,7 @@ export class D1GroupRepository implements GroupRepositoryPort {
   }
 
   async update(groupId: string, userId: string, input: Partial<CreateGroupInput>, correlationId: string) {
+    await this.assertIndependentGroup(groupId);
     await this.requireManager(groupId, userId);
     const current = await this.db.prepare("SELECT * FROM groups WHERE id=? AND status='active'").bind(groupId).first<Record<string, unknown>>();
     if (!current) throw new NotFoundError("Group");
@@ -76,6 +77,7 @@ export class D1GroupRepository implements GroupRepositoryPort {
   }
 
   async remove(groupId: string, userId: string, correlationId: string) {
+    await this.assertIndependentGroup(groupId);
     await this.requireOwner(groupId, userId);
     const group = await this.db.prepare("SELECT conversation_id AS conversationId FROM groups WHERE id=? AND status='active'").bind(groupId).first<{ conversationId: string }>();
     if (!group) throw new NotFoundError("Group");
@@ -90,6 +92,7 @@ export class D1GroupRepository implements GroupRepositoryPort {
   }
 
   async invite(groupId: string, userId: string, inviteeUserId: string, role: GroupRole, correlationId: string) {
+    await this.assertIndependentGroup(groupId);
     await this.requireManager(groupId, userId);
     this.role(role, false);
     const user = await this.db.prepare("SELECT id FROM user_profiles WHERE id=? AND status='active'").bind(inviteeUserId).first();
@@ -123,6 +126,7 @@ export class D1GroupRepository implements GroupRepositoryPort {
       JOIN groups g ON g.id=i.group_id WHERE i.id=? AND i.invitee_user_id=? AND i.status='pending' AND i.expires_at>?`)
       .bind(invitationId, userId, new Date().toISOString()).first<Record<string, unknown>>();
     if (!invitation) throw new NotFoundError("Invitation");
+    await this.assertIndependentGroup(String(invitation.group_id));
     const now = new Date().toISOString();
     const statements = [
       this.db.prepare("UPDATE group_invitations SET status=?,responded_at=? WHERE id=?").bind(decision, now, invitationId),
@@ -145,6 +149,7 @@ export class D1GroupRepository implements GroupRepositoryPort {
     const invitation = await this.db.prepare("SELECT id,group_id AS groupId,invitee_user_id AS inviteeUserId FROM group_invitations WHERE id=? AND status='pending'")
       .bind(invitationId).first<{ id: string; groupId: string; inviteeUserId: string }>();
     if (!invitation) throw new NotFoundError("Invitation");
+    await this.assertIndependentGroup(invitation.groupId);
     await this.requireManager(invitation.groupId, userId);
     const now = new Date().toISOString();
     await this.db.batch([
@@ -156,6 +161,7 @@ export class D1GroupRepository implements GroupRepositoryPort {
   }
 
   async changeRole(groupId: string, actorId: string, memberUserId: string, role: GroupRole, correlationId: string) {
+    await this.assertIndependentGroup(groupId);
     await this.requireOwner(groupId, actorId);
     this.role(role, false);
     const member = await this.db.prepare("SELECT role FROM group_memberships WHERE group_id=? AND user_id=? AND status='active'").bind(groupId, memberUserId).first<{ role: string }>();
@@ -169,6 +175,7 @@ export class D1GroupRepository implements GroupRepositoryPort {
   }
 
   async removeMember(groupId: string, actorId: string, memberUserId: string, correlationId: string) {
+    await this.assertIndependentGroup(groupId);
     const actorRole = await this.membershipRole(groupId, actorId);
     if (actorId !== memberUserId && actorRole !== "owner" && actorRole !== "administrator") throw new ForbiddenError();
     const target = await this.db.prepare(`SELECT gm.role,g.conversation_id AS conversationId FROM group_memberships gm
@@ -187,12 +194,13 @@ export class D1GroupRepository implements GroupRepositoryPort {
 
   private async membershipRole(groupId: string, userId: string): Promise<GroupRole> {
     const row = await this.db.prepare(`SELECT gm.role FROM group_memberships gm JOIN groups g ON g.id=gm.group_id
-      WHERE gm.group_id=? AND gm.user_id=? AND gm.status='active' AND g.status='active'`).bind(groupId, userId).first<{ role: GroupRole }>();
+      WHERE gm.group_id=? AND gm.user_id=? AND gm.status='active' AND g.status='active' AND (NOT EXISTS(SELECT 1 FROM project_resource_bindings b WHERE b.resource_type='group' AND b.resource_id=g.id AND b.status='active') OR EXISTS(SELECT 1 FROM project_resource_bindings b JOIN projects p ON p.id=b.project_id JOIN workspace_contexts w ON w.id=p.workspace_id JOIN workspace_memberships wm ON wm.workspace_id=p.workspace_id AND wm.user_id=? AND wm.status='active' WHERE b.resource_type='group' AND b.resource_id=g.id AND b.status='active' AND w.status IN ('active','archived') AND (p.owner_user_id=? OR wm.role IN ('owner','administrator') OR p.visibility IN ('workspace','organization','public') OR EXISTS(SELECT 1 FROM project_memberships pm WHERE pm.project_id=p.id AND pm.user_id=? AND pm.status='active' AND (pm.expires_at IS NULL OR pm.expires_at>CURRENT_TIMESTAMP)) OR EXISTS(SELECT 1 FROM project_team_participations pt JOIN workspace_team_memberships tm ON tm.team_id=pt.team_id AND tm.user_id=? AND tm.status='active' JOIN workspace_teams t ON t.id=pt.team_id AND t.status='active' WHERE pt.project_id=p.id AND pt.status='active'))))`).bind(groupId,userId,userId,userId,userId,userId).first<{ role: GroupRole }>();
     if (!row) throw new ForbiddenError();
     return row.role;
   }
   private async requireManager(groupId: string, userId: string) { const role = await this.membershipRole(groupId, userId); if (role !== "owner" && role !== "administrator") throw new ForbiddenError(); }
   private async requireOwner(groupId: string, userId: string) { if (await this.membershipRole(groupId, userId) !== "owner") throw new ForbiddenError(); }
+  private async assertIndependentGroup(groupId:string) { if(await this.db.prepare("SELECT 1 ok FROM project_resource_bindings WHERE resource_type='group' AND resource_id=? AND status='active'").bind(groupId).first())throw new ValidationError("Project-managed group must be changed through Project access management"); }
   private role(role: GroupRole, ownerAllowed: boolean) { if (!ROLES.has(role) || (!ownerAllowed && role === "owner")) throw new ValidationError("Papel de grupo inválido"); }
   private privacy(value?: GroupPrivacy): GroupPrivacy { const privacy = value ?? "private"; if (privacy !== "private" && privacy !== "restricted") throw new ValidationError("Privacidade inválida"); return privacy; }
   private history(groupId: string, actorId: string, action: string, targetUserId: string | null, context: Record<string, unknown>) {

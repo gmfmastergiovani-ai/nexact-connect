@@ -7,6 +7,7 @@ Status: concluído localmente em 2026-08-13.
 - Convites de Workspace idempotentes, expiráveis, canceláveis, aceitos ou recusados pelo destinatário NEXACT ID.
 - Memberships com papéis derivados, owner protegido, histórico lógico e revogação imediata.
 - Equipes reutilizáveis dentro do Workspace, com participantes que obrigatoriamente possuem membership ativa no mesmo contexto.
+- Lifecycle completo de Equipe: criação, edição de nome/descrição e arquivamento confirmado, auditado e com revogação derivada.
 - Participações diretas e por Equipe no Project, com origem exibida na interface.
 - Visibilidade `workspace` e `restricted`; dados legados `private` migram para `restricted` para preservar menor privilégio.
 - Enforcement em detalhe/lista de Projects, Search e Files vinculados.
@@ -27,5 +28,7 @@ Status: concluído localmente em 2026-08-13.
 | Visualizador direto/via Equipe | sim | — | não | não |
 
 Todos os endpoints exigem sessão, validação de contexto e autorização server-side. Convites e criação de Equipes possuem rate limit. Cross-workspace, IDOR, mass assignment de capabilities, remoção de owner e escalada por visualizador são negados. A migration `0027_left_scarlet_spider.sql` foi validada sobre base legada em memória.
+
+O NEX-CON-29A consolidou a revogação multi-origem: retirar acesso direto preserva Team válida; retirar Team preserva participação direta válida; retirar a última origem remove imediatamente conversa e Group gerenciados do Project. Ações destrutivas e alteração privilegiada exigem confirmação na interface.
 
 Fora de escopo: Feed completo, central de trabalho, empresas e integração colaborativa ampliada permanecem nos próximos prompts. Transferência explícita de ownership e um mecanismo ABAC de `deny` por sujeito permanecem evoluções controladas.

@@ -7,6 +7,6 @@
 | NEX-CON-27 | Concluído localmente | Convites, papéis, Teams, participação e revogação |
 | NEX-CON-28 | Concluído localmente | Project agregador, Cloud Root, conversa, Search contextual, recentes e atividade básica |
 | NEX-CON-29 | Concluído localmente | Activity Feed autorizado, histórico paginado, Central e contrato Work Intelligence |
-| NEX-CON-29A | Planejado | Hardening e consolidação da fase |
+| NEX-CON-29A | Concluído localmente | Hardening, lifecycle de Team, revogação multi-origem, Group gerenciado, Search e gate da fase |
 
-NEX-CON-29A é o próximo prompt. A Fase 06 não deve começar antes de sua consolidação. A publicação da cadeia local exige autorização explícita.
+A Fase 05 está tecnicamente consolidada, sem P0/P1 internas conhecidas. A publicação da cadeia local exige autorização explícita antes da Fase 06.
