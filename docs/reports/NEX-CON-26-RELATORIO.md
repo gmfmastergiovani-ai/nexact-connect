@@ -22,3 +22,7 @@ Audience query exige membership ativa do Workspace. Create/edit/archive dependem
 ## Pendências
 
 Equipes e overrides: NEX-CON-27. Integração operacional Cloud/Comunicação: NEX-CON-28. Timeline: NEX-CON-29. Scanning, NEXACT ID oficial, DPO/retenção, KMS, backup/PITR, observabilidade e carga externa continuam condicionantes corporativos.
+
+## Versionamento e publicação
+
+Commit local da entrega: `de3c7f9` (referência anterior ao registro deste próprio relatório). Push e deploy privado aguardam autorização explícita específica para o commit final; a versão privada publicada permanece inalterada.
