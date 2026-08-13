@@ -2,9 +2,10 @@ import { ValidationError } from "@/app/core/http/errors";
 import type { ProjectRepository } from "../application/ports";
 import { canTransitionProject, type CreateProjectInput, type Project, type ProjectDiscipline, type ProjectHierarchyType, type ProjectListQuery, type ProjectStatus, type ProjectType, type ProjectVisibility, type UpdateProjectInput } from "../domain/project";
 import { ProjectPolicy, type ProjectWorkspaceAccess } from "../domain/project-policy";
+import { AccessPolicy } from "@/app/modules/access/domain/access-policy";
 
 type ProjectRow = {
-  id:string; workspace_id:string; workspace_name:string; workspace_status:string; membership_role:string; capabilities_json:string;
+  id:string; actor_user_id:string; workspace_id:string; workspace_name:string; workspace_status:string; membership_role:string; capabilities_json:string; direct_role:string|null; team_role:string|null;
   parent_project_id:string|null; hierarchy_type:string; name:string; code:string|null; description:string; project_type:string;
   primary_discipline:string; related_disciplines_json:string; owner_user_id:string; responsible_user_id:string|null; responsible_name:string|null;
   organization_id:string|null; status:string; visibility:string; language:string; timezone:string; start_date:string|null; target_date:string|null;
@@ -19,7 +20,7 @@ function access(row:{workspace_status:string;membership_role:string;capabilities
   return { workspaceStatus:row.workspace_status,role:row.membership_role,capabilities:json(row.capabilities_json,[]) };
 }
 function toProject(row:ProjectRow):Project {
-  const permission=access(row);
+  const snapshot={workspaceStatus:row.workspace_status,workspaceRole:row.membership_role,visibility:row.visibility,ownerUserId:row.owner_user_id,actorUserId:row.actor_user_id,directRole:row.direct_role,teamRole:row.team_role};
   return {
     id:row.id,workspaceId:row.workspace_id,workspaceName:row.workspace_name,parentProjectId:row.parent_project_id,
     hierarchyType:row.hierarchy_type as ProjectHierarchyType,name:row.name,code:row.code,description:row.description,type:row.project_type as ProjectType,
@@ -28,11 +29,13 @@ function toProject(row:ProjectRow):Project {
     visibility:row.visibility as ProjectVisibility,language:row.language,timezone:row.timezone,startDate:row.start_date,targetDate:row.target_date,
     completedAt:row.completed_at,cloudRootFolderId:row.cloud_root_folder_id,settings:json(row.settings_json,{}),metadata:json(row.metadata_json,{}),
     version:Number(row.version),archivedAt:row.archived_at,createdAt:row.created_at,updatedAt:row.updated_at,
-    capabilities:{view:ProjectPolicy.canViewProject(permission),edit:ProjectPolicy.canEditProject(permission)&&row.status!=="archived",archive:ProjectPolicy.canArchiveProject(permission)&&row.status!=="archived",manage:ProjectPolicy.canManageProject(permission)},
+    capabilities:{view:AccessPolicy.canViewProject(snapshot),edit:AccessPolicy.canEditProject(snapshot)&&row.status!=="archived",archive:AccessPolicy.canManageProject(snapshot)&&row.status!=="archived",manage:AccessPolicy.canManageProject(snapshot)},
   };
 }
 
-const SELECT = `SELECT p.*,w.name workspace_name,w.status workspace_status,wm.role membership_role,wm.capabilities_json,
+const SELECT = `SELECT p.*,? actor_user_id,w.name workspace_name,w.status workspace_status,wm.role membership_role,wm.capabilities_json,
+  (SELECT pm.role FROM project_memberships pm WHERE pm.project_id=p.id AND pm.user_id=? AND pm.status='active' AND (pm.expires_at IS NULL OR pm.expires_at>CURRENT_TIMESTAMP) LIMIT 1) direct_role,
+  (SELECT pt.role FROM project_team_participations pt JOIN workspace_team_memberships tm ON tm.team_id=pt.team_id AND tm.user_id=? AND tm.status='active' JOIN workspace_teams t ON t.id=pt.team_id AND t.status='active' WHERE pt.project_id=p.id AND pt.status='active' ORDER BY CASE pt.role WHEN 'project_manager' THEN 0 WHEN 'editor' THEN 1 WHEN 'contributor' THEN 2 ELSE 3 END LIMIT 1) team_role,
   u.display_name responsible_name,COALESCE((SELECT json_group_object(pm.key,pm.value) FROM project_metadata pm WHERE pm.project_id=p.id),'{}') metadata_json
   FROM projects p JOIN workspace_contexts w ON w.id=p.workspace_id
   JOIN workspace_memberships wm ON wm.workspace_id=w.id AND wm.user_id=? AND wm.status='active'
@@ -50,8 +53,8 @@ export class D1ProjectRepository implements ProjectRepository {
     const id=crypto.randomUUID(),now=new Date().toISOString(),responsible=input.responsibleUserId??actorUserId;
     const statements=[
       this.connection.prepare(`INSERT INTO projects (id,workspace_id,parent_project_id,hierarchy_type,name,code,description,project_type,primary_discipline,related_disciplines_json,owner_user_id,responsible_user_id,status,visibility,language,timezone,start_date,target_date,settings_json,version,created_at,updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?, 'draft',?,?,?,?,?, '{}',1,?,?)`).bind(id,input.workspaceId,input.parentProjectId??null,input.hierarchyType??"project",input.name,input.code??null,input.description??"",input.type??"other",input.primaryDiscipline??"multidisciplinary",JSON.stringify(input.relatedDisciplines??[]),actorUserId,responsible,input.visibility??"private",input.language??"pt-BR",input.timezone??permission.timezone,input.startDate??null,input.targetDate??null,now,now),
-      this.connection.prepare("INSERT INTO project_memberships (id,project_id,user_id,role,status,created_at) VALUES (?,?,?,'owner','active',?) ON CONFLICT(project_id,user_id) DO NOTHING").bind(crypto.randomUUID(),id,actorUserId,now),
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?, 'draft',?,?,?,?,?, '{}',1,?,?)`).bind(id,input.workspaceId,input.parentProjectId??null,input.hierarchyType??"project",input.name,input.code??null,input.description??"",input.type??"other",input.primaryDiscipline??"multidisciplinary",JSON.stringify(input.relatedDisciplines??[]),actorUserId,responsible,input.visibility??"workspace",input.language??"pt-BR",input.timezone??permission.timezone,input.startDate??null,input.targetDate??null,now,now),
+      this.connection.prepare("INSERT INTO project_memberships (id,project_id,user_id,role,status,capabilities_json,added_by_user_id,created_at,updated_at) VALUES (?,?,?,'owner','active','[]',?,?,?) ON CONFLICT(project_id,user_id) DO NOTHING").bind(crypto.randomUUID(),id,actorUserId,actorUserId,now,now),
       this.connection.prepare("INSERT INTO project_status_history (id,project_id,from_status,to_status,actor_user_id,reason,occurred_at) VALUES (?,?,NULL,'draft',?,'created',?)").bind(crypto.randomUUID(),id,actorUserId,now),
     ];
     for(const [key,value] of Object.entries(input.metadata??{}))statements.push(this.connection.prepare("INSERT INTO project_metadata (id,project_id,key,value,value_type,updated_at) VALUES (?,?,?,?,'text',?)").bind(crypto.randomUUID(),id,key,value,now));
@@ -61,15 +64,15 @@ export class D1ProjectRepository implements ProjectRepository {
   }
 
   async findById(projectId:string,userId:string):Promise<Project|null>{
-    const row=await this.connection.prepare(`${SELECT} WHERE p.id=? AND w.status!='deleted' LIMIT 1`).bind(userId,projectId).first<ProjectRow>();
-    if(!row||!ProjectPolicy.canViewProject(access(row)))return null;
+    const row=await this.connection.prepare(`${SELECT} WHERE p.id=? AND w.status!='deleted' LIMIT 1`).bind(userId,userId,userId,userId,projectId).first<ProjectRow>();
+    if(!row||!AccessPolicy.canViewProject({workspaceStatus:row.workspace_status,workspaceRole:row.membership_role,visibility:row.visibility,ownerUserId:row.owner_user_id,actorUserId:userId,directRole:row.direct_role,teamRole:row.team_role}))return null;
     return toProject(row);
   }
 
   async list(userId:string,query:ProjectListQuery){
     const permission=await this.workspaceAccess(query.workspaceId,userId);
-    if(!permission||!ProjectPolicy.canViewProject(access(permission)))return {items:[],nextCursor:null};
-    const where=["p.workspace_id=?","w.status!='deleted'"];const values:unknown[]=[userId,query.workspaceId];
+    if(!permission)return {items:[],nextCursor:null};
+    const where=["p.workspace_id=?","w.status!='deleted'",`(p.visibility IN ('workspace','organization','public') OR p.owner_user_id=? OR wm.role IN ('owner','administrator') OR EXISTS (SELECT 1 FROM project_memberships px WHERE px.project_id=p.id AND px.user_id=? AND px.status='active' AND (px.expires_at IS NULL OR px.expires_at>CURRENT_TIMESTAMP)) OR EXISTS (SELECT 1 FROM project_team_participations ptx JOIN workspace_team_memberships tmx ON tmx.team_id=ptx.team_id AND tmx.user_id=? AND tmx.status='active' JOIN workspace_teams tx ON tx.id=ptx.team_id AND tx.status='active' WHERE ptx.project_id=p.id AND ptx.status='active'))`];const values:unknown[]=[userId,userId,userId,userId,query.workspaceId,userId,userId,userId];
     if(query.status&&query.status!=="all"){where.push("p.status=?");values.push(query.status);}
     if(query.discipline){where.push("(p.primary_discipline=? OR EXISTS (SELECT 1 FROM json_each(p.related_disciplines_json) d WHERE d.value=?))");values.push(query.discipline,query.discipline);}
     if(query.type){where.push("p.project_type=?");values.push(query.type);}

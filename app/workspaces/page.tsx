@@ -1,2 +1,1 @@
-import {WorkspacesPage}from"@/app/components/workspaces/WorkspacesPage";export default function Page(){return <WorkspacesPage/>}
-
+import {WorkspacesPage}from"@/app/components/workspaces/WorkspacesPage";import{WorkspaceInvitations}from"@/app/components/workspaces/WorkspaceInvitations";export default function Page(){return <><WorkspaceInvitations/><WorkspacesPage/></>}

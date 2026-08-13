@@ -79,7 +79,7 @@ export class WorkspaceService {
     if (input.settings !== undefined) {
       const allowed = new Set(["defaultProjectVisibility", "activityDigest"]);
       if (Object.keys(input.settings).some((key) => !allowed.has(key))) throw new ValidationError("Unsupported workspace setting");
-      if (input.settings.defaultProjectVisibility && !["private", "organization"].includes(input.settings.defaultProjectVisibility)) throw new ValidationError("Invalid project visibility setting");
+      if (input.settings.defaultProjectVisibility && !["workspace", "restricted"].includes(input.settings.defaultProjectVisibility)) throw new ValidationError("Invalid project visibility setting");
       if (input.settings.activityDigest && !["none", "daily", "weekly"].includes(input.settings.activityDigest)) throw new ValidationError("Invalid activity digest setting");
       output.settings = input.settings;
     }
@@ -101,4 +101,3 @@ export class WorkspaceService {
     return output;
   }
 }
-

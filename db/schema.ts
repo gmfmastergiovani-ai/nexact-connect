@@ -143,13 +143,61 @@ export const workspaceMemberships = sqliteTable(
     role: text("role").notNull().default("member"),
     status: text("status").notNull().default("active"),
     capabilitiesJson: text("capabilities_json").notNull().default("[]"),
+    invitedByUserId: text("invited_by_user_id").references(() => userProfiles.id, { onDelete: "set null" }),
+    invitedAt: text("invited_at"),
     joinedAt: text("joined_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+    removedAt: text("removed_at"),
+    metadataJson: text("metadata_json").notNull().default("{}"),
+    version: integer("version").notNull().default(1),
     updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
   },
   (table) => [
     uniqueIndex("uq_workspace_memberships_workspace_user").on(table.workspaceId, table.userId),
     index("idx_workspace_memberships_user_status").on(table.userId, table.status, table.updatedAt),
   ],
+);
+
+export const workspaceInvitations = sqliteTable(
+  "workspace_invitations",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id").notNull().references(() => workspaceContexts.id, { onDelete: "cascade" }),
+    inviteeUserId: text("invitee_user_id").notNull().references(() => userProfiles.id, { onDelete: "cascade" }),
+    invitedByUserId: text("invited_by_user_id").notNull().references(() => userProfiles.id, { onDelete: "restrict" }),
+    role: text("role").notNull().default("contributor"),
+    capabilitiesJson: text("capabilities_json").notNull().default("[]"),
+    status: text("status").notNull().default("pending"),
+    expiresAt: text("expires_at").notNull(),
+    respondedAt: text("responded_at"),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    uniqueIndex("uq_workspace_invitations_pending").on(table.workspaceId, table.inviteeUserId).where(sql`status = 'pending'`),
+    index("idx_workspace_invitations_invitee_status").on(table.inviteeUserId, table.status, table.expiresAt),
+  ],
+);
+
+export const workspaceTeams = sqliteTable(
+  "workspace_teams",
+  {
+    id: text("id").primaryKey(), workspaceId: text("workspace_id").notNull().references(() => workspaceContexts.id, { onDelete: "cascade" }),
+    name: text("name").notNull(), description: text("description").notNull().default(""), status: text("status").notNull().default("active"),
+    createdByUserId: text("created_by_user_id").notNull().references(() => userProfiles.id, { onDelete: "restrict" }),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`), updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [uniqueIndex("uq_workspace_teams_name").on(table.workspaceId, table.name), index("idx_workspace_teams_workspace_status").on(table.workspaceId, table.status)],
+);
+
+export const workspaceTeamMemberships = sqliteTable(
+  "workspace_team_memberships",
+  {
+    id: text("id").primaryKey(), teamId: text("team_id").notNull().references(() => workspaceTeams.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull().references(() => userProfiles.id, { onDelete: "cascade" }), role: text("role").notNull().default("member"),
+    status: text("status").notNull().default("active"), addedByUserId: text("added_by_user_id").notNull().references(() => userProfiles.id, { onDelete: "restrict" }),
+    joinedAt: text("joined_at").notNull().default(sql`CURRENT_TIMESTAMP`), removedAt: text("removed_at"), updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [uniqueIndex("uq_workspace_team_memberships_team_user").on(table.teamId, table.userId), index("idx_workspace_team_memberships_user_status").on(table.userId, table.status)],
 );
 
 export const workspacePreferences = sqliteTable("workspace_preferences", {
@@ -179,7 +227,7 @@ export const projects = sqliteTable(
     organizationId: text("organization_id"),
     responsibleUserId: text("responsible_user_id").references(() => userProfiles.id, { onDelete: "set null" }),
     status: text("status").notNull().default("active"),
-    visibility: text("visibility").notNull().default("private"),
+    visibility: text("visibility").notNull().default("workspace"),
     language: text("language").notNull().default("pt-BR"),
     timezone: text("timezone").notNull().default("America/Sao_Paulo"),
     startDate: text("start_date"),
@@ -213,13 +261,29 @@ export const projectMemberships = sqliteTable(
       .references(() => userProfiles.id, { onDelete: "cascade" }),
     role: text("role").notNull(),
     status: text("status").notNull().default("active"),
+    capabilitiesJson: text("capabilities_json").notNull().default("[]"),
+    addedByUserId: text("added_by_user_id").references(() => userProfiles.id, { onDelete: "set null" }),
     expiresAt: text("expires_at"),
     createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+    removedAt: text("removed_at"),
   },
   (table) => [
     uniqueIndex("uq_project_memberships_project_user").on(table.projectId, table.userId),
     index("idx_project_memberships_user_status").on(table.userId, table.status),
   ],
+);
+
+export const projectTeamParticipations = sqliteTable(
+  "project_team_participations",
+  {
+    id: text("id").primaryKey(), projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+    teamId: text("team_id").notNull().references(() => workspaceTeams.id, { onDelete: "cascade" }), role: text("role").notNull().default("contributor"),
+    capabilitiesJson: text("capabilities_json").notNull().default("[]"), status: text("status").notNull().default("active"),
+    addedByUserId: text("added_by_user_id").notNull().references(() => userProfiles.id, { onDelete: "restrict" }),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`), updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`), removedAt: text("removed_at"),
+  },
+  (table) => [uniqueIndex("uq_project_team_participations_project_team").on(table.projectId, table.teamId), index("idx_project_team_participations_team_status").on(table.teamId, table.status)],
 );
 
 export const projectFolders = sqliteTable(

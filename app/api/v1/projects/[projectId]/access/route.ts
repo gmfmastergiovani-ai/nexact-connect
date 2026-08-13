@@ -1,0 +1,2 @@
+import{ok,withApiHandler}from"@/app/core/http/api-handler";import{accessContainer}from"@/app/modules/access/api/container";import{requireSession}from"@/app/modules/identity/api/require-session";
+export const dynamic="force-dynamic";export const GET=withApiHandler(async r=>{const s=await requireSession(r),id=new URL(r.url).pathname.split("/")[4];return ok(await(await accessContainer()).projectAccess(id,s.userId),r);});

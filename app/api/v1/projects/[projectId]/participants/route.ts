@@ -1,0 +1,2 @@
+import{ok,withApiHandler}from"@/app/core/http/api-handler";import{createRequestContext}from"@/app/core/observability/request-context";import{accessContainer}from"@/app/modules/access/api/container";import{requireSession}from"@/app/modules/identity/api/require-session";
+export const dynamic="force-dynamic";export const POST=withApiHandler(async r=>{const s=await requireSession(r),id=new URL(r.url).pathname.split("/")[4];return ok(await(await accessContainer()).addProjectParticipant(id,s.userId,await r.json(),createRequestContext(r).correlationId),r,{status:201});});

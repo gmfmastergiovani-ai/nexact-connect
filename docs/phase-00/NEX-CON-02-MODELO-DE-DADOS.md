@@ -75,6 +75,8 @@ Todas as entidades persistentes possuem `id`, `created_at` e, quando mutáveis, 
 
 Situação NEX-CON-26: `projects`, `project_memberships`, `project_metadata` e `project_status_history` estão implementadas. Project preserva UUID e Workspace; código é único apenas no Workspace; classificação usa tipo, disciplina principal e relacionadas; responsável precisa pertencer ao Workspace; archive é lógico. `project_links`/Cloud Root operacional e milestones permanecem evolução posterior.
 
+Situação NEX-CON-27: `workspace_invitations`, `workspace_teams`, `workspace_team_memberships` e `project_team_participations` foram adicionadas. `workspace_memberships` e `project_memberships` ganharam lifecycle, origem administrativa, capabilities derivadas e revogação lógica. Visibilidade de Project foi consolidada em `workspace` e `restricted`; a migration converte `private` legado em `restricted` e preserva IDs.
+
 ### Comunidades — 1 implementada + 4 planejadas
 
 | Entidade | Propósito | Campos/relações essenciais |

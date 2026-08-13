@@ -20,6 +20,9 @@ Workspace contém contexto profissional sensível. NEXACT ID autentica; membersh
 | Responsável externo | responsável precisa ser membership ativa no mesmo Workspace | usuário B externo: `400` |
 | Transição arbitrária | state machine server-side e histórico append-only | `ON_HOLD → COMPLETED`: `400` |
 | Escrita pós-archive | ProjectPolicy + status bloqueiam PATCH; archive é lógico | PATCH após archive: `404` |
+| Vazamento de Project restrito | Resolução server-side por Workspace, direta ou Equipe em Project, Search e Files | Remover a única origem torna detalhe/lista/pesquisa/arquivo inacessíveis imediatamente |
+| Escalada de papel/capability | Papéis enumerados e capabilities derivadas; campos protegidos não vêm do cliente | Viewer não edita; cross-workspace e mass assignment negados |
+| Remoção do proprietário | Membership owner é protegida; transferência não ocorre implicitamente | DELETE/rebaixamento do owner: `400` |
 | Vazamento em Search/Files | autorização pelo Workspace ocorre antes do ranking/acesso | consultas externas não retornam Project |
 
 Riscos externos permanecem no Backlog: alta cardinalidade/carga, retenção LGPD, identidade oficial, observabilidade corporativa, backup/PITR e KMS.

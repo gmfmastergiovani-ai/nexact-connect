@@ -1,4 +1,4 @@
-export const PROJECT_VISIBILITIES = ["private", "organization", "public"] as const;
+export const PROJECT_VISIBILITIES = ["workspace", "restricted"] as const;
 export const PROJECT_HIERARCHY_TYPES = ["project", "subproject", "module", "discipline", "phase"] as const;
 export const PROJECT_TYPES = ["design", "construction", "inspection", "survey", "study", "other"] as const;
 export const PROJECT_DISCIPLINES = ["architecture", "structures", "hydraulics", "electrical", "topography", "geotechnics", "infrastructure", "sanitation", "multidisciplinary"] as const;

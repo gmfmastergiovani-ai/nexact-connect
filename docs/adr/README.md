@@ -33,5 +33,6 @@
 | [ADR-0029](ADR-0029-CONFIANCA-INSTITUCIONAL-E-OWNERSHIP-DE-PLATAFORMA.md) | Confiança institucional exclusiva e ownership técnico de plataforma | Aceita |
 | [ADR-0030](ADR-0030-WORKSPACE-RAIZ-DA-COLABORACAO.md) | Workspace como raiz da colaboração profissional; Project como unidade de trabalho | Aceita |
 | [ADR-0031](ADR-0031-PROJECT-UNIDADE-DE-TRABALHO-DO-WORKSPACE.md) | Project existente evolui como unidade de trabalho autorizada pelo Workspace | Aceita |
+| [ADR-0032](ADR-0032-AUTORIZACAO-POR-ORIGEM-E-REVOGACAO.md) | Acesso ao Project por Workspace, origem direta ou Equipe, com revogação imediata | Aceita |
 
 ADRs são imutáveis após aceitos. Uma decisão substituída recebe novo ADR e referência explícita ao anterior.

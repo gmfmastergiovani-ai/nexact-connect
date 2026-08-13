@@ -16,9 +16,9 @@ Atualizado em 2026-08-13.
 
 - ✅ NEX-CON-25 — Core de Workspaces
 - ✅ NEX-CON-26 — Projetos e Estrutura de Trabalho
-- ⏳ NEX-CON-27 — Equipes, Participantes e Permissões
+- ✅ NEX-CON-27 — Equipes, Participantes e Permissões
 - ⏳ NEX-CON-28 — Integração Colaborativa: Connect + Cloud
 - ⏳ NEX-CON-29 — Atividades, Histórico e Central de Trabalho
 - ⏳ NEX-CON-29A — Sprint de Consolidação
 
-Progresso da Fase 05: 2/6 prompts (33,3%). Progresso do programa: 31 prompts/sprints concluídos, contando os consolidadores `A`. NEX-CON-26 adiciona Project profissional, migration legada automatizada, lifecycle, Search contextual e interface responsiva. Gate aprovado com 22/22 testes, Projects p95 de 153 ms e health p95 de 1,4 ms. Erros críticos internos conhecidos: zero. Condicionantes externos de NEXACT ID, DPO/retenção, malware scanning, KMS, backup/PITR, observabilidade e carga externa permanecem abertos.
+Progresso da Fase 05: 3/6 prompts (50%). Progresso do programa: 32 prompts/sprints concluídos, contando os consolidadores `A`. NEX-CON-27 adiciona convites, papéis, Equipes e participações diretas/via Equipe, com revogação imediata aplicada em Projects, Search e Files. QA integrada aprovada; autorização p95 de 130 ms, Projects p95 de 96 ms e Search p95 de 110 ms. Erros críticos internos conhecidos: zero. Condicionantes externos de NEXACT ID, DPO/retenção, malware scanning, KMS, backup/PITR, observabilidade e carga externa permanecem abertos.

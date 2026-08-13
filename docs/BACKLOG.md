@@ -149,7 +149,8 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | CLD-013 | P2 | futura | Refinar | Guest principal e compartilhamento externo com NEXACT ID, token hash, expiração curta, revogação, rate limit e revisão DPO |
 | CLD-014 | P2 | contínua | Refinar | Validar timeout, circuit breaker e chaos tests do provider com SLO/telemetria corporativos; preservar idempotência e compensação |
 | PRJ-001 | P1 | 05 | Concluído | Project profissional dentro do Workspace: identity, lifecycle, responsável, metadados, policy, audit/eventos, Search, migração legada e UI responsiva |
-| PRJ-002 | P1 | 05 | Refinar | Equipes, convites, papéis e overrides granulares do Project no NEX-CON-27 |
+| PRJ-002 | P1 | 05 | Concluído | Equipes, convites, papéis e participações granulares entregues no NEX-CON-27 |
+| PRJ-005 | P2 | 05+ | Planejado | Transferência explícita de ownership e regras ABAC `deny` por sujeito, com dupla confirmação e auditoria |
 | PRJ-003 | P1 | 05 | Refinar | Provisionar Cloud Root idempotente e contextos de comunicação no NEX-CON-28 |
 | PRJ-004 | P2 | 05 | Refinar | Activity Feed projetada a partir de eventos, separada do Audit Log, no NEX-CON-29 |
 | TEC-001 | P1 | 06 | Refinar | Semântica de comentário, revisão e aprovação técnica |
@@ -238,3 +239,4 @@ Os itens abaixo registram uma iniciativa futura e não autorizam implementação
 - 3.6.0 — NEX-CON-24A: Fase 04 consolidada; CMT-001 concluído, CMT-004 arquivado como duplicado de CMT-020, pendências classificadas e gate final registrado sem P0/P1 internas.
 - 3.7.0 — NEX-CON-25: contexto mínimo promovido ao Core de Workspaces, com migration aditiva, personal idempotente, TEAM, lifecycle, policy, API, switcher, Home e testes negativos.
 - 3.8.0 — NEX-CON-26: Projects do NEX-CON-07 evoluídos dentro do Workspace com migration `0026`, policy herdada, lifecycle, classificação multidisciplinar, Search, Project Home e testes de legado/cross-workspace/IDOR/mass assignment.
+- 3.9.0 — NEX-CON-27: convites, papéis, Equipes, participações diretas/via Equipe, visibilidade restrita, revogação imediata e enforcement em Project/Search/Files concluídos.

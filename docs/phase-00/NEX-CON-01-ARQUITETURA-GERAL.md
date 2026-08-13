@@ -100,6 +100,8 @@ Workspace é a raiz da colaboração profissional e Project é uma unidade de tr
 
 No NEX-CON-26, o módulo Project existente foi evoluído sem agregado paralelo. `ProjectPolicy` herda a audiência e as capacidades básicas do Workspace, mantendo espaço para overrides futuros; lifecycle, status history, metadata, Search e eventos permanecem server-side. Cloud Root é apenas referência lógica nesta etapa e nenhum storage ou motor de comunicação é duplicado.
 
+No NEX-CON-27, a audiência de Project passou a ser resolvida por origem ativa: Workspace, participação direta ou Equipe. Projects `restricted` são deny-by-default; owner e papéis privilegiados permanecem protegidos. A resolução é aplicada também por Search e Files, e revogações lógicas são consultadas em cada requisição, sem cache autoritativo no cliente.
+
 ### Communities — decisão do NEX-CON-20
 
 Comunidade é um agregado temático independente de Grupo e Workspace. O módulo possui camadas Domain, Application, Infrastructure/Persistence, API, Events e UI. Identidade, rate limit, auditoria, eventos, Search e NEXACT Cloud são reutilizados por contratos compartilhados. UUID é a identidade interna; slug é apenas rota amigável. Toda consulta aplica audience policy antes de retornar ou indexar dados.

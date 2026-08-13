@@ -1,2 +1,1 @@
-import{WorkspaceHome}from"@/app/components/workspaces/WorkspaceHome";export default async function Page({params}:{params:Promise<{workspaceId:string}>}){const{workspaceId}=await params;return <WorkspaceHome workspaceId={workspaceId}/>}
-
+import{WorkspaceHome}from"@/app/components/workspaces/WorkspaceHome";import{WorkspaceAccessPanel}from"@/app/components/workspaces/WorkspaceAccessPanel";export default async function Page({params}:{params:Promise<{workspaceId:string}>}){const{workspaceId}=await params;return <><WorkspaceHome workspaceId={workspaceId}/><WorkspaceAccessPanel workspaceId={workspaceId}/></>}

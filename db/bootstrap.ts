@@ -45,6 +45,10 @@ async function initialize(connection: D1Database): Promise<void> {
   if (workspaceColumns.results.length > 0) {
     await connection.prepare("UPDATE workspace_contexts SET updated_at=CASE WHEN updated_at='' THEN created_at ELSE updated_at END").run();
   }
+  const workspaceMembershipColumns = await connection.prepare("PRAGMA table_info(workspace_memberships)").all<{ name: string }>();
+  for (const [name, definition] of [["invited_by_user_id","TEXT"],["invited_at","TEXT"],["removed_at","TEXT"],["metadata_json","TEXT DEFAULT '{}' NOT NULL"],["version","INTEGER DEFAULT 1 NOT NULL"]] as const) {
+    if (workspaceMembershipColumns.results.length > 0 && !workspaceMembershipColumns.results.some(column=>column.name===name)) await connection.prepare(`ALTER TABLE workspace_memberships ADD ${name} ${definition}`).run();
+  }
   const projectColumns = await connection.prepare("PRAGMA table_info(projects)").all<{ name: string }>();
   for (const [name, definition] of [
     ["code", "TEXT"], ["project_type", "TEXT DEFAULT 'other' NOT NULL"],
@@ -60,6 +64,11 @@ async function initialize(connection: D1Database): Promise<void> {
     await connection.prepare("UPDATE projects SET responsible_user_id=owner_user_id WHERE responsible_user_id IS NULL").run();
     await connection.prepare("UPDATE projects SET timezone=COALESCE((SELECT timezone FROM workspace_contexts w WHERE w.id=projects.workspace_id),'America/Sao_Paulo') WHERE timezone IS NULL OR timezone=''").run();
   }
+  const projectMembershipColumns = await connection.prepare("PRAGMA table_info(project_memberships)").all<{ name: string }>();
+  for (const [name, definition] of [["capabilities_json","TEXT DEFAULT '[]' NOT NULL"],["added_by_user_id","TEXT"],["updated_at","TEXT DEFAULT '' NOT NULL"],["removed_at","TEXT"]] as const) {
+    if (projectMembershipColumns.results.length > 0 && !projectMembershipColumns.results.some(column=>column.name===name)) await connection.prepare(`ALTER TABLE project_memberships ADD ${name} ${definition}`).run();
+  }
+  if(projectMembershipColumns.results.length>0)await connection.prepare("UPDATE project_memberships SET updated_at=CASE WHEN updated_at='' THEN created_at ELSE updated_at END").run();
   await connection.batch([
     connection.prepare(`CREATE TABLE IF NOT EXISTS user_profiles (
       id TEXT PRIMARY KEY NOT NULL,
@@ -163,12 +172,22 @@ async function initialize(connection: D1Database): Promise<void> {
       role TEXT DEFAULT 'member' NOT NULL,
       status TEXT DEFAULT 'active' NOT NULL,
       capabilities_json TEXT DEFAULT '[]' NOT NULL,
+      invited_by_user_id TEXT REFERENCES user_profiles(id),invited_at TEXT,removed_at TEXT,metadata_json TEXT DEFAULT '{}' NOT NULL,version INTEGER DEFAULT 1 NOT NULL,
       joined_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL,
       updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL,
       UNIQUE(workspace_id,user_id)
     )`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_workspace_memberships_user_status
       ON workspace_memberships (user_id,status,updated_at)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS workspace_invitations (id TEXT PRIMARY KEY NOT NULL,workspace_id TEXT NOT NULL REFERENCES workspace_contexts(id) ON DELETE CASCADE,invitee_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,invited_by_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT,role TEXT DEFAULT 'contributor' NOT NULL,capabilities_json TEXT DEFAULT '[]' NOT NULL,status TEXT DEFAULT 'pending' NOT NULL,expires_at TEXT NOT NULL,responded_at TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL,updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL)`),
+    connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_workspace_invitations_pending ON workspace_invitations(workspace_id,invitee_user_id) WHERE status='pending'`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_workspace_invitations_invitee_status ON workspace_invitations(invitee_user_id,status,expires_at)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS workspace_teams (id TEXT PRIMARY KEY NOT NULL,workspace_id TEXT NOT NULL REFERENCES workspace_contexts(id) ON DELETE CASCADE,name TEXT NOT NULL,description TEXT DEFAULT '' NOT NULL,status TEXT DEFAULT 'active' NOT NULL,created_by_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT,created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL,updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL)`),
+    connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_workspace_teams_name ON workspace_teams(workspace_id,name)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_workspace_teams_workspace_status ON workspace_teams(workspace_id,status)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS workspace_team_memberships (id TEXT PRIMARY KEY NOT NULL,team_id TEXT NOT NULL REFERENCES workspace_teams(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,role TEXT DEFAULT 'member' NOT NULL,status TEXT DEFAULT 'active' NOT NULL,added_by_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT,joined_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL,removed_at TEXT,updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL)`),
+    connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_workspace_team_memberships_team_user ON workspace_team_memberships(team_id,user_id)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_workspace_team_memberships_user_status ON workspace_team_memberships(user_id,status)`),
     connection.prepare(`CREATE TABLE IF NOT EXISTS workspace_preferences (
       user_id TEXT PRIMARY KEY NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
       active_workspace_id TEXT NOT NULL REFERENCES workspace_contexts(id) ON DELETE RESTRICT,
@@ -189,7 +208,7 @@ async function initialize(connection: D1Database): Promise<void> {
       organization_id TEXT,
       responsible_user_id TEXT REFERENCES user_profiles(id) ON DELETE SET NULL,
       status TEXT DEFAULT 'active' NOT NULL,
-      visibility TEXT DEFAULT 'private' NOT NULL,
+      visibility TEXT DEFAULT 'workspace' NOT NULL,
       language TEXT DEFAULT 'pt-BR' NOT NULL,
       timezone TEXT DEFAULT 'America/Sao_Paulo' NOT NULL,
       start_date TEXT,
@@ -218,13 +237,16 @@ async function initialize(connection: D1Database): Promise<void> {
       user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
       role TEXT NOT NULL,
       status TEXT DEFAULT 'active' NOT NULL,
-      expires_at TEXT,
-      created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+      capabilities_json TEXT DEFAULT '[]' NOT NULL,added_by_user_id TEXT REFERENCES user_profiles(id),expires_at TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL,updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL,removed_at TEXT
     )`),
     connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_project_memberships_project_user
       ON project_memberships (project_id, user_id)`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_project_memberships_user_status
       ON project_memberships (user_id, status)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS project_team_participations (id TEXT PRIMARY KEY NOT NULL,project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,team_id TEXT NOT NULL REFERENCES workspace_teams(id) ON DELETE CASCADE,role TEXT DEFAULT 'contributor' NOT NULL,capabilities_json TEXT DEFAULT '[]' NOT NULL,status TEXT DEFAULT 'active' NOT NULL,added_by_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT,created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL,updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL,removed_at TEXT)`),
+    connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_project_team_participations_project_team ON project_team_participations(project_id,team_id)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_project_team_participations_team_status ON project_team_participations(team_id,status)`),
     connection.prepare(`CREATE TABLE IF NOT EXISTS project_folders (
       id TEXT PRIMARY KEY NOT NULL,
       project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
