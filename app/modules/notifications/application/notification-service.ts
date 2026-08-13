@@ -30,6 +30,10 @@ const descriptor: Record<DomainEvent["type"], { category: NotificationCategory; 
   ProjectUpdated: { category:"administrative", title:(a)=>`${a} atualizou um projeto`, summary:"Informações profissionais do projeto foram atualizadas.", priority:"low" },
   ProjectStatusChanged: { category:"administrative", title:(a)=>`${a} alterou o status de um projeto`, summary:"O ciclo de vida do projeto foi atualizado.", priority:"normal" },
   ProjectArchived: { category:"administrative", title:(a)=>`${a} arquivou um projeto`, summary:"O projeto permanece disponível para consulta histórica.", priority:"normal" },
+  TechnicalItemCreated: { category:"administrative", title:(a)=>`${a} criou um item técnico`, summary:"Um novo item foi registrado no Contexto Técnico do Projeto.", priority:"normal" },
+  TechnicalItemAssigned: { category:"administrative", title:(a)=>`${a} atribuiu um item técnico a você`, summary:"Há uma nova responsabilidade no Contexto Técnico do Projeto.", priority:"high" },
+  TechnicalItemStatusChanged: { category:"administrative", title:(a)=>`${a} alterou um item técnico`, summary:"O estado de um item técnico do Projeto foi atualizado.", priority:"normal" },
+  TechnicalItemCancelled: { category:"administrative", title:(a)=>`${a} cancelou um item técnico`, summary:"Um item técnico do Projeto foi cancelado com justificativa.", priority:"normal" },
 };
 
 const href = (event: DomainEvent) => event.type.startsWith("Access") ? "/cloud?shared=with_me" : event.contextType === "conversation" ? `/conversations?context=${event.contextId}` : event.contextType === "group" ? `/groups?context=${event.contextId}` : event.contextType === "project" ? `/projects/${event.contextId}` : event.contextType === "community" ? "/communities" : "/settings";

@@ -24,8 +24,9 @@
     "check:integration": "node --experimental-sqlite scripts/check-project-integration.mjs",
     "check:activity": "node --experimental-sqlite scripts/check-activity.mjs",
     "check:phase05": "node scripts/check-phase-05-hardening.mjs",
+    "check:technical": "node --experimental-sqlite --experimental-strip-types scripts/check-technical-context.mjs",
     "test:api": "node scripts/qa-api.mjs",
-    "check": "npm run lint && npm run typecheck && npm run check:architecture && npm run check:docs && npm run check:security && npm run check:cloud && npm run check:communities && npm run check:workspaces && npm run check:projects && npm run check:access && npm run check:integration && npm run check:activity && npm run check:phase05 && npm test && npm run check:performance",
+    "check": "npm run lint && npm run typecheck && npm run check:architecture && npm run check:docs && npm run check:security && npm run check:cloud && npm run check:communities && npm run check:workspaces && npm run check:projects && npm run check:access && npm run check:integration && npm run check:activity && npm run check:phase05 && npm run check:technical && npm test && npm run check:performance",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {

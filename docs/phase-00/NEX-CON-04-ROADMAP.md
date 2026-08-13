@@ -288,3 +288,4 @@ Mudanças relevantes usam proposta → análise de impacto → ADR/RFC → aprov
 - 1.0.0 — Roadmap oficial inicial da Fase 00.
 - 1.1.0 — NEXACT Work Intelligence incorporada como iniciativa transversal futura, com Live View, Worklog, Performance e Central de Acompanhamento de Equipes distribuídos entre as fases 05–11 e sem antecipação de implementação.
 - 1.2.0 — Fase 05 concluída localmente no NEX-CON-29A; publicação consolidada permanece condicionada a autorização explícita antes da Fase 06.
+- 1.3.0 — NEX-CON-30 concluído localmente: Core de Contexto Técnico, migration `0030`, API, UI, Search, Activity, Notification e controles multi-tenant; publicação condicionada à autorização explícita.

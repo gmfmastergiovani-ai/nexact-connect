@@ -1,6 +1,6 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 4.2.0 · Data-base: 2026-08-13
+Versão: 4.3.0 · Data-base: 2026-08-13
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
@@ -158,6 +158,10 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | PRJ-008 | P1 | 05 | Concluído | Revogação multi-origem sincroniza Project, conversa e Group gerenciado; expiração aplicada em Search; P0/P1 internas zeradas no NEX-CON-29A |
 | TEC-001 | P1 | 06 | Refinar | Semântica de comentário, revisão e aprovação técnica |
 | TEC-002 | P1 | 06 | Refinar | Evidência/versionamento e vínculo conversa–artefato–decisão |
+| TEC-003 | P1 | 06 | Concluído localmente | Core de Contexto Técnico, múltiplos contextos opcionais, `TEC-###`, referências tipadas, policy, histórico, Search, Activity e notificação de atribuição |
+| TEC-004 | P2 | 06+ | Refinar | Referências múltiplas mantendo uma referência principal histórica e autorização por recurso |
+| TEC-005 | P2 | contínua | Refinar | Política corporativa configurável de retenção/expurgo dos conteúdos técnicos com DPO e legal hold |
+| TEC-006 | P2 | 07 | Refinar | Tipos de referência DNX/desenho/entidade CAD somente após contrato seguro NexactCAD |
 
 ## Integrações e marketplace
 
@@ -246,3 +250,4 @@ Os itens abaixo registram uma iniciativa futura e não autorizam implementação
 - 4.0.0 — NEX-CON-28: Project agregador, Cloud Root e conversa principal idempotentes, Search contextual, recentes, atividade básica e revogação ponta a ponta concluídos localmente.
 - 4.1.0 — NEX-CON-29: Activity Feed como projeção autorizada, timelines, Central de Trabalho, recentes mínimos, migration `0029` e contrato futuro Work Intelligence concluídos localmente.
 - 4.2.0 — NEX-CON-29A: Fase 05 consolidada com lifecycle de Team, confirmação destrutiva, revogação multi-origem, Group de Project gerenciado, expiração em Search, inventário e gate sem P0/P1 internas.
+- 4.3.0 — NEX-CON-30: Core de Contexto Técnico concluído localmente, com migration `0030`, numeração concorrente, idempotência, referência histórica, autorização Project-scoped e integrações transversais.

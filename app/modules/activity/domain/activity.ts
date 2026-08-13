@@ -17,6 +17,7 @@ export const WORK_INTELLIGENCE_DOMAINS = ["live-view","worklog","performance"] a
 
 export const activityDescriptor=(eventType:string)=>{
   const normalized=eventType.toLowerCase();
+  if(normalized.includes("technicalitem"))return{category:"projects" as const,resourceType:"technical_item",verb:normalized.includes("assign")?"atribuiu um item técnico":normalized.includes("status")||normalized.includes("cancel")?"alterou o status de um item técnico":"registrou um item técnico"};
   if(normalized.includes("fileversion")||normalized.includes("file.version"))return{category:"files" as const,resourceType:"file",verb:normalized.includes("restor")?"restaurou uma versão":"publicou uma versão"};
   if(normalized.includes("message"))return{category:"communication" as const,resourceType:"conversation",verb:"publicou uma atualização na conversa"};
   if(normalized.includes("participant")||normalized.includes("member")||normalized.includes("team"))return{category:"people" as const,resourceType:"participant",verb:normalized.includes("remov")||normalized.includes("revok")?"removeu um acesso":"atualizou participantes"};

@@ -15,7 +15,7 @@ export class ProjectIntegrationService {
     await this.db.prepare(`INSERT INTO user_recent_resources (id,user_id,workspace_id,resource_type,resource_id,accessed_at)
       VALUES (?,?,?,'project',?,?) ON CONFLICT(user_id,resource_type,resource_id) DO UPDATE SET workspace_id=excluded.workspace_id,accessed_at=excluded.accessed_at`)
       .bind(crypto.randomUUID(),userId,project.workspaceId,project.id,new Date().toISOString()).run();
-    const [files,messages,activity,team]=await Promise.all([
+    const [files,messages,activity,team,technical]=await Promise.all([
       this.db.prepare(`SELECT lf.id,lf.display_name name,lf.extension,lf.size_bytes sizeBytes,lf.updated_at updatedAt,lf.current_version_id currentVersionId
         FROM logical_files lf JOIN file_links fl ON fl.file_id=lf.id AND fl.deleted_at IS NULL
         WHERE fl.context_type='project' AND fl.context_id=? AND lf.status='active' ORDER BY lf.updated_at DESC LIMIT 6`).bind(projectId).all<Row>(),
@@ -30,8 +30,9 @@ export class ProjectIntegrationService {
         UNION SELECT tm.user_id FROM project_team_participations pt JOIN workspace_team_memberships tm ON tm.team_id=pt.team_id AND tm.status='active' WHERE pt.project_id=? AND pt.status='active'
         UNION SELECT wm.user_id FROM workspace_memberships wm WHERE wm.workspace_id=? AND wm.status='active' AND ? IN ('workspace','organization','public')
       ) subject`).bind(projectId,projectId,project.workspaceId,project.visibility).first<{memberCount:number}>(),
+      this.db.prepare(`SELECT COUNT(DISTINCT tc.id) contextCount,COUNT(ti.id) itemCount,SUM(CASE WHEN ti.status IN ('open','in_progress') AND ti.archived_at IS NULL THEN 1 ELSE 0 END) openItems FROM technical_contexts tc LEFT JOIN technical_items ti ON ti.technical_context_id=tc.id WHERE tc.project_id=? AND tc.archived_at IS NULL`).bind(projectId).first<{contextCount:number;itemCount:number;openItems:number}>(),
     ]);
-    return {projectId,workspaceId:project.workspaceId,context,recentFiles:files.results,recentMessages:messages.results,activity:activity.results,team:{memberCount:Number(team?.memberCount??0)},technicalContext:{status:"planned",applicationLinks:[]},performanceMs:Math.round(performance.now()-started)};
+    return {projectId,workspaceId:project.workspaceId,context,recentFiles:files.results,recentMessages:messages.results,activity:activity.results,team:{memberCount:Number(team?.memberCount??0)},technicalContext:{status:"available",contextCount:Number(technical?.contextCount??0),itemCount:Number(technical?.itemCount??0),openItems:Number(technical?.openItems??0),href:`/projects/${projectId}#project-technical`},performanceMs:Math.round(performance.now()-started)};
   }
 
   private async ensureContext(project:Project,userId:string,correlationId:string){
