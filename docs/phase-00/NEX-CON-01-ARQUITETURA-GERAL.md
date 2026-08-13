@@ -98,6 +98,8 @@ flowchart LR
 
 Workspace é a raiz da colaboração profissional e Project é uma unidade de trabalho dentro dessa fronteira. O contexto mínimo do NEX-CON-07 foi promovido sem troca de identidade. Membership ativa autoriza audiência; a preferência ativa apenas contextualiza navegação. Community continua temática e Group continua comunicação. O módulo possui Domain, Application, Infrastructure/Persistence, API, Authorization, Events e UI, reutilizando NEXACT ID, auditoria, rate limit e eventos compartilhados.
 
+No NEX-CON-26, o módulo Project existente foi evoluído sem agregado paralelo. `ProjectPolicy` herda a audiência e as capacidades básicas do Workspace, mantendo espaço para overrides futuros; lifecycle, status history, metadata, Search e eventos permanecem server-side. Cloud Root é apenas referência lógica nesta etapa e nenhum storage ou motor de comunicação é duplicado.
+
 ### Communities — decisão do NEX-CON-20
 
 Comunidade é um agregado temático independente de Grupo e Workspace. O módulo possui camadas Domain, Application, Infrastructure/Persistence, API, Events e UI. Identidade, rate limit, auditoria, eventos, Search e NEXACT Cloud são reutilizados por contratos compartilhados. UUID é a identidade interna; slug é apenas rota amigável. Toda consulta aplica audience policy antes de retornar ou indexar dados.

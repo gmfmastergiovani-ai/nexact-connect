@@ -183,6 +183,13 @@
       "when": 1786585012347,
       "tag": "0025_powerful_blink",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1786586682277,
+      "tag": "0026_warm_betty_ross",
+      "breakpoints": true
     }
   ]
 }

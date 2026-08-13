@@ -5,7 +5,8 @@ export type DomainEventType =
   | "CommunityJoinRequested" | "CommunityMemberJoined" | "CommunityInviteCreated"
   | "CommunityInviteAccepted" | "CommunityMemberRemoved" | "CommunityMemberSuspended"
   | "CommunityMemberBanned" | "CommunityRoleChanged" | "CommunityReportCreated"
-  | "CommunityReplyCreated" | "CommunityMentioned" | "CommunityContentModerated";
+  | "CommunityReplyCreated" | "CommunityMentioned" | "CommunityContentModerated"
+  | "ProjectCreated" | "ProjectUpdated" | "ProjectStatusChanged" | "ProjectArchived";
 
 export interface DomainEvent {
   id: string;

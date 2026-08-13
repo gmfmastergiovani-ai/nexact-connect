@@ -1,134 +1,124 @@
-import { and, desc, eq, lt, or } from "drizzle-orm";
+import { ValidationError } from "@/app/core/http/errors";
 import type { ProjectRepository } from "../application/ports";
-import type { CreateProjectInput, Project, ProjectHierarchyType, ProjectVisibility } from "../domain/project";
-import { getDb } from "@/db";
-import { auditEvents, projectFolders, projectMemberships, projectMetadata, projects, projectStatusHistory, workspaceContexts, workspaceMemberships } from "@/db/schema";
+import { canTransitionProject, type CreateProjectInput, type Project, type ProjectDiscipline, type ProjectHierarchyType, type ProjectListQuery, type ProjectStatus, type ProjectType, type ProjectVisibility, type UpdateProjectInput } from "../domain/project";
+import { ProjectPolicy, type ProjectWorkspaceAccess } from "../domain/project-policy";
 
-const DEFAULT_FOLDERS = [
-  ["Documentos", "documents"],
-  ["Desenhos", "drawings"],
-  ["Relatórios", "reports"],
-  ["Fotos", "photos"],
-  ["Anexos", "attachments"],
-  ["Revisões", "revisions"],
-  ["Compartilhamentos", "shares"],
-] as const;
+type ProjectRow = {
+  id:string; workspace_id:string; workspace_name:string; workspace_status:string; membership_role:string; capabilities_json:string;
+  parent_project_id:string|null; hierarchy_type:string; name:string; code:string|null; description:string; project_type:string;
+  primary_discipline:string; related_disciplines_json:string; owner_user_id:string; responsible_user_id:string|null; responsible_name:string|null;
+  organization_id:string|null; status:string; visibility:string; language:string; timezone:string; start_date:string|null; target_date:string|null;
+  completed_at:string|null; cloud_root_folder_id:string|null; settings_json:string; metadata_json:string; version:number; archived_at:string|null;
+  created_at:string; updated_at:string;
+};
 
-function toProject(row: typeof projects.$inferSelect): Project {
+type AccessRow = { workspace_status:string; membership_role:string; capabilities_json:string; timezone:string };
+
+function json<T>(value:string, fallback:T):T { try { return JSON.parse(value) as T; } catch { return fallback; } }
+function access(row:{workspace_status:string;membership_role:string;capabilities_json:string}):ProjectWorkspaceAccess {
+  return { workspaceStatus:row.workspace_status,role:row.membership_role,capabilities:json(row.capabilities_json,[]) };
+}
+function toProject(row:ProjectRow):Project {
+  const permission=access(row);
   return {
-    ...row,
-    hierarchyType: row.hierarchyType as ProjectHierarchyType,
-    visibility: row.visibility as ProjectVisibility,
-    settings: JSON.parse(row.settingsJson) as Record<string, unknown>,
+    id:row.id,workspaceId:row.workspace_id,workspaceName:row.workspace_name,parentProjectId:row.parent_project_id,
+    hierarchyType:row.hierarchy_type as ProjectHierarchyType,name:row.name,code:row.code,description:row.description,type:row.project_type as ProjectType,
+    primaryDiscipline:row.primary_discipline as ProjectDiscipline,relatedDisciplines:json(row.related_disciplines_json,[]),ownerUserId:row.owner_user_id,
+    responsibleUserId:row.responsible_user_id,responsibleName:row.responsible_name,organizationId:row.organization_id,status:row.status as ProjectStatus,
+    visibility:row.visibility as ProjectVisibility,language:row.language,timezone:row.timezone,startDate:row.start_date,targetDate:row.target_date,
+    completedAt:row.completed_at,cloudRootFolderId:row.cloud_root_folder_id,settings:json(row.settings_json,{}),metadata:json(row.metadata_json,{}),
+    version:Number(row.version),archivedAt:row.archived_at,createdAt:row.created_at,updatedAt:row.updated_at,
+    capabilities:{view:ProjectPolicy.canViewProject(permission),edit:ProjectPolicy.canEditProject(permission)&&row.status!=="archived",archive:ProjectPolicy.canArchiveProject(permission)&&row.status!=="archived",manage:ProjectPolicy.canManageProject(permission)},
   };
 }
 
-function encodeCursor(project: Project): string {
-  return btoa(JSON.stringify([project.updatedAt, project.id]));
-}
-
-function decodeCursor(cursor: string): [string, string] | null {
-  try {
-    const parsed = JSON.parse(atob(cursor));
-    return Array.isArray(parsed) && parsed.length === 2 && parsed.every((item) => typeof item === "string")
-      ? [parsed[0], parsed[1]]
-      : null;
-  } catch {
-    return null;
-  }
-}
+const SELECT = `SELECT p.*,w.name workspace_name,w.status workspace_status,wm.role membership_role,wm.capabilities_json,
+  u.display_name responsible_name,COALESCE((SELECT json_group_object(pm.key,pm.value) FROM project_metadata pm WHERE pm.project_id=p.id),'{}') metadata_json
+  FROM projects p JOIN workspace_contexts w ON w.id=p.workspace_id
+  JOIN workspace_memberships wm ON wm.workspace_id=w.id AND wm.user_id=? AND wm.status='active'
+  LEFT JOIN user_profiles u ON u.id=p.responsible_user_id`;
 
 export class D1ProjectRepository implements ProjectRepository {
-  constructor(private readonly connection: D1Database) {}
+  constructor(private readonly connection:D1Database) {}
 
-  async create(ownerUserId: string, input: CreateProjectInput, correlationId: string): Promise<Project> {
-    const db = getDb(this.connection);
-    let workspace = await db.select().from(workspaceContexts).where(and(eq(workspaceContexts.ownerUserId, ownerUserId), eq(workspaceContexts.kind, "personal"))).get();
-    if (!workspace) {
-      const workspaceId = crypto.randomUUID();
-      const workspaceNow = new Date().toISOString();
-      await db.insert(workspaceContexts).values({ id: workspaceId, ownerUserId, kind: "personal", name: "Meu workspace", slug: `workspace-${workspaceId.slice(0,8)}`, createdAt: workspaceNow, updatedAt: workspaceNow });
-      await db.insert(workspaceMemberships).values({ id: crypto.randomUUID(), workspaceId, userId: ownerUserId, role: "owner", status: "active", capabilitiesJson: JSON.stringify(["workspace.view","workspace.edit","workspace.archive","workspace.manage"]), joinedAt: workspaceNow, updatedAt: workspaceNow });
-      workspace = await db.select().from(workspaceContexts).where(eq(workspaceContexts.id, workspaceId)).get();
-    }
-    if (!workspace) throw new Error("Personal workspace provisioning failed");
-    const now = new Date().toISOString();
-    const id = crypto.randomUUID();
-    const row: typeof projects.$inferInsert = {
-      id,
-      workspaceId: workspace.id,
-      parentProjectId: input.parentProjectId,
-      hierarchyType: input.hierarchyType ?? "project",
-      name: input.name.trim(),
-      description: input.description?.trim() ?? "",
-      ownerUserId,
-      organizationId: input.organizationId,
-      visibility: input.visibility ?? "private",
-      language: input.language ?? "pt-BR",
-      settingsJson: JSON.stringify(input.settings ?? {}),
-      createdAt: now,
-      updatedAt: now,
-    };
-    await db.insert(projects).values(row);
-    await db.insert(projectMemberships).values({ id: crypto.randomUUID(), projectId: id, userId: ownerUserId, role: "owner" });
-    await db.insert(projectFolders).values(DEFAULT_FOLDERS.map(([name, kind], position) => ({ id: crypto.randomUUID(), projectId: id, name, kind, position })));
-    if (input.metadata) {
-      const entries = Object.entries(input.metadata).slice(0, 50);
-      if (entries.length > 0) {
-        await db.insert(projectMetadata).values(entries.map(([key, value]) => ({ id: crypto.randomUUID(), projectId: id, key, value })));
-      }
-    }
-    await db.insert(projectStatusHistory).values({ id: crypto.randomUUID(), projectId: id, fromStatus: null, toStatus: "active", actorUserId: ownerUserId, reason: "created" });
-    await this.audit(db, ownerUserId, "project.created", id, correlationId);
-    return toProject((await db.select().from(projects).where(eq(projects.id, id)).get())!);
+  async create(actorUserId:string,input:CreateProjectInput,correlationId:string):Promise<Project|null> {
+    const permission=await this.workspaceAccess(input.workspaceId,actorUserId);
+    if(!permission||!ProjectPolicy.canCreateProject(access(permission))){await this.denied(actorUserId,"project.create",input.workspaceId,correlationId,"workspace_capability");return null;}
+    if(input.responsibleUserId&&!await this.isWorkspaceMember(input.workspaceId,input.responsibleUserId)) throw new ValidationError("Responsible user must be an active Workspace member");
+    if(input.parentProjectId){const parent=await this.connection.prepare("SELECT id FROM projects WHERE id=? AND workspace_id=?").bind(input.parentProjectId,input.workspaceId).first();if(!parent)throw new ValidationError("Parent project must belong to the same Workspace");}
+    await this.assertCodeAvailable(input.workspaceId,input.code??null);
+    const id=crypto.randomUUID(),now=new Date().toISOString(),responsible=input.responsibleUserId??actorUserId;
+    const statements=[
+      this.connection.prepare(`INSERT INTO projects (id,workspace_id,parent_project_id,hierarchy_type,name,code,description,project_type,primary_discipline,related_disciplines_json,owner_user_id,responsible_user_id,status,visibility,language,timezone,start_date,target_date,settings_json,version,created_at,updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?, 'draft',?,?,?,?,?, '{}',1,?,?)`).bind(id,input.workspaceId,input.parentProjectId??null,input.hierarchyType??"project",input.name,input.code??null,input.description??"",input.type??"other",input.primaryDiscipline??"multidisciplinary",JSON.stringify(input.relatedDisciplines??[]),actorUserId,responsible,input.visibility??"private",input.language??"pt-BR",input.timezone??permission.timezone,input.startDate??null,input.targetDate??null,now,now),
+      this.connection.prepare("INSERT INTO project_memberships (id,project_id,user_id,role,status,created_at) VALUES (?,?,?,'owner','active',?) ON CONFLICT(project_id,user_id) DO NOTHING").bind(crypto.randomUUID(),id,actorUserId,now),
+      this.connection.prepare("INSERT INTO project_status_history (id,project_id,from_status,to_status,actor_user_id,reason,occurred_at) VALUES (?,?,NULL,'draft',?,'created',?)").bind(crypto.randomUUID(),id,actorUserId,now),
+    ];
+    for(const [key,value] of Object.entries(input.metadata??{}))statements.push(this.connection.prepare("INSERT INTO project_metadata (id,project_id,key,value,value_type,updated_at) VALUES (?,?,?,?,'text',?)").bind(crypto.randomUUID(),id,key,value,now));
+    await this.connection.batch(statements);
+    await this.record(actorUserId,"ProjectCreated","project.created",id,input.workspaceId,correlationId,{workspaceId:input.workspaceId,status:"draft"});
+    return this.findById(id,actorUserId);
   }
 
-  async findById(projectId: string, userId: string): Promise<Project | null> {
-    const db = getDb(this.connection);
-    const row = await db.select().from(projects).where(and(eq(projects.id, projectId), eq(projects.ownerUserId, userId))).get();
-    return row ? toProject(row) : null;
+  async findById(projectId:string,userId:string):Promise<Project|null>{
+    const row=await this.connection.prepare(`${SELECT} WHERE p.id=? AND w.status!='deleted' LIMIT 1`).bind(userId,projectId).first<ProjectRow>();
+    if(!row||!ProjectPolicy.canViewProject(access(row)))return null;
+    return toProject(row);
   }
 
-  async listForUser(userId: string, limit: number, cursor?: string) {
-    const db = getDb(this.connection);
-    const decoded = cursor ? decodeCursor(cursor) : null;
-    const conditions = [eq(projects.ownerUserId, userId)];
-    if (decoded) {
-      conditions.push(or(lt(projects.updatedAt, decoded[0]), and(eq(projects.updatedAt, decoded[0]), lt(projects.id, decoded[1])))!);
-    }
-    const rows = await db.select().from(projects).where(and(...conditions)).orderBy(desc(projects.updatedAt), desc(projects.id)).limit(limit + 1);
-    const items = rows.slice(0, limit).map(toProject);
-    return { items, nextCursor: rows.length > limit && items.length ? encodeCursor(items[items.length - 1]) : null };
+  async list(userId:string,query:ProjectListQuery){
+    const permission=await this.workspaceAccess(query.workspaceId,userId);
+    if(!permission||!ProjectPolicy.canViewProject(access(permission)))return {items:[],nextCursor:null};
+    const where=["p.workspace_id=?","w.status!='deleted'"];const values:unknown[]=[userId,query.workspaceId];
+    if(query.status&&query.status!=="all"){where.push("p.status=?");values.push(query.status);}
+    if(query.discipline){where.push("(p.primary_discipline=? OR EXISTS (SELECT 1 FROM json_each(p.related_disciplines_json) d WHERE d.value=?))");values.push(query.discipline,query.discipline);}
+    if(query.type){where.push("p.project_type=?");values.push(query.type);}
+    if(query.responsibleUserId){where.push("p.responsible_user_id=?");values.push(query.responsibleUserId);}
+    if(query.search){where.push("(lower(p.name) LIKE lower(?) OR lower(COALESCE(p.code,'')) LIKE lower(?) OR lower(p.description) LIKE lower(?) OR EXISTS (SELECT 1 FROM project_metadata m WHERE m.project_id=p.id AND lower(m.value) LIKE lower(?)))");const pattern=`%${query.search}%`;values.push(pattern,pattern,pattern,pattern);}
+    const columns={name:"p.name",created:"p.created_at",updated:"p.updated_at",target_date:"COALESCE(p.target_date,'9999-12-31')"} as const;
+    const offset=this.offset(query.cursor);values.push(query.limit+1,offset);
+    const result=await this.connection.prepare(`${SELECT} WHERE ${where.join(" AND ")} ORDER BY ${columns[query.sort]} ${query.direction.toUpperCase()},p.id ${query.direction.toUpperCase()} LIMIT ? OFFSET ?`).bind(...values).all<ProjectRow>();
+    const rows=result.results.slice(0,query.limit);return {items:rows.map(toProject),nextCursor:result.results.length>query.limit?String(offset+query.limit):null};
   }
 
-  async update(projectId: string, userId: string, patch: Partial<CreateProjectInput>, correlationId: string): Promise<Project | null> {
-    const db = getDb(this.connection);
-    const current = await this.findById(projectId, userId);
-    if (!current || current.status === "archived") return null;
-    const update: Partial<typeof projects.$inferInsert> = { updatedAt: new Date().toISOString(), version: current.version + 1 };
-    if (patch.name !== undefined) update.name = patch.name.trim();
-    if (patch.description !== undefined) update.description = patch.description.trim();
-    if (patch.visibility !== undefined) update.visibility = patch.visibility;
-    if (patch.language !== undefined) update.language = patch.language;
-    if (patch.organizationId !== undefined) update.organizationId = patch.organizationId;
-    if (patch.settings !== undefined) update.settingsJson = JSON.stringify(patch.settings);
-    await db.update(projects).set(update).where(and(eq(projects.id, projectId), eq(projects.ownerUserId, userId)));
-    await this.audit(db, userId, "project.updated", projectId, correlationId);
-    return this.findById(projectId, userId);
+  async update(projectId:string,userId:string,patch:UpdateProjectInput,correlationId:string):Promise<Project|null>{
+    const current=await this.findById(projectId,userId);if(!current||!current.capabilities.edit)return null;
+    if(current.status==="archived")return null;
+    if(patch.responsibleUserId&&!await this.isWorkspaceMember(current.workspaceId,patch.responsibleUserId))throw new ValidationError("Responsible user must be an active Workspace member");
+    if(patch.code!==undefined)await this.assertCodeAvailable(current.workspaceId,patch.code,projectId);
+    if(patch.status&&!canTransitionProject(current.status,patch.status))throw new ValidationError(`Invalid project transition: ${current.status} -> ${patch.status}`);
+    const fields=["updated_at=?","version=version+1"];const now=new Date().toISOString();const values:unknown[]=[now];
+    const mapping=[["name","name"],["code","code"],["description","description"],["type","project_type"],["primaryDiscipline","primary_discipline"],["responsibleUserId","responsible_user_id"],["visibility","visibility"],["language","language"],["timezone","timezone"],["startDate","start_date"],["targetDate","target_date"],["hierarchyType","hierarchy_type"]] as const;
+    for(const [key,column] of mapping)if(patch[key]!==undefined){fields.push(`${column}=?`);values.push(patch[key]);}
+    if(patch.relatedDisciplines!==undefined){fields.push("related_disciplines_json=?");values.push(JSON.stringify(patch.relatedDisciplines));}
+    if(patch.settings!==undefined){fields.push("settings_json=?");values.push(JSON.stringify(patch.settings));}
+    if(patch.status!==undefined){fields.push("status=?","completed_at=?");values.push(patch.status,patch.status==="completed"?now:null);}
+    values.push(projectId);
+    const statements=[this.connection.prepare(`UPDATE projects SET ${fields.join(",")} WHERE id=? AND status!='archived'`).bind(...values)];
+    if(patch.metadata!==undefined)for(const [key,value] of Object.entries(patch.metadata))statements.push(this.connection.prepare("INSERT INTO project_metadata (id,project_id,key,value,value_type,updated_at) VALUES (?,?,?,?,'text',?) ON CONFLICT(project_id,key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at").bind(crypto.randomUUID(),projectId,key,value,now));
+    if(patch.status&&patch.status!==current.status)statements.push(this.connection.prepare("INSERT INTO project_status_history (id,project_id,from_status,to_status,actor_user_id,reason,occurred_at) VALUES (?,?,?,?,?,'user_transition',?)").bind(crypto.randomUUID(),projectId,current.status,patch.status,userId,now));
+    await this.connection.batch(statements);
+    const statusChanged=patch.status&&patch.status!==current.status;
+    await this.record(userId,statusChanged?"ProjectStatusChanged":"ProjectUpdated",statusChanged?"project.status_changed":"project.updated",projectId,current.workspaceId,correlationId,{fields:Object.keys(patch),fromStatus:statusChanged?current.status:undefined,toStatus:statusChanged?patch.status:undefined});
+    return this.findById(projectId,userId);
   }
 
-  async archive(projectId: string, userId: string, correlationId: string): Promise<Project | null> {
-    const db = getDb(this.connection);
-    const current = await this.findById(projectId, userId);
-    if (!current) return null;
-    const now = new Date().toISOString();
-    await db.update(projects).set({ status: "archived", archivedAt: now, updatedAt: now, version: current.version + 1 }).where(and(eq(projects.id, projectId), eq(projects.ownerUserId, userId)));
-    await db.insert(projectStatusHistory).values({ id: crypto.randomUUID(), projectId, fromStatus: current.status, toStatus: "archived", actorUserId: userId, reason: "user_archive" });
-    await this.audit(db, userId, "project.archived", projectId, correlationId);
-    return this.findById(projectId, userId);
+  async archive(projectId:string,userId:string,correlationId:string):Promise<Project|null>{
+    const current=await this.findById(projectId,userId);if(!current||!current.capabilities.archive||current.status==="archived")return null;
+    const now=new Date().toISOString();await this.connection.batch([
+      this.connection.prepare("UPDATE projects SET status='archived',archived_at=?,updated_at=?,version=version+1 WHERE id=? AND status!='archived'").bind(now,now,projectId),
+      this.connection.prepare("INSERT INTO project_status_history (id,project_id,from_status,to_status,actor_user_id,reason,occurred_at) VALUES (?,?,?,'archived',?,'user_archive',?)").bind(crypto.randomUUID(),projectId,current.status,userId,now),
+    ]);
+    await this.record(userId,"ProjectArchived","project.archived",projectId,current.workspaceId,correlationId,{fromStatus:current.status});return this.findById(projectId,userId);
   }
 
-  private async audit(db: ReturnType<typeof getDb>, actorId: string, action: string, resourceId: string, correlationId: string) {
-    await db.insert(auditEvents).values({ id: crypto.randomUUID(), actorId, action, resourceType: "project", resourceId, outcome: "success", correlationId, origin: "connect-api" });
-  }
+  private async workspaceAccess(workspaceId:string,userId:string){return this.connection.prepare(`SELECT w.status workspace_status,wm.role membership_role,wm.capabilities_json,w.timezone FROM workspace_contexts w JOIN workspace_memberships wm ON wm.workspace_id=w.id AND wm.user_id=? AND wm.status='active' WHERE w.id=? AND w.status!='deleted' LIMIT 1`).bind(userId,workspaceId).first<AccessRow>();}
+  private async isWorkspaceMember(workspaceId:string,userId:string){return Boolean(await this.connection.prepare("SELECT 1 ok FROM workspace_memberships WHERE workspace_id=? AND user_id=? AND status='active'").bind(workspaceId,userId).first());}
+  private offset(cursor?:string){const value=Number(cursor??0);return Number.isSafeInteger(value)&&value>=0&&value<=10000?value:0;}
+  private async assertCodeAvailable(workspaceId:string,code:string|null,exceptId?:string){if(!code)return;const row=await this.connection.prepare("SELECT id FROM projects WHERE workspace_id=? AND code=? AND (? IS NULL OR id!=?) LIMIT 1").bind(workspaceId,code,exceptId??null,exceptId??null).first();if(row)throw new ValidationError("Project code already exists in this Workspace");}
+  private async denied(actorId:string,action:string,resourceId:string,correlationId:string,reason:string){await this.connection.prepare("INSERT INTO audit_events (id,actor_id,action,resource_type,resource_id,outcome,correlation_id,origin,context_json,occurred_at) VALUES (?,?,?,'project',?,'denied',?,'connect-api',?,?)").bind(crypto.randomUUID(),actorId,action,resourceId,correlationId,JSON.stringify({reason}),new Date().toISOString()).run();}
+  private async record(actorId:string,eventType:string,action:string,projectId:string,workspaceId:string,correlationId:string,payload:Readonly<Record<string,unknown>>){const now=new Date().toISOString();await this.connection.batch([
+    this.connection.prepare("INSERT INTO audit_events (id,actor_id,action,resource_type,resource_id,outcome,correlation_id,origin,context_json,occurred_at) VALUES (?,?,?,'project',?,'success',?,'connect-api',?,?)").bind(crypto.randomUUID(),actorId,action,projectId,correlationId,JSON.stringify({workspaceId,...payload}),now),
+    this.connection.prepare("INSERT INTO domain_events (id,event_type,aggregate_id,actor_user_id,context_type,context_id,payload_json,correlation_id,status,occurred_at) VALUES (?,?,?,?,'project',?,?,?,'pending',?)").bind(crypto.randomUUID(),eventType,projectId,actorId,projectId,JSON.stringify({workspaceId,...payload}),correlationId,now),
+  ]);}
 }

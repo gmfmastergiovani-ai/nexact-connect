@@ -15,7 +15,7 @@ for (const moduleName of moduleNames) {
     try {
       for (const file of await files(dir)) {
         const source = await readFile(file, "utf8");
-        if (/infrastructure|cloudflare:workers|D1Database|\/api\//.test(source)) violations.push(file);
+        if (/from\s+["'][^"']*(?:\/infrastructure|cloudflare:workers|\/api\/)|\bD1Database\b/.test(source)) violations.push(file);
       }
     } catch (error) { if (error.code !== "ENOENT") throw error; }
   }

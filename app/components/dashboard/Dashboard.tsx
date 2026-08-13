@@ -49,7 +49,7 @@ export function Dashboard() {
       <div className="section-head"><h2>Projetos recentes</h2><Link href="/projects">Ver todos <ArrowRight size={12} /></Link></div>
       {projects.length ? (
         <section className="project-grid">
-          {projects.map((project) => <Link href="/projects" className="card project-card" key={project.id}><div className="project-card-head"><span className="project-symbol"><FolderKanban size={20} /></span><span className="badge">Ativo</span></div><h3>{project.name}</h3><p>{project.description || "Projeto colaborativo NEXACT"}</p><div className="project-meta"><span>{workspace?.name??"Workspace"}</span><span>{new Date(project.updatedAt).toLocaleDateString("pt-BR")}</span></div></Link>)}
+          {projects.map((project) => <Link href={`/projects/${project.id}`} className="card project-card" key={project.id}><div className="project-card-head"><span className="project-symbol"><FolderKanban size={20} /></span><span className="badge">Ativo</span></div><h3>{project.name}</h3><p>{project.description || "Projeto colaborativo NEXACT"}</p><div className="project-meta"><span>{workspace?.name??"Workspace"}</span><span>{new Date(project.updatedAt).toLocaleDateString("pt-BR")}</span></div></Link>)}
         </section>
       ) : (
         <section className="card empty"><FolderKanban size={30} /><h3>Seu primeiro projeto começa aqui</h3><p>Crie um contexto para organizar pessoas, decisões e documentos.</p><Link href="/projects" className="button primary">Criar projeto</Link></section>

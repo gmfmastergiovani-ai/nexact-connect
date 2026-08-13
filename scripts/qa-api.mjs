@@ -251,9 +251,27 @@ const search = await alice.call(`/api/v1/messages/search?q=edited-${suffix}`);
 assert.ok(search.results.some((message) => message.id === sent.message.id));
 await alice.call(`/api/v1/messages/${sent.message.id}`, { method: "DELETE" });
 
-const project = await alice.call("/api/v1/projects", { method: "POST", body: JSON.stringify({ name: `QA ${suffix}`, description: "hardening", visibility: "private" }) });
-assert.ok(project.project.id);
+// NEX-CON-26: Workspace-scoped Project identity, lifecycle, IDOR and mass-assignment protection.
+assert.equal((await alice.raw("/api/v1/projects", { method: "POST", body: JSON.stringify({ workspaceId: bobPersonal.id, name: "Cross Workspace" }) })).response.status, 404);
+assert.equal((await alice.raw("/api/v1/projects", { method: "POST", body: JSON.stringify({ workspaceId: alicePersonal.id, name: "Mass assignment", ownerUserId: bobSession.session.userId }) })).response.status, 400);
+const project = await alice.call("/api/v1/projects", { method: "POST", body: JSON.stringify({ workspaceId: alicePersonal.id, name: `QA ${suffix}`, code: `PRJ-${String(suffix).slice(-6)}`, description: "hardening", type: "design", primaryDiscipline: "architecture", targetDate: "2026-09-30", visibility: "private", metadata: { client: "Cliente QA", tags: "residencial, arquitetura" } }) });
+assert.ok(project.project.id); assert.equal(project.project.workspaceId, alicePersonal.id); assert.equal(project.project.status, "draft"); assert.equal(project.project.ownerUserId, aliceSession.session.userId);
 assert.equal((await outsider.raw(`/api/v1/projects/${project.project.id}`)).response.status, 404);
+assert.equal((await bob.raw(`/api/v1/projects/${project.project.id}`)).response.status, 404);
+assert.equal((await bob.call(`/api/v1/projects?workspaceId=${alicePersonal.id}`)).items.length, 0);
+assert.equal((await alice.raw(`/api/v1/projects/${project.project.id}`, { method: "PATCH", body: JSON.stringify({ workspaceId: bobPersonal.id }) })).response.status, 400);
+assert.equal((await alice.raw(`/api/v1/projects/${project.project.id}`, { method: "PATCH", body: JSON.stringify({ responsibleUserId: bobSession.session.userId }) })).response.status, 400);
+const activeProject = await alice.call(`/api/v1/projects/${project.project.id}`, { method: "PATCH", body: JSON.stringify({ status: "active" }) });
+assert.equal(activeProject.project.status, "active");
+const holdProject = await alice.call(`/api/v1/projects/${project.project.id}`, { method: "PATCH", body: JSON.stringify({ status: "on_hold" }) }); assert.equal(holdProject.project.status, "on_hold");
+assert.equal((await alice.raw(`/api/v1/projects/${project.project.id}`, { method: "PATCH", body: JSON.stringify({ status: "completed" }) })).response.status, 400);
+assert.equal((await alice.call(`/api/v1/projects/${project.project.id}`, { method: "PATCH", body: JSON.stringify({ status: "active" }) })).project.status, "active");
+assert.ok((await alice.call(`/api/v1/projects?workspaceId=${alicePersonal.id}&q=PRJ-&discipline=architecture&type=design&sort=name&direction=asc`)).items.some(item=>item.id===project.project.id));
+const lifecycleProject = await alice.call("/api/v1/projects", { method: "POST", body: JSON.stringify({ workspaceId: alicePersonal.id, name: `Lifecycle ${suffix}`, primaryDiscipline: "multidisciplinary" }) });
+await alice.call(`/api/v1/projects/${lifecycleProject.project.id}`, { method: "PATCH", body: JSON.stringify({ status: "active" }) });
+await alice.call(`/api/v1/projects/${lifecycleProject.project.id}`, { method: "PATCH", body: JSON.stringify({ status: "completed" }) });
+const archivedProject = await alice.call(`/api/v1/projects/${lifecycleProject.project.id}`, { method: "DELETE" }); assert.equal(archivedProject.project.status, "archived");
+assert.equal((await alice.raw(`/api/v1/projects/${lifecycleProject.project.id}`, { method: "PATCH", body: JSON.stringify({ name: "Blocked" }) })).response.status, 404);
 const profile = await alice.call("/api/v1/me/profile");
 assert.ok(profile.profile);
 

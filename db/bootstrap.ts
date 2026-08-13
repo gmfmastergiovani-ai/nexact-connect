@@ -45,6 +45,21 @@ async function initialize(connection: D1Database): Promise<void> {
   if (workspaceColumns.results.length > 0) {
     await connection.prepare("UPDATE workspace_contexts SET updated_at=CASE WHEN updated_at='' THEN created_at ELSE updated_at END").run();
   }
+  const projectColumns = await connection.prepare("PRAGMA table_info(projects)").all<{ name: string }>();
+  for (const [name, definition] of [
+    ["code", "TEXT"], ["project_type", "TEXT DEFAULT 'other' NOT NULL"],
+    ["primary_discipline", "TEXT DEFAULT 'multidisciplinary' NOT NULL"], ["related_disciplines_json", "TEXT DEFAULT '[]' NOT NULL"],
+    ["responsible_user_id", "TEXT"], ["timezone", "TEXT DEFAULT 'America/Sao_Paulo' NOT NULL"],
+    ["start_date", "TEXT"], ["target_date", "TEXT"], ["completed_at", "TEXT"], ["cloud_root_folder_id", "TEXT"],
+  ] as const) {
+    if (projectColumns.results.length > 0 && !projectColumns.results.some((column) => column.name === name)) {
+      await connection.prepare(`ALTER TABLE projects ADD ${name} ${definition}`).run();
+    }
+  }
+  if (projectColumns.results.length > 0) {
+    await connection.prepare("UPDATE projects SET responsible_user_id=owner_user_id WHERE responsible_user_id IS NULL").run();
+    await connection.prepare("UPDATE projects SET timezone=COALESCE((SELECT timezone FROM workspace_contexts w WHERE w.id=projects.workspace_id),'America/Sao_Paulo') WHERE timezone IS NULL OR timezone=''").run();
+  }
   await connection.batch([
     connection.prepare(`CREATE TABLE IF NOT EXISTS user_profiles (
       id TEXT PRIMARY KEY NOT NULL,
@@ -165,12 +180,22 @@ async function initialize(connection: D1Database): Promise<void> {
       parent_project_id TEXT,
       hierarchy_type TEXT DEFAULT 'project' NOT NULL,
       name TEXT NOT NULL,
+      code TEXT,
       description TEXT DEFAULT '' NOT NULL,
+      project_type TEXT DEFAULT 'other' NOT NULL,
+      primary_discipline TEXT DEFAULT 'multidisciplinary' NOT NULL,
+      related_disciplines_json TEXT DEFAULT '[]' NOT NULL,
       owner_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT,
       organization_id TEXT,
+      responsible_user_id TEXT REFERENCES user_profiles(id) ON DELETE SET NULL,
       status TEXT DEFAULT 'active' NOT NULL,
       visibility TEXT DEFAULT 'private' NOT NULL,
       language TEXT DEFAULT 'pt-BR' NOT NULL,
+      timezone TEXT DEFAULT 'America/Sao_Paulo' NOT NULL,
+      start_date TEXT,
+      target_date TEXT,
+      completed_at TEXT,
+      cloud_root_folder_id TEXT,
       settings_json TEXT DEFAULT '{}' NOT NULL,
       version INTEGER DEFAULT 1 NOT NULL,
       archived_at TEXT,
@@ -181,6 +206,10 @@ async function initialize(connection: D1Database): Promise<void> {
       ON projects (workspace_id, status, updated_at)`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_projects_owner_updated
       ON projects (owner_user_id, updated_at)`),
+    connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_projects_workspace_code
+      ON projects (workspace_id, code)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_projects_workspace_target_date
+      ON projects (workspace_id, target_date, id)`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_projects_parent
       ON projects (parent_project_id)`),
     connection.prepare(`CREATE TABLE IF NOT EXISTS project_memberships (

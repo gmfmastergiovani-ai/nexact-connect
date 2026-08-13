@@ -26,9 +26,13 @@ const descriptor: Record<DomainEvent["type"], { category: NotificationCategory; 
   CommunityReplyCreated: { category:"messages", title:(a)=>`${a} respondeu à sua discussão`, summary:"Há uma nova resposta em uma discussão acompanhada.", priority:"normal" },
   CommunityMentioned: { category:"mentions", title:(a)=>`${a} mencionou você`, summary:"Você foi mencionado em conteúdo de uma comunidade autorizada.", priority:"high" },
   CommunityContentModerated: { category:"administrative", title:(a)=>`${a} moderou um conteúdo`, summary:"Uma ação de moderação foi registrada na comunidade.", priority:"high" },
+  ProjectCreated: { category:"administrative", title:(a)=>`${a} criou um projeto`, summary:"Um novo projeto foi criado no Workspace.", priority:"low" },
+  ProjectUpdated: { category:"administrative", title:(a)=>`${a} atualizou um projeto`, summary:"Informações profissionais do projeto foram atualizadas.", priority:"low" },
+  ProjectStatusChanged: { category:"administrative", title:(a)=>`${a} alterou o status de um projeto`, summary:"O ciclo de vida do projeto foi atualizado.", priority:"normal" },
+  ProjectArchived: { category:"administrative", title:(a)=>`${a} arquivou um projeto`, summary:"O projeto permanece disponível para consulta histórica.", priority:"normal" },
 };
 
-const href = (event: DomainEvent) => event.type.startsWith("Access") ? "/cloud?shared=with_me" : event.contextType === "conversation" ? `/conversations?context=${event.contextId}` : event.contextType === "group" ? `/groups?context=${event.contextId}` : event.contextType === "project" ? `/projects?context=${event.contextId}` : event.contextType === "community" ? "/communities" : "/settings";
+const href = (event: DomainEvent) => event.type.startsWith("Access") ? "/cloud?shared=with_me" : event.contextType === "conversation" ? `/conversations?context=${event.contextId}` : event.contextType === "group" ? `/groups?context=${event.contextId}` : event.contextType === "project" ? `/projects/${event.contextId}` : event.contextType === "community" ? "/communities" : "/settings";
 
 export class NotificationService implements EventPublisherPort {
   constructor(private readonly repository: NotificationRepositoryPort, private readonly provider: NotificationDeliveryProvider) {}

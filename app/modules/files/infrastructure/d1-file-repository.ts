@@ -15,8 +15,9 @@ export class D1FileRepository implements FileMetadataRepositoryPort {
 
   async authorizeContext(userId: string, contextType: FileContextType, contextId: string) {
     let allowed: unknown = null;
-    if (contextType === "project") allowed = await this.db.prepare(`SELECT pm.id FROM project_memberships pm JOIN projects p ON p.id=pm.project_id
-      WHERE pm.project_id=? AND pm.user_id=? AND pm.status='active' AND p.status='active'`).bind(contextId, userId).first();
+    if (contextType === "project") allowed = await this.db.prepare(`SELECT wm.id FROM projects p JOIN workspace_contexts w ON w.id=p.workspace_id
+      JOIN workspace_memberships wm ON wm.workspace_id=p.workspace_id AND wm.user_id=? AND wm.status='active'
+      WHERE p.id=? AND p.status!='archived' AND w.status='active'`).bind(userId, contextId).first();
     if (contextType === "conversation") allowed = await this.db.prepare(`SELECT cp.user_id FROM conversation_participants cp JOIN conversations c ON c.id=cp.conversation_id
       WHERE cp.conversation_id=? AND cp.user_id=? AND cp.archived_at IS NULL AND c.status='active'`).bind(contextId, userId).first();
     if (contextType === "group") allowed = await this.db.prepare(`SELECT gm.id FROM group_memberships gm JOIN groups g ON g.id=gm.group_id
@@ -49,7 +50,7 @@ export class D1FileRepository implements FileMetadataRepositoryPort {
     let contextFilter = "";
     if (contextType && contextId) { await this.authorizeContext(userId,contextType,contextId); contextFilter=" AND fl.context_type=? AND fl.context_id=?"; bindings.push(contextType,contextId); }
     const result = await this.db.prepare(`${SELECT_FILE} WHERE lf.status='active' AND (
-      (fl.context_type='project' AND EXISTS (SELECT 1 FROM project_memberships pm JOIN projects p ON p.id=pm.project_id WHERE pm.project_id=fl.context_id AND pm.user_id=? AND pm.status='active' AND p.status='active'))
+      (fl.context_type='project' AND EXISTS (SELECT 1 FROM projects p JOIN workspace_contexts w ON w.id=p.workspace_id JOIN workspace_memberships wm ON wm.workspace_id=p.workspace_id WHERE p.id=fl.context_id AND wm.user_id=? AND wm.status='active' AND p.status!='archived' AND w.status='active'))
       OR (fl.context_type='conversation' AND EXISTS (SELECT 1 FROM conversation_participants cp JOIN conversations c ON c.id=cp.conversation_id WHERE cp.conversation_id=fl.context_id AND cp.user_id=? AND cp.archived_at IS NULL AND c.status='active'))
       OR (fl.context_type='group' AND EXISTS (SELECT 1 FROM group_memberships gm JOIN groups g ON g.id=gm.group_id WHERE gm.group_id=fl.context_id AND gm.user_id=? AND gm.status='active' AND g.status='active'))
       OR (fl.context_type='community_message' AND EXISTS (SELECT 1 FROM messages m JOIN community_channels ch ON ch.conversation_id=m.conversation_id JOIN community_memberships cm ON cm.community_id=ch.community_id WHERE m.id=fl.context_id AND cm.user_id=? AND cm.status='active' AND m.deleted_at IS NULL))

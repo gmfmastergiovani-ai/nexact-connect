@@ -1,58 +1,33 @@
 "use client";
 
-import { Archive, FolderKanban, Plus, X } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { Archive, Filter, FolderKanban, Plus, Search, X } from "lucide-react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { api } from "@/app/lib/client-api";
+import type { WorkspacesResponse, WorkspaceSummary } from "@/app/components/workspaces/workspace-types";
 import { Button } from "../ui/Button";
+import { DISCIPLINE_LABEL, STATUS_LABEL, TYPE_LABEL, type ProjectResponse, type ProjectsResponse, type ProjectView } from "./project-types";
 
-interface Project { id: string; name: string; description: string; status: string; visibility: string; updatedAt: string; }
-type ProjectsResponse = { data: { items: Project[] } };
-type ProjectResponse = { data: { project: Project } };
+const disciplines=Object.entries(DISCIPLINE_LABEL),types=Object.entries(TYPE_LABEL);
 
 export function ProjectsPage() {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [filter, setFilter] = useState("active");
-  const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [toast, setToast] = useState("");
+  const [workspace,setWorkspace]=useState<WorkspaceSummary|null>(null);const [projects,setProjects]=useState<ProjectView[]>([]);
+  const [status,setStatus]=useState("all"),[discipline,setDiscipline]=useState(""),[type,setType]=useState(""),[sort,setSort]=useState("updated"),[query,setQuery]=useState("");
+  const [open,setOpen]=useState(false),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(""),[toast,setToast]=useState("");
 
-  async function load() {
-    try { const response = await api<ProjectsResponse>("/api/v1/projects?limit=50"); setProjects(response.data.items); }
-    finally { setLoading(false); }
-  }
-  useEffect(() => { void load(); }, []);
+  const load=useCallback(async(workspaceId:string)=>{setLoading(true);setError("");try{const params=new URLSearchParams({workspaceId,limit:"50",status,sort,direction:sort==="name"?"asc":"desc"});if(query.trim())params.set("q",query.trim());if(discipline)params.set("discipline",discipline);if(type)params.set("type",type);const response=await api<ProjectsResponse>(`/api/v1/projects?${params}`);setProjects(response.data.items);}catch{setError("Não foi possível carregar os projetos deste Workspace.");}finally{setLoading(false);}},[status,discipline,type,sort,query]);
+  useEffect(()=>{api<WorkspacesResponse>("/api/v1/workspaces?limit=30").then(({data})=>{const active=data.items.find(item=>item.id===data.activeWorkspaceId)??data.items[0]??null;setWorkspace(active);if(active)void load(active.id);else setLoading(false);}).catch(()=>{setError("Workspace indisponível.");setLoading(false);});},[load]);
+  useEffect(()=>{const handler=(event:Event)=>{const id=(event as CustomEvent<{workspaceId:string}>).detail.workspaceId;void api<WorkspacesResponse>("/api/v1/workspaces?limit=30").then(({data})=>{const selected=data.items.find(item=>item.id===id)??null;setWorkspace(selected);if(selected)void load(selected.id);});};window.addEventListener("nexact:workspace-selected",handler);return()=>window.removeEventListener("nexact:workspace-selected",handler);},[load]);
 
-  async function create(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSaving(true);
-    const form = new FormData(event.currentTarget);
-    try {
-      const response = await api<ProjectResponse>("/api/v1/projects", { method: "POST", body: JSON.stringify({ name: form.get("name"), description: form.get("description"), visibility: form.get("visibility"), language: "pt-BR" }) });
-      setProjects((current) => [response.data.project, ...current]);
-      setOpen(false); setToast("Projeto criado com segurança"); setTimeout(() => setToast(""), 2600);
-    } finally { setSaving(false); }
-  }
+  async function create(event:FormEvent<HTMLFormElement>){event.preventDefault();if(!workspace)return;setSaving(true);setError("");const form=new FormData(event.currentTarget);try{const metadata={client:String(form.get("client")??""),location:String(form.get("location")??""),tags:String(form.get("tags")??"")};const response=await api<ProjectResponse>("/api/v1/projects",{method:"POST",body:JSON.stringify({workspaceId:workspace.id,name:form.get("name"),code:form.get("code")||null,description:form.get("description"),type:form.get("type"),primaryDiscipline:form.get("discipline"),startDate:form.get("startDate")||null,targetDate:form.get("targetDate")||null,language:workspace.language,timezone:workspace.timezone,metadata})});setProjects(current=>[response.data.project,...current]);setOpen(false);setToast("Projeto criado no Workspace");setTimeout(()=>setToast(""),2600);}catch{setError("Revise os dados ou suas permissões no Workspace.");}finally{setSaving(false);}}
+  async function archive(project:ProjectView){if(!project.capabilities.archive)return;try{const response=await api<ProjectResponse>(`/api/v1/projects/${project.id}`,{method:"DELETE"});setProjects(current=>status==="archived"||status==="all"?current.map(item=>item.id===project.id?response.data.project:item):current.filter(item=>item.id!==project.id));setToast("Projeto arquivado sem apagar o histórico");setTimeout(()=>setToast(""),2600);}catch{setError("Não foi possível arquivar o projeto.");}}
 
-  async function archive(projectId: string) {
-    const response = await api<ProjectResponse>(`/api/v1/projects/${projectId}`, { method: "DELETE" });
-    setProjects((current) => current.map((project) => project.id === projectId ? response.data.project : project));
-  }
-
-  const visible = projects.filter((project) => filter === "all" || project.status === filter);
-
-  return (
-    <>
-      <div className="page-heading"><div><span className="eyebrow">Organização técnica</span><h1>Projetos</h1><p>Contextos seguros para reunir trabalho, participantes e histórico.</p></div><Button className="primary" onClick={() => setOpen(true)}><Plus size={17} /> Novo projeto</Button></div>
-      <div className="toolbar"><div className="filter-tabs" role="tablist" aria-label="Filtrar projetos">{[["active","Ativos"],["archived","Arquivados"],["all","Todos"]].map(([value,label]) => <button key={value} type="button" className={`filter-tab ${filter === value ? "active" : ""}`} onClick={() => setFilter(value)}>{label}</button>)}</div><span className="badge">{visible.length} projeto{visible.length === 1 ? "" : "s"}</span></div>
-      <section className="project-list">
-        {loading ? [1,2,3].map((item) => <div className="card project-row" key={item}><span className="project-symbol"><FolderKanban size={20} /></span><div><div className="skeleton-line" style={{width:"45%"}} /><div className="skeleton-line" style={{width:"70%",marginTop:8}} /></div></div>) : null}
-        {!loading && visible.map((project) => <article className="card project-row" key={project.id}><span className="project-symbol"><FolderKanban size={20} /></span><div><h3>{project.name}</h3><p>{project.description || "Sem descrição"}</p></div><span className="project-row-date">Atualizado {new Date(project.updatedAt).toLocaleDateString("pt-BR")}</span>{project.status === "active" ? <button className="icon-button" type="button" onClick={() => archive(project.id)} aria-label={`Arquivar ${project.name}`}><Archive size={16} /></button> : <span className="badge">Arquivado</span>}</article>)}
-        {!loading && visible.length === 0 ? <div className="card empty"><FolderKanban size={30} /><h3>Nenhum projeto nesta visão</h3><p>Altere o filtro ou crie um novo projeto.</p></div> : null}
-      </section>
-
-      {open ? <div className="modal-backdrop" role="presentation"><div className="modal" role="dialog" aria-modal="true" aria-labelledby="new-project-title"><div className="modal-head"><h2 id="new-project-title">Criar novo projeto</h2><button className="icon-button" type="button" onClick={() => setOpen(false)} aria-label="Fechar"><X size={17} /></button></div><form onSubmit={create}><div className="form-grid"><div className="field full"><label htmlFor="project-name">Nome do projeto</label><input id="project-name" name="name" required minLength={2} maxLength={120} placeholder="Ex.: Residencial Horizonte" autoFocus /></div><div className="field full"><label htmlFor="project-description">Descrição</label><textarea id="project-description" name="description" maxLength={2000} placeholder="Objetivo e contexto principal" /></div><div className="field"><label htmlFor="project-visibility">Visibilidade</label><select id="project-visibility" name="visibility" defaultValue="private"><option value="private">Privado</option><option value="organization">Organização</option><option value="public">Público</option></select></div></div><div className="form-actions"><Button className="primary" disabled={saving}>{saving ? "Criando…" : "Criar projeto"}</Button></div></form></div></div> : null}
-      {toast ? <div className="toast" role="status">{toast}</div> : null}
-    </>
-  );
+  return <section className="projects-page">
+    <div className="page-heading"><div><span className="eyebrow">Organização técnica · {workspace?.name??"Workspace"}</span><h1>Projetos</h1><p>Unidades de trabalho profissionais com contexto, responsáveis e histórico.</p></div><Button className="primary" onClick={()=>setOpen(true)} disabled={!workspace||workspace.status!=="active"}><Plus size={17}/> Novo projeto</Button></div>
+    {error?<div className="project-alert" role="alert">{error}<button type="button" onClick={()=>setError("")}>Fechar</button></div>:null}
+    <div className="project-toolbar card" aria-label="Pesquisa e filtros de projetos"><label className="project-search"><Search size={16}/><span className="sr-only">Pesquisar projetos</span><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Nome, código, descrição ou tag"/></label><Filter size={15}/><label>Status<select value={status} onChange={event=>setStatus(event.target.value)}><option value="all">Todos</option>{Object.entries(STATUS_LABEL).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><label>Disciplina<select value={discipline} onChange={event=>setDiscipline(event.target.value)}><option value="">Todas</option>{disciplines.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><label>Tipo<select value={type} onChange={event=>setType(event.target.value)}><option value="">Todos</option>{types.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><label>Ordenar<select value={sort} onChange={event=>setSort(event.target.value)}><option value="updated">Atualização</option><option value="created">Criação</option><option value="name">Nome</option><option value="target_date">Previsão</option></select></label></div>
+    <section className="project-list" aria-live="polite">{loading?[1,2,3].map(item=><div className="card project-row" key={item}><span className="project-symbol"><FolderKanban size={20}/></span><div><div className="skeleton-line" style={{width:"45%"}}/><div className="skeleton-line" style={{width:"70%",marginTop:8}}/></div></div>):projects.map(project=><article className="card project-row project-professional" key={project.id}><span className="project-symbol"><FolderKanban size={20}/></span><Link href={`/projects/${project.id}`}><span className={`project-status status-${project.status}`}>{STATUS_LABEL[project.status]}</span><h2>{project.name}</h2><p>{project.code?`${project.code} · `:""}{DISCIPLINE_LABEL[project.primaryDiscipline]??project.primaryDiscipline} · {project.responsibleName??"Sem responsável"}</p></Link><span className="project-row-date">{project.targetDate?`Previsão ${new Date(`${project.targetDate}T12:00:00`).toLocaleDateString("pt-BR")}`:`Atualizado ${new Date(project.updatedAt).toLocaleDateString("pt-BR")}`}</span>{project.capabilities.archive&&project.status!=="archived"?<button className="icon-button" type="button" onClick={()=>void archive(project)} aria-label={`Arquivar ${project.name}`}><Archive size={16}/></button>:<span className="badge">{STATUS_LABEL[project.status]}</span>}</article>)}{!loading&&projects.length===0?<div className="card empty"><FolderKanban size={30}/><h2>Nenhum projeto nesta visão</h2><p>Ajuste os filtros ou crie o primeiro projeto deste Workspace.</p></div>:null}</section>
+    {open?<div className="modal-backdrop" role="presentation"><div className="modal project-modal" role="dialog" aria-modal="true" aria-labelledby="new-project-title"><div className="modal-head"><div><span className="eyebrow">{workspace?.name}</span><h2 id="new-project-title">Criar projeto</h2></div><button className="icon-button" type="button" onClick={()=>setOpen(false)} aria-label="Fechar"><X size={17}/></button></div><form onSubmit={create}><div className="form-grid"><div className="field"><label htmlFor="project-name">Nome</label><input id="project-name" name="name" required minLength={2} maxLength={120} autoFocus/></div><div className="field"><label htmlFor="project-code">Código profissional</label><input id="project-code" name="code" maxLength={40} placeholder="PRJ-042"/></div><div className="field full"><label htmlFor="project-description">Descrição</label><textarea id="project-description" name="description" maxLength={2000}/></div><div className="field"><label htmlFor="project-type">Tipo</label><select id="project-type" name="type" defaultValue="other">{types.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></div><div className="field"><label htmlFor="project-discipline">Disciplina principal</label><select id="project-discipline" name="discipline" defaultValue="multidisciplinary">{disciplines.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></div><div className="field"><label htmlFor="project-start">Início</label><input id="project-start" name="startDate" type="date"/></div><div className="field"><label htmlFor="project-target">Previsão</label><input id="project-target" name="targetDate" type="date"/></div><div className="field"><label htmlFor="project-client">Cliente</label><input id="project-client" name="client" maxLength={500}/></div><div className="field"><label htmlFor="project-location">Localidade</label><input id="project-location" name="location" maxLength={500}/></div><div className="field full"><label htmlFor="project-tags">Tags</label><input id="project-tags" name="tags" maxLength={500} placeholder="residencial, saneamento"/></div></div><div className="form-actions"><Button className="primary" disabled={saving}>{saving?"Criando…":"Criar projeto"}</Button></div></form></div></div>:null}
+    {toast?<div className="toast" role="status">{toast}</div>:null}
+  </section>;
 }

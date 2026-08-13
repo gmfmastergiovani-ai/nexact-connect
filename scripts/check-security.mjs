@@ -20,7 +20,7 @@ const checks = [
   [cookie.includes("HttpOnly") && cookie.includes("SameSite=Lax") && cookie.includes("Secure"), "session cookie flags"],
   [logger.includes("[REDACTED]"), "structured log redaction"],
   [conversationRepository.includes("cp.archived_at IS NULL") && conversationRepository.includes("c.status='active'"), "conversation audience isolation"],
-  [searchProviders.includes("c.status='active'") && searchProviders.includes("g.status='active'") && searchProviders.includes("p.status='active'"), "search context isolation"],
+  [searchProviders.includes("c.status='active'") && searchProviders.includes("g.status='active'") && searchProviders.includes("JOIN workspace_memberships wm") && searchProviders.includes("w.status!='deleted'"), "search context isolation"],
   [fileService.includes("validateCloudFile") && cloudUploadPolicy.includes("signature(extension,bytes)") && cloudUploadPolicy.includes("checksumSha256"), "centralized upload signature and integrity validation"],
   [cloudRepository.includes("CLOUD_VERSION_CONFLICT") && cloudRepository.includes("idempotency_key"), "Cloud optimistic concurrency and idempotency"],
   [cloudRepository.includes("s.revoked_at IS NULL") && cloudRepository.includes("s.expires_at IS NULL OR s.expires_at>?") && cloudRepository.includes('required==="download"'), "Cloud share revocation, expiration and permission enforcement"],

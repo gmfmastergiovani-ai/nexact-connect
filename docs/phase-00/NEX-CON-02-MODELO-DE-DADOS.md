@@ -73,6 +73,8 @@ Todas as entidades persistentes possuem `id`, `created_at` e, quando mutáveis, 
 | `project_links` | Relações com artefatos externos | project, provider, external_type/id, metadata |
 | `project_milestones` | Marcos de alto nível | project, título, due_at, status |
 
+Situação NEX-CON-26: `projects`, `project_memberships`, `project_metadata` e `project_status_history` estão implementadas. Project preserva UUID e Workspace; código é único apenas no Workspace; classificação usa tipo, disciplina principal e relacionadas; responsável precisa pertencer ao Workspace; archive é lógico. `project_links`/Cloud Root operacional e milestones permanecem evolução posterior.
+
 ### Comunidades — 1 implementada + 4 planejadas
 
 | Entidade | Propósito | Campos/relações essenciais |
