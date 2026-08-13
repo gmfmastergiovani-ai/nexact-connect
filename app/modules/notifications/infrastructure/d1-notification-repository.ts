@@ -27,8 +27,10 @@ export class D1NotificationRepository implements NotificationRepositoryPort {
     let query="";
     if(event.type==="MessageCreated"||event.contextType==="conversation") query="SELECT user_id AS userId FROM conversation_participants WHERE conversation_id=? AND archived_at IS NULL";
     if(event.contextType==="group") query="SELECT user_id AS userId FROM group_memberships WHERE group_id=? AND status='active'";
-    if(event.contextType==="project") query="SELECT user_id AS userId FROM project_memberships WHERE project_id=? AND status='active' UNION SELECT owner_user_id AS userId FROM projects WHERE id=? AND status='active'";
-    if(query){ const values=event.contextType==="project"?[event.contextId,event.contextId]:[event.contextId]; const rows=await this.db.prepare(query).bind(...values).all<{userId:string}>(); for(const row of rows.results) if(row.userId!==event.actorUserId) ids.add(row.userId); }
+    if(event.contextType==="project") query=`SELECT pm.user_id AS userId FROM project_memberships pm WHERE pm.project_id=? AND pm.status='active'
+      UNION SELECT tm.user_id FROM project_team_participations pt JOIN workspace_team_memberships tm ON tm.team_id=pt.team_id AND tm.status='active' WHERE pt.project_id=? AND pt.status='active'
+      UNION SELECT wm.user_id FROM projects p JOIN workspace_memberships wm ON wm.workspace_id=p.workspace_id AND wm.status='active' WHERE p.id=? AND (p.visibility IN ('workspace','organization','public') OR wm.role IN ('owner','administrator'))`;
+    if(query){ const values=event.contextType==="project"?[event.contextId,event.contextId,event.contextId]:[event.contextId]; const rows=await this.db.prepare(query).bind(...values).all<{userId:string}>(); for(const row of rows.results) if(row.userId!==event.actorUserId) ids.add(row.userId); }
     return [...ids];
   }
   async preferences(userId:string){ const row=await this.db.prepare(`SELECT messages,groups,mentions,files,invitations,administrative,in_app AS inApp,push,email,desktop,mobile FROM notification_preferences WHERE user_id=?`).bind(userId).first<Record<string,unknown>>(); return prefRow(row); }

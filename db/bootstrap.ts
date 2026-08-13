@@ -247,6 +247,10 @@ async function initialize(connection: D1Database): Promise<void> {
     connection.prepare(`CREATE TABLE IF NOT EXISTS project_team_participations (id TEXT PRIMARY KEY NOT NULL,project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,team_id TEXT NOT NULL REFERENCES workspace_teams(id) ON DELETE CASCADE,role TEXT DEFAULT 'contributor' NOT NULL,capabilities_json TEXT DEFAULT '[]' NOT NULL,status TEXT DEFAULT 'active' NOT NULL,added_by_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT,created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL,updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL,removed_at TEXT)`),
     connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_project_team_participations_project_team ON project_team_participations(project_id,team_id)`),
     connection.prepare(`CREATE INDEX IF NOT EXISTS idx_project_team_participations_team_status ON project_team_participations(team_id,status)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS project_resource_bindings (id TEXT PRIMARY KEY NOT NULL,workspace_id TEXT NOT NULL REFERENCES workspace_contexts(id) ON DELETE CASCADE,project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,resource_type TEXT NOT NULL,resource_id TEXT NOT NULL,status TEXT DEFAULT 'active' NOT NULL,metadata_json TEXT DEFAULT '{}' NOT NULL,created_by_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE RESTRICT,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,revoked_at TEXT)`),
+    connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_project_resource_binding_type ON project_resource_bindings(project_id,resource_type)`),
+    connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_project_resource_binding_resource ON project_resource_bindings(resource_type,resource_id)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_project_resource_bindings_workspace ON project_resource_bindings(workspace_id,status,updated_at)`),
     connection.prepare(`CREATE TABLE IF NOT EXISTS project_folders (
       id TEXT PRIMARY KEY NOT NULL,
       project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,

@@ -31,11 +31,24 @@ export class D1AuthorizationRepository implements AuthorizationRepository {
 
   async resource(resourceType: CloudResourceType, resourceId: string): Promise<CloudResourceContext | null> {
     if (resourceType === "file") {
-      return this.db.prepare(`SELECT 'file' AS resourceType,id AS resourceId,cloud_space_id AS cloudSpaceId,owner_user_id AS ownerUserId,status
-        FROM logical_files WHERE id=?`).bind(resourceId).first<CloudResourceContext>();
+      return this.db.prepare(`SELECT 'file' AS resourceType,lf.id AS resourceId,lf.cloud_space_id AS cloudSpaceId,lf.owner_user_id AS ownerUserId,lf.status,cs.scope_type AS scopeType,cs.scope_id AS scopeId
+        FROM logical_files lf JOIN cloud_spaces cs ON cs.id=lf.cloud_space_id WHERE lf.id=?`).bind(resourceId).first<CloudResourceContext>();
     }
-    return this.db.prepare(`SELECT 'folder' AS resourceType,id AS resourceId,cloud_space_id AS cloudSpaceId,created_by_user_id AS ownerUserId,status
-      FROM cloud_folders WHERE id=?`).bind(resourceId).first<CloudResourceContext>();
+    return this.db.prepare(`SELECT 'folder' AS resourceType,cf.id AS resourceId,cf.cloud_space_id AS cloudSpaceId,cf.created_by_user_id AS ownerUserId,cf.status,cs.scope_type AS scopeType,cs.scope_id AS scopeId
+      FROM cloud_folders cf JOIN cloud_spaces cs ON cs.id=cf.cloud_space_id WHERE cf.id=?`).bind(resourceId).first<CloudResourceContext>();
+  }
+
+  async projectRole(userId:string,projectId:string){
+    const row=await this.db.prepare(`SELECT p.owner_user_id ownerId,p.visibility,p.status projectStatus,wm.role workspaceRole,
+      (SELECT pm.role FROM project_memberships pm WHERE pm.project_id=p.id AND pm.user_id=? AND pm.status='active' AND (pm.expires_at IS NULL OR pm.expires_at>CURRENT_TIMESTAMP) LIMIT 1) directRole,
+      (SELECT pt.role FROM project_team_participations pt JOIN workspace_team_memberships tm ON tm.team_id=pt.team_id AND tm.user_id=? AND tm.status='active' JOIN workspace_teams t ON t.id=pt.team_id AND t.status='active' WHERE pt.project_id=p.id AND pt.status='active' LIMIT 1) teamRole
+      FROM projects p JOIN workspace_contexts w ON w.id=p.workspace_id AND w.status IN ('active','archived') JOIN workspace_memberships wm ON wm.workspace_id=p.workspace_id AND wm.user_id=? AND wm.status='active' WHERE p.id=?`).bind(userId,userId,userId,projectId).first<{ownerId:string;visibility:string;projectStatus:string;workspaceRole:string;directRole:string|null;teamRole:string|null}>();
+    if(!row)return null;
+    let role:null|'manager'|'editor'|'contributor'|'viewer'=null;
+    if(row.ownerId===userId||['owner','administrator'].includes(row.workspaceRole)||row.directRole==='project_manager'||row.teamRole==='project_manager')role='manager';
+    else {const assigned=row.directRole??row.teamRole;if(assigned==='editor')role='editor';else if(assigned==='contributor')role='contributor';else if(assigned==='viewer'||['workspace','organization','public'].includes(row.visibility))role='viewer';}
+    if(!role)return null;
+    return row.projectStatus==='archived'?'viewer':role;
   }
 
   async applicableGrants(userId: string, resource: CloudResourceContext): Promise<CloudGrant[]> {

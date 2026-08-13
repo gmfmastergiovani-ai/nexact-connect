@@ -151,8 +151,10 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | PRJ-001 | P1 | 05 | Concluído | Project profissional dentro do Workspace: identity, lifecycle, responsável, metadados, policy, audit/eventos, Search, migração legada e UI responsiva |
 | PRJ-002 | P1 | 05 | Concluído | Equipes, convites, papéis e participações granulares entregues no NEX-CON-27 |
 | PRJ-005 | P2 | 05+ | Planejado | Transferência explícita de ownership e regras ABAC `deny` por sujeito, com dupla confirmação e auditoria |
-| PRJ-003 | P1 | 05 | Refinar | Provisionar Cloud Root idempotente e contextos de comunicação no NEX-CON-28 |
+| PRJ-003 | P1 | 05 | Concluído | Cloud Root, conversa principal, bindings, Search contextual e revogação integrada entregues no NEX-CON-28 |
 | PRJ-004 | P2 | 05 | Refinar | Activity Feed projetada a partir de eventos, separada do Audit Log, no NEX-CON-29 |
+| PRJ-006 | P2 | 05+ | Refinar | Fluxo administrativo para vincular grupo existente ao Project, exigindo mesmo Workspace e validação cross-binding |
+| PRJ-007 | P2 | futura | Refinar | Acesso externo/guest a Project e arquivos somente após contrato NEXACT ID, política DPO, expiração e auditoria |
 | TEC-001 | P1 | 06 | Refinar | Semântica de comentário, revisão e aprovação técnica |
 | TEC-002 | P1 | 06 | Refinar | Evidência/versionamento e vínculo conversa–artefato–decisão |
 
@@ -240,3 +242,4 @@ Os itens abaixo registram uma iniciativa futura e não autorizam implementação
 - 3.7.0 — NEX-CON-25: contexto mínimo promovido ao Core de Workspaces, com migration aditiva, personal idempotente, TEAM, lifecycle, policy, API, switcher, Home e testes negativos.
 - 3.8.0 — NEX-CON-26: Projects do NEX-CON-07 evoluídos dentro do Workspace com migration `0026`, policy herdada, lifecycle, classificação multidisciplinar, Search, Project Home e testes de legado/cross-workspace/IDOR/mass assignment.
 - 3.9.0 — NEX-CON-27: convites, papéis, Equipes, participações diretas/via Equipe, visibilidade restrita, revogação imediata e enforcement em Project/Search/Files concluídos.
+- 4.0.0 — NEX-CON-28: Project agregador, Cloud Root e conversa principal idempotentes, Search contextual, recentes, atividade básica e revogação ponta a ponta concluídos localmente.

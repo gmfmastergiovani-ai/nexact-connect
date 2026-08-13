@@ -56,7 +56,11 @@ export class D1ConversationRepository implements ConversationRepositoryPort {
   private async requireParticipant(conversationId: string, userId: string) {
     const row = await this.db.prepare(`SELECT 1 AS ok FROM conversation_participants cp
       JOIN conversations c ON c.id=cp.conversation_id
-      WHERE cp.conversation_id=? AND cp.user_id=? AND cp.archived_at IS NULL AND c.status='active'`).bind(conversationId, userId).first();
+      WHERE cp.conversation_id=? AND cp.user_id=? AND cp.archived_at IS NULL AND c.status='active'
+      AND (NOT EXISTS (SELECT 1 FROM project_resource_bindings b WHERE b.resource_type='conversation' AND b.resource_id=c.id AND b.status='active') OR EXISTS (
+        SELECT 1 FROM project_resource_bindings b JOIN projects p ON p.id=b.project_id JOIN workspace_contexts w ON w.id=p.workspace_id JOIN workspace_memberships wm ON wm.workspace_id=p.workspace_id AND wm.user_id=? AND wm.status='active'
+        WHERE b.resource_type='conversation' AND b.resource_id=c.id AND b.status='active' AND w.status!='deleted' AND (p.owner_user_id=? OR wm.role IN ('owner','administrator') OR p.visibility IN ('workspace','organization','public') OR EXISTS(SELECT 1 FROM project_memberships pm WHERE pm.project_id=p.id AND pm.user_id=? AND pm.status='active' AND (pm.expires_at IS NULL OR pm.expires_at>CURRENT_TIMESTAMP)) OR EXISTS(SELECT 1 FROM project_team_participations pt JOIN workspace_team_memberships tm ON tm.team_id=pt.team_id AND tm.user_id=? AND tm.status='active' WHERE pt.project_id=p.id AND pt.status='active'))
+      ))`).bind(conversationId, userId,userId,userId,userId,userId).first();
     if (!row) throw new ForbiddenError();
   }
 

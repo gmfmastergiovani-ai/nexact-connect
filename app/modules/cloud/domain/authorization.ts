@@ -33,6 +33,8 @@ export interface CloudResourceContext {
   cloudSpaceId: string;
   ownerUserId: string;
   status: string;
+  scopeType?: string;
+  scopeId?: string;
 }
 
 export interface CloudGrant {

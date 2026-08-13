@@ -24,5 +24,11 @@ Workspace contém contexto profissional sensível. NEXACT ID autentica; membersh
 | Escalada de papel/capability | Papéis enumerados e capabilities derivadas; campos protegidos não vêm do cliente | Viewer não edita; cross-workspace e mass assignment negados |
 | Remoção do proprietário | Membership owner é protegida; transferência não ocorre implicitamente | DELETE/rebaixamento do owner: `400` |
 | Vazamento em Search/Files | autorização pelo Workspace ocorre antes do ranking/acesso | consultas externas não retornam Project |
+| Confused deputy entre Project e Cloud | Project propaga o ator; Cloud recalcula papel pelo scope Project | usuário revogado não usa Project Service para ler arquivo |
+| Cross-project/workspace binding | unicidade de recurso e validação do contexto impedem relação arbitrária | mesmo conversation/file em dois Projects: constraint/deny |
+| Autoria como bypass | autoria não prevalece em Cloud Space de Project | autor removido recebe `404` em conteúdo e versões |
+| Conversa residual após revogação | participant + acesso atual ao Project são exigidos | mensagem/histórico após remoção: deny |
+| Search pós-revogação | audience é aplicada antes da resposta e owner bypass é excluído em Cloud Project | arquivo/mensagem desaparecem da busca global/contextual |
+| Deep link/notificação antiga | URL carrega identidade do recurso, nunca autorização | Project/arquivo/conversa revalidam e negam |
 
 Riscos externos permanecem no Backlog: alta cardinalidade/carga, retenção LGPD, identidade oficial, observabilidade corporativa, backup/PITR e KMS.

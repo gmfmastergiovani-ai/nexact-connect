@@ -21,6 +21,7 @@ export interface GrantMutationInput {
 export interface AuthorizationRepository {
   resource(resourceType: CloudResourceType, resourceId: string): Promise<CloudResourceContext | null>;
   applicableGrants(userId: string, resource: CloudResourceContext): Promise<CloudGrant[]>;
+  projectRole(userId:string, projectId:string):Promise<CloudAccessRole|null>;
   exactDeniedResourceIds(userId: string, resources: Array<{ resourceType: CloudResourceType; resourceId: string }>): Promise<Set<string>>;
   validatePrincipal(actorUserId: string, principalType: CloudPrincipalType, principalId: string): Promise<void>;
   createGrant(actorUserId: string, input: GrantMutationInput, resource: CloudResourceContext, correlationId: string): Promise<CloudGrant>;

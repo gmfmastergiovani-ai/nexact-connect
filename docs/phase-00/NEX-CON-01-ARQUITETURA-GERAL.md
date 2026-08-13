@@ -102,6 +102,8 @@ No NEX-CON-26, o módulo Project existente foi evoluído sem agregado paralelo. 
 
 No NEX-CON-27, a audiência de Project passou a ser resolvida por origem ativa: Workspace, participação direta ou Equipe. Projects `restricted` são deny-by-default; owner e papéis privilegiados permanecem protegidos. A resolução é aplicada também por Search e Files, e revogações lógicas são consultadas em cada requisição, sem cache autoritativo no cliente.
 
+No NEX-CON-28, Project tornou-se contexto agregador de Cloud, conversa, Search e eventos. `project_resource_bindings` preserva o ownership de cada domínio; `ProjectIntegrationService` agrega projeções, mas Cloud, Conversation e Search revalidam o ator e a audiência. Não existem motores Project paralelos.
+
 ### Communities — decisão do NEX-CON-20
 
 Comunidade é um agregado temático independente de Grupo e Workspace. O módulo possui camadas Domain, Application, Infrastructure/Persistence, API, Events e UI. Identidade, rate limit, auditoria, eventos, Search e NEXACT Cloud são reutilizados por contratos compartilhados. UUID é a identidade interna; slug é apenas rota amigável. Toda consulta aplica audience policy antes de retornar ou indexar dados.

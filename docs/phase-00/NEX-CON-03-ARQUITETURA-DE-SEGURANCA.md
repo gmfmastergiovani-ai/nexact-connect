@@ -332,6 +332,8 @@ Escala: probabilidade P (1–5), impacto I (1–5), score P×I. 15–25 crítico
 ## 19. Recomendações obrigatórias
 
 - Threat model por jornada e matriz de autorização antes do código correspondente.
+
+NEX-CON-28: contexto não concede acesso. Cloud, Conversation e Search consultam a audiência atual do Project; autoria de arquivo e participant residual não contornam revogação. Constraints de binding e testes A/B/outsider tratam IDOR/BOLA, confused deputy, cross-project e cross-workspace.
 - Contratos de segurança formais com NEXACT ID/Cloud, incluindo incidentes e disponibilidade.
 - Inventário de dados, retenção e RIPD iniciados na Fase 01.
 - Pipeline com SBOM, scans, assinatura e gates proporcionais ao risco.

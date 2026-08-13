@@ -286,6 +286,28 @@ export const projectTeamParticipations = sqliteTable(
   (table) => [uniqueIndex("uq_project_team_participations_project_team").on(table.projectId, table.teamId), index("idx_project_team_participations_team_status").on(table.teamId, table.status)],
 );
 
+export const projectResourceBindings = sqliteTable(
+  "project_resource_bindings",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id").notNull().references(() => workspaceContexts.id, { onDelete: "cascade" }),
+    projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+    resourceType: text("resource_type").notNull(),
+    resourceId: text("resource_id").notNull(),
+    status: text("status").notNull().default("active"),
+    metadataJson: text("metadata_json").notNull().default("{}"),
+    createdByUserId: text("created_by_user_id").notNull().references(() => userProfiles.id, { onDelete: "restrict" }),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+    revokedAt: text("revoked_at"),
+  },
+  table => [
+    uniqueIndex("uq_project_resource_binding_type").on(table.projectId, table.resourceType),
+    uniqueIndex("uq_project_resource_binding_resource").on(table.resourceType, table.resourceId),
+    index("idx_project_resource_bindings_workspace").on(table.workspaceId, table.status, table.updatedAt),
+  ],
+);
+
 export const projectFolders = sqliteTable(
   "project_folders",
   {

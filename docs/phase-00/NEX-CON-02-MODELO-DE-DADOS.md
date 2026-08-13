@@ -77,6 +77,8 @@ Situação NEX-CON-26: `projects`, `project_memberships`, `project_metadata` e `
 
 Situação NEX-CON-27: `workspace_invitations`, `workspace_teams`, `workspace_team_memberships` e `project_team_participations` foram adicionadas. `workspace_memberships` e `project_memberships` ganharam lifecycle, origem administrativa, capabilities derivadas e revogação lógica. Visibilidade de Project foi consolidada em `workspace` e `restricted`; a migration converte `private` legado em `restricted` e preserva IDs.
 
+Situação NEX-CON-28: `project_resource_bindings` relaciona Project a `cloud_space`, `cloud_root`, `group`, `conversation` e futuras aplicações. Unicidade por tipo no Project e por identidade do recurso impede duplicação e cross-binding. `cloud_spaces.scope_type = project` e `cloud_folders.folder_type = project_root` formalizam a raiz sem path físico; `projects.cloud_root_folder_id` permanece ponte compatível.
+
 ### Comunidades — 1 implementada + 4 planejadas
 
 | Entidade | Propósito | Campos/relações essenciais |

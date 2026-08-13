@@ -23,6 +23,7 @@ export class CloudAuthorizationService {
     const started = performance.now();
     const resource = await this.repository.resource(resourceType, resourceId);
     if (!resource || resource.status === "deleted") throw new NotFoundError(`Cloud ${resourceType}`);
+    if(resource.scopeType==="project"&&resource.scopeId){const role=await this.repository.projectRole(userId,resource.scopeId);const allowed=Boolean(role&&roleAllows(role,capability));return {...resource,capability,allowed,reason:allowed?"grant":"no_grant",grantIds:[]};}
     if (resource.ownerUserId === userId) return { ...resource, capability, allowed: true, reason: "owner", grantIds: [] };
     const grants = await this.repository.applicableGrants(userId, resource);
     const denies = grants.filter(grant => grant.effect === "deny" && roleAllows(grant.role, capability));
