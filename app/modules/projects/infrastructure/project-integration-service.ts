@@ -12,6 +12,9 @@ export class ProjectIntegrationService {
     const project=await this.projects.findById(projectId,userId);
     if(!project)throw new NotFoundError("Project");
     const context=await this.ensureContext(project,userId,correlationId);
+    await this.db.prepare(`INSERT INTO user_recent_resources (id,user_id,workspace_id,resource_type,resource_id,accessed_at)
+      VALUES (?,?,?,'project',?,?) ON CONFLICT(user_id,resource_type,resource_id) DO UPDATE SET workspace_id=excluded.workspace_id,accessed_at=excluded.accessed_at`)
+      .bind(crypto.randomUUID(),userId,project.workspaceId,project.id,new Date().toISOString()).run();
     const [files,messages,activity,team]=await Promise.all([
       this.db.prepare(`SELECT lf.id,lf.display_name name,lf.extension,lf.size_bytes sizeBytes,lf.updated_at updatedAt,lf.current_version_id currentVersionId
         FROM logical_files lf JOIN file_links fl ON fl.file_id=lf.id AND fl.deleted_at IS NULL

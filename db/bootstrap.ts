@@ -193,6 +193,9 @@ async function initialize(connection: D1Database): Promise<void> {
       active_workspace_id TEXT NOT NULL REFERENCES workspace_contexts(id) ON DELETE RESTRICT,
       updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
     )`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS user_recent_resources (id TEXT PRIMARY KEY NOT NULL,user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,workspace_id TEXT NOT NULL REFERENCES workspace_contexts(id) ON DELETE CASCADE,resource_type TEXT NOT NULL,resource_id TEXT NOT NULL,accessed_at TEXT NOT NULL)`),
+    connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_user_recent_resource ON user_recent_resources(user_id,resource_type,resource_id)`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_user_recent_workspace_accessed ON user_recent_resources(user_id,workspace_id,accessed_at)`),
     connection.prepare(`CREATE TABLE IF NOT EXISTS projects (
       id TEXT PRIMARY KEY NOT NULL,
       workspace_id TEXT NOT NULL REFERENCES workspace_contexts(id) ON DELETE RESTRICT,

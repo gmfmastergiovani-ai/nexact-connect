@@ -23,8 +23,7 @@ test("server-renders the NEXACT Connect application shell", async () => {
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.match(html, /<title>NEXACT Connect<\/title>/i);
-  assert.match(html, /Centro de colaboração/);
-  assert.match(html, /Seu trabalho, conectado/);
+  assert.match(html, /Central de Trabalho/);
   assert.match(html, /Navegação principal/);
   assert.match(html, /Dashboard/);
   assert.match(html, /Projetos/);

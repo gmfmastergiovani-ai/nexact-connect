@@ -1,0 +1,27 @@
+export type ActivityCategory = "projects" | "files" | "people" | "communication";
+
+export interface ActivityItem {
+  id:string; workspaceId:string; projectId:string|null; actorId:string; actorName:string;
+  eventType:string; category:ActivityCategory; resourceType:string; resourceId:string;
+  timestamp:string; summary:string; source:"connect-web"|"connect-api"|"nexact-cloud";
+  visibility:"workspace"|"project"; href:string; data:Readonly<Record<string,string|number|boolean|null>>;
+}
+
+export interface WorkEventContract {
+  eventId:string; userId:string; workspaceId:string; projectId:string|null; applicationId:string;
+  sessionId:string|null; eventType:"work.session.started"|"work.session.ended"|"work.project.opened"|"work.project.closed"|"work.document.modified"|"work.deliverable.created";
+  timestamp:string; metadata:Readonly<Record<string,string|number|boolean|null>>;
+}
+
+export const WORK_INTELLIGENCE_DOMAINS = ["live-view","worklog","performance"] as const;
+
+export const activityDescriptor=(eventType:string)=>{
+  const normalized=eventType.toLowerCase();
+  if(normalized.includes("fileversion")||normalized.includes("file.version"))return{category:"files" as const,resourceType:"file",verb:normalized.includes("restor")?"restaurou uma versão":"publicou uma versão"};
+  if(normalized.includes("message"))return{category:"communication" as const,resourceType:"conversation",verb:"publicou uma atualização na conversa"};
+  if(normalized.includes("participant")||normalized.includes("member")||normalized.includes("team"))return{category:"people" as const,resourceType:"participant",verb:normalized.includes("remov")||normalized.includes("revok")?"removeu um acesso":"atualizou participantes"};
+  if(normalized.includes("status")||normalized.includes("archiv"))return{category:"projects" as const,resourceType:"project",verb:normalized.includes("archiv")?"arquivou o Projeto":"alterou o status do Projeto"};
+  if(normalized.includes("project"))return{category:"projects" as const,resourceType:"project",verb:normalized.includes("creat")?"criou o Projeto":"atualizou o Projeto"};
+  if(normalized.includes("workspace"))return{category:"people" as const,resourceType:"workspace",verb:"atualizou o Workspace"};
+  return null;
+};

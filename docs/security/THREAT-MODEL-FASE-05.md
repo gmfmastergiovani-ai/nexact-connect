@@ -30,5 +30,11 @@ Workspace contém contexto profissional sensível. NEXACT ID autentica; membersh
 | Conversa residual após revogação | participant + acesso atual ao Project são exigidos | mensagem/histórico após remoção: deny |
 | Search pós-revogação | audience é aplicada antes da resposta e owner bypass é excluído em Cloud Project | arquivo/mensagem desaparecem da busca global/contextual |
 | Deep link/notificação antiga | URL carrega identidade do recurso, nunca autorização | Project/arquivo/conversa revalidam e negam |
+| Activity revela recurso revogado | projeção recalcula Workspace/Project por item e não usa autorização histórica | B removido recebe `404`; Central não retorna Project/arquivo/conversa |
+| Event injection/mass assignment | Activity API é somente leitura; ator, tenant, tipo e origem derivam de evento confiável | `POST /activity` com ator/admin/outro Workspace: `405` |
+| Metadata sensível ou ilimitada | projeção usa whitelist tipada e summary mínima, nunca payload integral | corpo de mensagem, arquivo, token e IP ausentes |
+| Cross-workspace na Central | todas as seções recebem Workspace autorizado e Projects permitidos | recurso de A não aparece na Central/timeline de B |
+| Recente como vigilância | somente último acesso ao Project, sem duração, idle ou inferência | schema mínimo e sem score |
+| Confusão Activity/Audit/Work Intelligence | fontes, acesso e finalidade separados por ADR-0034 | Audit não aparece; Work Intelligence informa `collecting=false` |
 
 Riscos externos permanecem no Backlog: alta cardinalidade/carga, retenção LGPD, identidade oficial, observabilidade corporativa, backup/PITR e KMS.

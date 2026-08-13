@@ -347,3 +347,4 @@ NEX-CON-28: contexto não concede acesso. Cloud, Conversation e Search consultam
 - 1.0.0 — Baseline arquitetural inicial de segurança e privacidade.
 - 1.1.0 — Fase 03 consolidada: autorização Cloud central deny-by-default, capacidades por papel, herança calculada, deny explícito, revogação/expiração por requisição, downloads mediados, rate limits por operação e matriz IDOR/cross-tenant.
 - 1.2.0 — NEX-CON-20: Communities privado por padrão, owner/contexto server-side, DTO allowlist, trust status confiável, anti-impersonação normalizada, UUID/slug não enumeráveis, rate limits e Search autorizado.
+- 1.3.0 — NEX-CON-29: timelines reautorizam Workspace, Project e recurso na leitura; Activity é somente leitura, minimizada e separada de Audit/Work Intelligence. Recentes não registram duração ou produtividade.

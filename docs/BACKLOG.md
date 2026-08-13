@@ -1,6 +1,6 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 3.8.0 · Data-base: 2026-08-13
+Versão: 4.1.0 · Data-base: 2026-08-13
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
@@ -152,7 +152,7 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | PRJ-002 | P1 | 05 | Concluído | Equipes, convites, papéis e participações granulares entregues no NEX-CON-27 |
 | PRJ-005 | P2 | 05+ | Planejado | Transferência explícita de ownership e regras ABAC `deny` por sujeito, com dupla confirmação e auditoria |
 | PRJ-003 | P1 | 05 | Concluído | Cloud Root, conversa principal, bindings, Search contextual e revogação integrada entregues no NEX-CON-28 |
-| PRJ-004 | P2 | 05 | Refinar | Activity Feed projetada a partir de eventos, separada do Audit Log, no NEX-CON-29 |
+| PRJ-004 | P2 | 05 | Concluído | Activity Feed projetada de eventos existentes, timeline autorizada e Central de Trabalho entregues no NEX-CON-29 |
 | PRJ-006 | P2 | 05+ | Refinar | Fluxo administrativo para vincular grupo existente ao Project, exigindo mesmo Workspace e validação cross-binding |
 | PRJ-007 | P2 | futura | Refinar | Acesso externo/guest a Project e arquivos somente após contrato NEXACT ID, política DPO, expiração e auditoria |
 | TEC-001 | P1 | 06 | Refinar | Semântica de comentário, revisão e aprovação técnica |
@@ -175,7 +175,7 @@ Os itens abaixo registram uma iniciativa futura e não autorizam implementação
 
 | ID | Pri. | Fase | Estado | Item / aceite resumido |
 |---|---|---:|---|---|
-| NWI-001 | P1 | 06/07 | Refinar | Definir arquitetura transversal, vocabulário de eventos e contrato versionado para Work Intelligence; documentar fronteiras entre Connect, NexactCAD, NEXACT ID, licenciamento e aplicações futuras, com threat model e RIPD antes da implementação |
+| NWI-001 | P1 | 05/07 | Em andamento | Contrato conceitual e namespaces registrados no NEX-CON-29; versionamento externo, autenticação de aplicações, licenciamento, threat model específico e RIPD seguem pendentes antes da implementação |
 | NWI-002 | P1 | 07 | Refinar | Projetar NEXACT Live View sob demanda, restrito à janela autorizada da aplicação; somente leitura por padrão, sem controle remoto implícito, sem transmissão coletiva permanente e sem gravação contínua por padrão |
 | NWI-003 | P1 | 07 | Refinar | Garantir no Live View indicador permanente, espectadores identificados, início/encerramento inequívocos, autorização contextual, revogação imediata, auditoria e controles LGPD; inicialmente compatível apenas com NexactCAD |
 | NWI-004 | P1 | 05/07 | Refinar | Definir NEXACT Worklog para sessões, projeto ativo, arquivo, tempo registrado, eventos relevantes, versões, entregas e histórico, com idempotência, origem, qualidade, retenção e correlação autorizada por workspace/projeto |
@@ -243,3 +243,4 @@ Os itens abaixo registram uma iniciativa futura e não autorizam implementação
 - 3.8.0 — NEX-CON-26: Projects do NEX-CON-07 evoluídos dentro do Workspace com migration `0026`, policy herdada, lifecycle, classificação multidisciplinar, Search, Project Home e testes de legado/cross-workspace/IDOR/mass assignment.
 - 3.9.0 — NEX-CON-27: convites, papéis, Equipes, participações diretas/via Equipe, visibilidade restrita, revogação imediata e enforcement em Project/Search/Files concluídos.
 - 4.0.0 — NEX-CON-28: Project agregador, Cloud Root e conversa principal idempotentes, Search contextual, recentes, atividade básica e revogação ponta a ponta concluídos localmente.
+- 4.1.0 — NEX-CON-29: Activity Feed como projeção autorizada, timelines, Central de Trabalho, recentes mínimos, migration `0029` e contrato futuro Work Intelligence concluídos localmente.

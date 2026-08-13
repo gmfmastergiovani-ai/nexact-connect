@@ -64,7 +64,7 @@ Resultado: colaboração estruturada por workspace e projeto.
 Inclui: workspaces completos, projetos, equipes, papéis, permissões, convidados, histórico e administração básica.  
 Gate: matriz RBAC/escopos validada; testes multi-organização; trilha administrativa; jornadas de onboarding aprovadas.
 
-Situação em 2026-08-13: NEX-CON-25 a NEX-CON-28 concluídos localmente. Workspace é a raiz; Project é a unidade de trabalho e contexto agregador de equipe, Cloud, comunicação, Search e atividade básica. NEX-CON-29 e 29A permanecem pendentes.
+Situação em 2026-08-13: NEX-CON-25 a NEX-CON-29 concluídos localmente. Workspace é a raiz; Project é a unidade de trabalho e contexto agregador. Activity Feed autorizado e Central de Trabalho estão prontos; somente NEX-CON-29A permanece pendente para consolidar a fase.
 
 ### Fase 06 — Contexto Técnico
 

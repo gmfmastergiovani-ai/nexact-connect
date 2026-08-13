@@ -206,6 +206,22 @@ export const workspacePreferences = sqliteTable("workspace_preferences", {
   updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 });
 
+export const userRecentResources = sqliteTable(
+  "user_recent_resources",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull().references(() => userProfiles.id, { onDelete: "cascade" }),
+    workspaceId: text("workspace_id").notNull().references(() => workspaceContexts.id, { onDelete: "cascade" }),
+    resourceType: text("resource_type").notNull(),
+    resourceId: text("resource_id").notNull(),
+    accessedAt: text("accessed_at").notNull(),
+  },
+  table => [
+    uniqueIndex("uq_user_recent_resource").on(table.userId, table.resourceType, table.resourceId),
+    index("idx_user_recent_workspace_accessed").on(table.userId, table.workspaceId, table.accessedAt),
+  ],
+);
+
 export const projects = sqliteTable(
   "projects",
   {
