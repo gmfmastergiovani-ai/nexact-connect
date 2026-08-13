@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, ChevronDown, CircleHelp, Cloud, Files, FolderKanban, Gauge, Globe2, LayoutGrid, MessageCircle, Moon, Settings, ShieldCheck, Sparkles, Sun, UsersRound } from "lucide-react";
+import { Building2, ChevronDown, CircleHelp, Cloud, Files, FolderKanban, Gauge, Globe2, MessageCircle, Moon, Settings, ShieldCheck, Sparkles, Sun, UsersRound } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { api } from "@/app/lib/client-api";
 import { NotificationCenter } from "@/app/components/notifications/NotificationCenter";
 import { GlobalSearch } from "@/app/components/search/GlobalSearch";
+import { WorkspaceSwitcher } from "@/app/components/workspaces/WorkspaceSwitcher";
 
 const navigation = [
   { href: "/", label: "Dashboard", icon: Gauge },
+  { href: "/workspaces", label: "Workspaces", icon: Building2 },
   { href: "/projects", label: "Projetos", icon: FolderKanban },
   { href: "/conversations", label: "Conversas", icon: MessageCircle },
   { href: "/communities", label: "Comunidades", icon: Globe2 },
@@ -61,9 +63,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="brand-mark">NX</span>
           <span className="brand-copy"><strong>NEXACT Connect</strong><span>Plataforma colaborativa</span></span>
         </Link>
-        <button className="workspace-switch" type="button" aria-label="Selecionar workspace">
-          <LayoutGrid size={17} /><div><strong>Meu workspace</strong><small>Ambiente pessoal</small></div><ChevronDown size={15} />
-        </button>
+        <WorkspaceSwitcher />
         <div className="nav-label">Trabalho</div>
         <nav className="nav">
           {navigation.map(({ href, label, icon: Icon }) => {
@@ -88,6 +88,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <NotificationCenter />
           </div>
         </header>
+        <div className="mobile-workspace-context" aria-label="Contexto de workspace">
+          <WorkspaceSwitcher />
+        </div>
         <main className="content">{children}</main>
       </div>
 

@@ -164,6 +164,8 @@ Regras globais:
 - Papel N:M permissão; membership N:M papel com escopo e validade.
 - Eventos de auditoria referenciam recursos de forma polimórfica controlada e não possuem cascade delete.
 
+Implementação NEX-CON-25: `workspace_contexts` foi promovida com lifecycle, slug, idioma, timezone, settings e versionamento; `workspace_memberships` mantém a audiência mínima e `workspace_preferences` registra o contexto ativo. A migration `0025` preserva todos os IDs e faz backfill idempotente do owner. Membership, convites e herança completos permanecem no NEX-CON-27.
+
 Obrigatoriedade e deleção:
 
 - Recursos colaborativos exigem workspace salvo exceções documentadas (perfil e DM pessoal).

@@ -30,6 +30,21 @@ async function initialize(connection: D1Database): Promise<void> {
   for (const [name, definition] of [["is_featured", "INTEGER DEFAULT 0 NOT NULL"], ["featured_at", "TEXT"]] as const) {
     if (communityColumns.results.length > 0 && !communityColumns.results.some(column => column.name === name)) await connection.prepare(`ALTER TABLE communities ADD ${name} ${definition}`).run();
   }
+  const workspaceColumns = await connection.prepare("PRAGMA table_info(workspace_contexts)").all<{ name: string }>();
+  for (const [name, definition] of [
+    ["slug", "TEXT"], ["description", "TEXT DEFAULT '' NOT NULL"], ["status", "TEXT DEFAULT 'active' NOT NULL"],
+    ["avatar_url", "TEXT"], ["language", "TEXT DEFAULT 'pt-BR' NOT NULL"],
+    ["timezone", "TEXT DEFAULT 'America/Sao_Paulo' NOT NULL"], ["settings_json", "TEXT DEFAULT '{}' NOT NULL"],
+    ["metadata_json", "TEXT DEFAULT '{}' NOT NULL"], ["version", "INTEGER DEFAULT 1 NOT NULL"],
+    ["archived_at", "TEXT"], ["updated_at", "TEXT DEFAULT '' NOT NULL"],
+  ] as const) {
+    if (workspaceColumns.results.length > 0 && !workspaceColumns.results.some((column) => column.name === name)) {
+      await connection.prepare(`ALTER TABLE workspace_contexts ADD ${name} ${definition}`).run();
+    }
+  }
+  if (workspaceColumns.results.length > 0) {
+    await connection.prepare("UPDATE workspace_contexts SET updated_at=CASE WHEN updated_at='' THEN created_at ELSE updated_at END").run();
+  }
   await connection.batch([
     connection.prepare(`CREATE TABLE IF NOT EXISTS user_profiles (
       id TEXT PRIMARY KEY NOT NULL,
@@ -107,10 +122,43 @@ async function initialize(connection: D1Database): Promise<void> {
       owner_user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
       kind TEXT DEFAULT 'personal' NOT NULL,
       name TEXT NOT NULL,
-      created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+      slug TEXT,
+      description TEXT DEFAULT '' NOT NULL,
+      status TEXT DEFAULT 'active' NOT NULL,
+      avatar_url TEXT,
+      language TEXT DEFAULT 'pt-BR' NOT NULL,
+      timezone TEXT DEFAULT 'America/Sao_Paulo' NOT NULL,
+      settings_json TEXT DEFAULT '{}' NOT NULL,
+      metadata_json TEXT DEFAULT '{}' NOT NULL,
+      version INTEGER DEFAULT 1 NOT NULL,
+      archived_at TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
     )`),
-    connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_workspace_contexts_owner_kind
-      ON workspace_contexts (owner_user_id, kind)`),
+    connection.prepare(`DROP INDEX IF EXISTS uq_workspace_contexts_owner_kind`),
+    connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_workspace_contexts_personal_owner
+      ON workspace_contexts (owner_user_id) WHERE kind='personal' AND status!='deleted'`),
+    connection.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS uq_workspace_contexts_slug ON workspace_contexts (slug) WHERE slug IS NOT NULL`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_workspace_contexts_owner_status_updated
+      ON workspace_contexts (owner_user_id,status,updated_at)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS workspace_memberships (
+      id TEXT PRIMARY KEY NOT NULL,
+      workspace_id TEXT NOT NULL REFERENCES workspace_contexts(id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
+      role TEXT DEFAULT 'member' NOT NULL,
+      status TEXT DEFAULT 'active' NOT NULL,
+      capabilities_json TEXT DEFAULT '[]' NOT NULL,
+      joined_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      UNIQUE(workspace_id,user_id)
+    )`),
+    connection.prepare(`CREATE INDEX IF NOT EXISTS idx_workspace_memberships_user_status
+      ON workspace_memberships (user_id,status,updated_at)`),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS workspace_preferences (
+      user_id TEXT PRIMARY KEY NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
+      active_workspace_id TEXT NOT NULL REFERENCES workspace_contexts(id) ON DELETE RESTRICT,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP NOT NULL
+    )`),
     connection.prepare(`CREATE TABLE IF NOT EXISTS projects (
       id TEXT PRIMARY KEY NOT NULL,
       workspace_id TEXT NOT NULL REFERENCES workspace_contexts(id) ON DELETE RESTRICT,
@@ -550,5 +598,16 @@ async function initialize(connection: D1Database): Promise<void> {
     connection.prepare(`UPDATE logical_files SET current_version_id=(SELECT v.id FROM cloud_file_versions v WHERE v.file_id=logical_files.id ORDER BY v.version_number DESC LIMIT 1),current_revision_id=(SELECT v.revision_id FROM cloud_file_versions v WHERE v.file_id=logical_files.id ORDER BY v.version_number DESC LIMIT 1),content_version_number=COALESCE((SELECT MAX(v.version_number) FROM cloud_file_versions v WHERE v.file_id=logical_files.id),1) WHERE current_object_id IS NOT NULL AND (current_version_id IS NULL OR current_revision_id IS NULL)`),
   ]);
   await connection.batch([connection.prepare("CREATE UNIQUE INDEX IF NOT EXISTS uq_cloud_file_versions_revision ON cloud_file_versions (revision_id)"),connection.prepare("CREATE INDEX IF NOT EXISTS idx_cloud_file_versions_file_status_number ON cloud_file_versions (file_id,status,version_number)")]);
+  const workspaceBackfillAt = new Date().toISOString();
+  await connection.batch([
+    connection.prepare("UPDATE workspace_contexts SET slug='workspace-'||lower(substr(replace(id,'-',''),1,12)) WHERE slug IS NULL OR slug=''"),
+    connection.prepare(`INSERT INTO workspace_memberships (id,workspace_id,user_id,role,status,capabilities_json,joined_at,updated_at)
+      SELECT 'owner-'||id,id,owner_user_id,'owner','active','["workspace.view","workspace.edit","workspace.archive","workspace.manage"]',created_at,?
+      FROM workspace_contexts WHERE true ON CONFLICT(workspace_id,user_id) DO NOTHING`).bind(workspaceBackfillAt),
+    connection.prepare(`INSERT INTO workspace_preferences (user_id,active_workspace_id,updated_at)
+      SELECT owner_user_id,id,? FROM workspace_contexts w
+      WHERE w.kind='personal' AND w.status!='deleted'
+      ON CONFLICT(user_id) DO NOTHING`).bind(workspaceBackfillAt),
+  ]);
   await connection.prepare("PRAGMA optimize").run();
 }

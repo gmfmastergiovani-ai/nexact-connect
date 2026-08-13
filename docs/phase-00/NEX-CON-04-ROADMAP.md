@@ -64,6 +64,8 @@ Resultado: colaboração estruturada por workspace e projeto.
 Inclui: workspaces completos, projetos, equipes, papéis, permissões, convidados, histórico e administração básica.  
 Gate: matriz RBAC/escopos validada; testes multi-organização; trilha administrativa; jornadas de onboarding aprovadas.
 
+Situação em 2026-08-13: NEX-CON-25 concluído localmente com Core, provisionamento pessoal idempotente, TEAM, lifecycle, policy, APIs, switcher e Workspace Home. NEX-CON-26 a 29A permanecem pendentes.
+
 ### Fase 06 — Contexto Técnico
 
 Resultado: decisões e conteúdo ligados a artefatos e fluxos técnicos.  

@@ -2,7 +2,7 @@ import { and, desc, eq, lt, or } from "drizzle-orm";
 import type { ProjectRepository } from "../application/ports";
 import type { CreateProjectInput, Project, ProjectHierarchyType, ProjectVisibility } from "../domain/project";
 import { getDb } from "@/db";
-import { auditEvents, projectFolders, projectMemberships, projectMetadata, projects, projectStatusHistory, workspaceContexts } from "@/db/schema";
+import { auditEvents, projectFolders, projectMemberships, projectMetadata, projects, projectStatusHistory, workspaceContexts, workspaceMemberships } from "@/db/schema";
 
 const DEFAULT_FOLDERS = [
   ["Documentos", "documents"],
@@ -45,9 +45,13 @@ export class D1ProjectRepository implements ProjectRepository {
     const db = getDb(this.connection);
     let workspace = await db.select().from(workspaceContexts).where(and(eq(workspaceContexts.ownerUserId, ownerUserId), eq(workspaceContexts.kind, "personal"))).get();
     if (!workspace) {
-      workspace = { id: crypto.randomUUID(), ownerUserId, kind: "personal", name: "Meu workspace", createdAt: new Date().toISOString() };
-      await db.insert(workspaceContexts).values(workspace);
+      const workspaceId = crypto.randomUUID();
+      const workspaceNow = new Date().toISOString();
+      await db.insert(workspaceContexts).values({ id: workspaceId, ownerUserId, kind: "personal", name: "Meu workspace", slug: `workspace-${workspaceId.slice(0,8)}`, createdAt: workspaceNow, updatedAt: workspaceNow });
+      await db.insert(workspaceMemberships).values({ id: crypto.randomUUID(), workspaceId, userId: ownerUserId, role: "owner", status: "active", capabilitiesJson: JSON.stringify(["workspace.view","workspace.edit","workspace.archive","workspace.manage"]), joinedAt: workspaceNow, updatedAt: workspaceNow });
+      workspace = await db.select().from(workspaceContexts).where(eq(workspaceContexts.id, workspaceId)).get();
     }
+    if (!workspace) throw new Error("Personal workspace provisioning failed");
     const now = new Date().toISOString();
     const id = crypto.randomUUID();
     const row: typeof projects.$inferInsert = {
@@ -128,4 +132,3 @@ export class D1ProjectRepository implements ProjectRepository {
     await db.insert(auditEvents).values({ id: crypto.randomUUID(), actorId, action, resourceType: "project", resourceId, outcome: "success", correlationId, origin: "connect-api" });
   }
 }
-

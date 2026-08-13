@@ -1,6 +1,6 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 3.6.0 · Data-base: 2026-08-12
+Versão: 3.7.0 · Data-base: 2026-08-13
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
@@ -52,7 +52,7 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 
 | ID | Pri. | Fase | Estado | Item / aceite resumido |
 |---|---|---:|---|---|
-| SEC-001 | P1 | 01 | Refinar | Threat model de login, perfil e workspace |
+| SEC-001 | P1 | 01/05 | Concluído | Threat model de login/perfil consolidado e extensão de Workspace com IDOR, mass assignment, XSS, lifecycle e multi-tenant validada no NEX-CON-25 |
 | SEC-002 | P1 | 01 | Concluído | Matriz deny-by-default e testes negativos transversais consolidados no threat model da Fase 02 |
 | SEC-003 | P1 | 01 | Em andamento | Classificação e proposta registradas; aprovação do DPO pendente |
 | SEC-004 | P1 | 01 | Refinar | Contrato de tokens, revogação e lifecycle com NEXACT ID |
@@ -77,10 +77,10 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | IDN-001 | P1 | 01 | Em andamento | Contrato interno e validação implementados; ambiente oficial pendente |
 | IDN-002 | P1 | 01 | Concluído | Slice login → perfil → workspace pessoal → sessão/auditoria implementado e testado |
 | IDN-003 | P1 | 01 | Refinar | Confirmar discovery OIDC, JWKS, revogação, claims e SLA reais do NEXACT ID |
-| WKS-001 | P1 | 01 | Concluído | Fronteira pessoal mínima e audiência de DMs registradas em ADR e código |
+| WKS-001 | P1 | 01/05 | Concluído | Fronteira pessoal mínima promovida ao Core: personal idempotente, TEAM, lifecycle, policy, API, switcher e Home sem trocar IDs legados |
 | WKS-002 | P1 | 05 | Refinar | Memberships, convites, expiração e remoção/reconciliação |
 | WKS-003 | P1 | 05 | Refinar | Papéis escopados e políticas de projetos/arquivos/canais |
-| WKS-004 | P2 | 05 | Refinar | Cotas, home region e configurações por workspace |
+| WKS-004 | P2 | 05 | Em andamento | Cota inicial, idioma, timezone e settings allowlisted entregues; home region e política comercial permanecem para refinamento externo |
 | ORG-001 | P1 | 08 | Refinar | Organizações, domínio verificado e lifecycle de membros |
 | ORG-002 | P2 | 08 | Refinar | Departamentos, cargos, equipes e delegação administrativa |
 
@@ -233,3 +233,4 @@ Os itens abaixo registram uma iniciativa futura e não autorizam implementação
 - 3.4.0 — NEX-CON-24: confiança institucional, CAD Connect oficial, ownership técnico, registros de verificação/revogação, migration `0024` e QA responsivo concluídos.
 - 3.5.0 — NEXACT Work Intelligence registrada para evolução futura: Live View, Worklog, Performance e Central de Acompanhamento de Equipes distribuídos entre as fases 05–11, com limites de privacidade, transparência e não vigilância explícitos.
 - 3.6.0 — NEX-CON-24A: Fase 04 consolidada; CMT-001 concluído, CMT-004 arquivado como duplicado de CMT-020, pendências classificadas e gate final registrado sem P0/P1 internas.
+- 3.7.0 — NEX-CON-25: contexto mínimo promovido ao Core de Workspaces, com migration aditiva, personal idempotente, TEAM, lifecycle, policy, API, switcher, Home e testes negativos.

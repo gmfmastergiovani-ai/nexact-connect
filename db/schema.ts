@@ -115,10 +115,48 @@ export const workspaceContexts = sqliteTable(
       .references(() => userProfiles.id, { onDelete: "cascade" }),
     kind: text("kind").notNull().default("personal"),
     name: text("name").notNull(),
+    slug: text("slug"),
+    description: text("description").notNull().default(""),
+    status: text("status").notNull().default("active"),
+    avatarUrl: text("avatar_url"),
+    language: text("language").notNull().default("pt-BR"),
+    timezone: text("timezone").notNull().default("America/Sao_Paulo"),
+    settingsJson: text("settings_json").notNull().default("{}"),
+    metadataJson: text("metadata_json").notNull().default("{}"),
+    version: integer("version").notNull().default(1),
+    archivedAt: text("archived_at"),
     createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
   },
-  (table) => [uniqueIndex("uq_workspace_contexts_owner_kind").on(table.ownerUserId, table.kind)],
+  (table) => [
+    uniqueIndex("uq_workspace_contexts_slug").on(table.slug),
+    index("idx_workspace_contexts_owner_status_updated").on(table.ownerUserId, table.status, table.updatedAt),
+  ],
 );
+
+export const workspaceMemberships = sqliteTable(
+  "workspace_memberships",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id").notNull().references(() => workspaceContexts.id, { onDelete: "cascade" }),
+    userId: text("user_id").notNull().references(() => userProfiles.id, { onDelete: "cascade" }),
+    role: text("role").notNull().default("member"),
+    status: text("status").notNull().default("active"),
+    capabilitiesJson: text("capabilities_json").notNull().default("[]"),
+    joinedAt: text("joined_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    uniqueIndex("uq_workspace_memberships_workspace_user").on(table.workspaceId, table.userId),
+    index("idx_workspace_memberships_user_status").on(table.userId, table.status, table.updatedAt),
+  ],
+);
+
+export const workspacePreferences = sqliteTable("workspace_preferences", {
+  userId: text("user_id").primaryKey().references(() => userProfiles.id, { onDelete: "cascade" }),
+  activeWorkspaceId: text("active_workspace_id").notNull().references(() => workspaceContexts.id, { onDelete: "restrict" }),
+  updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});
 
 export const projects = sqliteTable(
   "projects",

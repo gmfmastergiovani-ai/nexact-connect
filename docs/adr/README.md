@@ -31,5 +31,6 @@
 | [ADR-0027](ADR-0027-CANAIS-REUTILIZAM-MOTOR-DE-MENSAGENS.md) | Canais reutilizam mensagens; discussões permanecem conteúdo persistente | Aceita |
 | [ADR-0028](ADR-0028-TAXONOMIA-E-RELEVANCIA-DETERMINISTICA.md) | Taxonomia administrável, privacidade pré-ranking e relevância determinística | Aceita |
 | [ADR-0029](ADR-0029-CONFIANCA-INSTITUCIONAL-E-OWNERSHIP-DE-PLATAFORMA.md) | Confiança institucional exclusiva e ownership técnico de plataforma | Aceita |
+| [ADR-0030](ADR-0030-WORKSPACE-RAIZ-DA-COLABORACAO.md) | Workspace como raiz da colaboração profissional; Project como unidade de trabalho | Aceita |
 
 ADRs são imutáveis após aceitos. Uma decisão substituída recebe novo ADR e referência explícita ao anterior.
