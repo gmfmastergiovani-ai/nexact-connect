@@ -35,7 +35,7 @@ const publicRoutes = new Set(["app\\api\\v1\\auth\\session\\route.ts", "app\\api
 for (const route of await routeFiles(join("app","api","v1"))) {
   const source=await readFile(route,"utf8"), normalized=route.replaceAll("/","\\");
   checks.push([source.includes("withApiHandler"), `API handler contract: ${route}`]);
-  if(!publicRoutes.has(normalized)) checks.push([source.includes("requireSession"), `authenticated route: ${route}`]);
+  if(!publicRoutes.has(normalized)) checks.push([source.includes("requireSession")||source.includes("requireCadSession"), `authenticated route: ${route}`]);
 }
 const failed = checks.filter(([ok]) => !ok).map(([, label]) => label);
 if (failed.length) throw new Error(`Security contract failures: ${failed.join(", ")}`);

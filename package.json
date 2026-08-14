@@ -31,8 +31,9 @@
     "check:technical-center": "node --experimental-sqlite --experimental-transform-types scripts/check-technical-center.mjs",
     "check:phase06": "node --experimental-sqlite --experimental-transform-types scripts/check-phase-06-hardening.mjs",
     "check:phase06:performance": "node --experimental-sqlite scripts/check-phase-06-performance.mjs",
+    "check:cad": "node --experimental-sqlite scripts/check-cad-integration.mjs",
     "test:api": "node scripts/qa-api.mjs",
-    "check": "npm run lint && npm run typecheck && npm run check:architecture && npm run check:docs && npm run check:security && npm run check:cloud && npm run check:communities && npm run check:workspaces && npm run check:projects && npm run check:access && npm run check:integration && npm run check:activity && npm run check:phase05 && npm run check:technical && npm run check:technical-responses && npm run check:technical-reviews && npm run check:technical-decisions && npm run check:technical-center && npm run check:phase06 && npm run check:phase06:performance && npm test && npm run check:performance",
+    "check": "npm run lint && npm run typecheck && npm run check:architecture && npm run check:docs && npm run check:security && npm run check:cloud && npm run check:communities && npm run check:workspaces && npm run check:projects && npm run check:access && npm run check:integration && npm run check:activity && npm run check:phase05 && npm run check:technical && npm run check:technical-responses && npm run check:technical-reviews && npm run check:technical-decisions && npm run check:technical-center && npm run check:phase06 && npm run check:phase06:performance && npm run check:cad && npm test && npm run check:performance",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {

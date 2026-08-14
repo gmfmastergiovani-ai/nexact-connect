@@ -1,8 +1,16 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 
-async function walk(dir) { return (await readdir(dir, { withFileTypes: true })).flatMap((entry) => entry.isDirectory() ? [walk(join(dir, entry.name))] : entry.name.endsWith(".md") ? [join(dir, entry.name)] : []); }
-const files = (await Promise.all((await walk("docs")).flat(Infinity))).flat(Infinity);
+async function walk(dir) {
+  const files = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...await walk(path));
+    else if (entry.name.endsWith(".md")) files.push(path);
+  }
+  return files;
+}
+const files = await walk("docs");
 const broken = [];
 for (const file of files) {
   const source = await readFile(file, "utf8");

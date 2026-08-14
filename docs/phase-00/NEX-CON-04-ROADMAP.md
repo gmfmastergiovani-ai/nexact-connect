@@ -299,5 +299,6 @@ Mudanças relevantes usam proposta → análise de impacto → ADR/RFC → aprov
 - 1.1.0 — NEXACT Work Intelligence incorporada como iniciativa transversal futura, com Live View, Worklog, Performance e Central de Acompanhamento de Equipes distribuídos entre as fases 05–11 e sem antecipação de implementação.
 - 1.2.0 — Fase 05 concluída localmente no NEX-CON-29A; publicação consolidada permanece condicionada a autorização explícita antes da Fase 06.
 - 1.3.0 — NEX-CON-30 concluído localmente: Core de Contexto Técnico, migration `0030`, API, UI, Search, Activity, Notification e controles multi-tenant; publicação condicionada à autorização explícita.
+- 1.4.0 — NEX-CON-35 concluído localmente no Connect: CAD API v1, identidade de aplicação/instância, sessão NEXACT ID, capabilities, discovery e Project Context; integração física no repositório Desktop permanece dependência externa antes do rollout.
 - 1.4.0 — NEX-CON-31 concluído localmente: comentários, pendências, solicitações, respostas idempotentes, menções, anexos Cloud, lifecycle e hardening concorrente; NEX-CON-32 não iniciado.
 - 1.5.0 — Fase 06 encerrada tecnicamente no NEX-CON-34A: Reviews/Cycles, Decisions, Central Técnica, Search, revalidação de acesso, performance, QA e relatório final concluídos; progresso geral 58,3%; Fase 07 não iniciada.

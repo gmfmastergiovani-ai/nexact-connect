@@ -667,5 +667,15 @@ async function initialize(connection: D1Database): Promise<void> {
       WHERE w.kind='personal' AND w.status!='deleted'
       ON CONFLICT(user_id) DO NOTHING`).bind(workspaceBackfillAt),
   ]);
+  await connection.batch([
+    connection.prepare(`CREATE TABLE IF NOT EXISTS cad_application_instances (id TEXT PRIMARY KEY NOT NULL,user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,application_id TEXT NOT NULL CHECK(application_id='nexactcad.desktop'),application_version TEXT NOT NULL,platform TEXT NOT NULL,first_seen_at TEXT NOT NULL,last_seen_at TEXT NOT NULL,status TEXT DEFAULT 'active' NOT NULL,revoked_at TEXT)`),
+    connection.prepare("CREATE UNIQUE INDEX IF NOT EXISTS uq_cad_instances_id_user ON cad_application_instances(id,user_id)"),
+    connection.prepare("CREATE INDEX IF NOT EXISTS idx_cad_instances_user_status ON cad_application_instances(user_id,status,last_seen_at)"),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS cad_integration_sessions (id TEXT PRIMARY KEY NOT NULL,auth_session_id TEXT NOT NULL UNIQUE REFERENCES auth_sessions(id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,application_instance_id TEXT NOT NULL REFERENCES cad_application_instances(id) ON DELETE RESTRICT,application_version TEXT NOT NULL,platform TEXT NOT NULL,capabilities_json TEXT DEFAULT '[]' NOT NULL,status TEXT DEFAULT 'connected' NOT NULL,created_at TEXT NOT NULL,last_seen_at TEXT NOT NULL,revoked_at TEXT,FOREIGN KEY(application_instance_id,user_id) REFERENCES cad_application_instances(id,user_id) ON DELETE RESTRICT)`),
+    connection.prepare("CREATE UNIQUE INDEX IF NOT EXISTS uq_cad_sessions_auth_user ON cad_integration_sessions(auth_session_id,user_id)"),
+    connection.prepare("CREATE INDEX IF NOT EXISTS idx_cad_sessions_user_status ON cad_integration_sessions(user_id,status,last_seen_at)"),
+    connection.prepare(`CREATE TABLE IF NOT EXISTS cad_project_contexts (auth_session_id TEXT PRIMARY KEY NOT NULL REFERENCES cad_integration_sessions(auth_session_id) ON DELETE CASCADE,user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,workspace_id TEXT NOT NULL REFERENCES workspace_contexts(id) ON DELETE CASCADE,project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,selected_at TEXT NOT NULL,revalidated_at TEXT NOT NULL,FOREIGN KEY(auth_session_id,user_id) REFERENCES cad_integration_sessions(auth_session_id,user_id) ON DELETE CASCADE)`),
+    connection.prepare("CREATE INDEX IF NOT EXISTS idx_cad_project_context_user_project ON cad_project_contexts(user_id,project_id)"),
+  ]);
   await connection.prepare("PRAGMA optimize").run();
 }

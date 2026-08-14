@@ -42,5 +42,6 @@
 | [ADR-0038](ADR-0038-DECISOES-TECNICAS-IMUTAVEIS.md)                       | Decisions técnicas imutáveis, versionadas e vinculadas à versão analisada                                 | Aceita |
 | [ADR-0039](ADR-0039-CENTRAL-TECNICA-COMO-PROJECAO-AUTORIZADA.md)          | Central Técnica agrega fontes existentes após autorização atual                                           | Aceita |
 | [ADR-0040](ADR-0040-REVALIDACAO-DE-ACESSO-EM-PROJECOES-DERIVADAS.md)      | Projeções derivadas revalidam acesso atual, expiração e status de Equipe                                   | Aceita |
+| [ADR-0041](ADR-0041-INTEGRACAO-NEXACTCAD-COMO-CLIENTE-NAO-CONFIAVEL.md)   | NexactCAD autentica como cliente externo e permanece fora da trust boundary                                | Aceita |
 
 ADRs são imutáveis após aceitos. Uma decisão substituída recebe novo ADR e referência explícita ao anterior.

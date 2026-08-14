@@ -5,6 +5,7 @@ import {
   text,
   uniqueIndex,
   index,
+  foreignKey,
 } from "drizzle-orm/sqlite-core";
 
 export const userProfiles = sqliteTable(
@@ -2665,3 +2666,45 @@ export const technicalDecisionOperations = sqliteTable(
     ),
   ],
 );
+
+export const cadApplicationInstances = sqliteTable("cad_application_instances", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => userProfiles.id, { onDelete: "cascade" }),
+  applicationId: text("application_id").notNull(),
+  applicationVersion: text("application_version").notNull(),
+  platform: text("platform").notNull(),
+  firstSeenAt: text("first_seen_at").notNull(),
+  lastSeenAt: text("last_seen_at").notNull(),
+  status: text("status").notNull().default("active"),
+  revokedAt: text("revoked_at"),
+}, (table) => [uniqueIndex("uq_cad_instances_id_user").on(table.id, table.userId), index("idx_cad_instances_user_status").on(table.userId, table.status, table.lastSeenAt)]);
+
+export const cadIntegrationSessions = sqliteTable("cad_integration_sessions", {
+  id: text("id").primaryKey(),
+  authSessionId: text("auth_session_id").notNull().unique().references(() => authSessions.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull().references(() => userProfiles.id, { onDelete: "cascade" }),
+  applicationInstanceId: text("application_instance_id").notNull().references(() => cadApplicationInstances.id, { onDelete: "restrict" }),
+  applicationVersion: text("application_version").notNull(),
+  platform: text("platform").notNull(),
+  capabilitiesJson: text("capabilities_json").notNull().default("[]"),
+  status: text("status").notNull().default("connected"),
+  createdAt: text("created_at").notNull(),
+  lastSeenAt: text("last_seen_at").notNull(),
+  revokedAt: text("revoked_at"),
+}, (table) => [
+  uniqueIndex("uq_cad_sessions_auth_user").on(table.authSessionId, table.userId),
+  index("idx_cad_sessions_user_status").on(table.userId, table.status, table.lastSeenAt),
+  foreignKey({ columns: [table.applicationInstanceId, table.userId], foreignColumns: [cadApplicationInstances.id, cadApplicationInstances.userId] }),
+]);
+
+export const cadProjectContexts = sqliteTable("cad_project_contexts", {
+  authSessionId: text("auth_session_id").primaryKey().references(() => cadIntegrationSessions.authSessionId, { onDelete: "cascade" }),
+  userId: text("user_id").notNull().references(() => userProfiles.id, { onDelete: "cascade" }),
+  workspaceId: text("workspace_id").notNull().references(() => workspaceContexts.id, { onDelete: "cascade" }),
+  projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  selectedAt: text("selected_at").notNull(),
+  revalidatedAt: text("revalidated_at").notNull(),
+}, (table) => [
+  index("idx_cad_project_context_user_project").on(table.userId, table.projectId),
+  foreignKey({ columns: [table.authSessionId, table.userId], foreignColumns: [cadIntegrationSessions.authSessionId, cadIntegrationSessions.userId] }),
+]);

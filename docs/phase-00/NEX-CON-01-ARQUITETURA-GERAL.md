@@ -341,3 +341,5 @@ As decisões normativas estão em `docs/adr`: monólito modular, workspace como 
 Na Fase 06, a Central Técnica adota o padrão de read projection autorizada: Technical Context, Items, Reviews/Cycles e Decisions permanecem fontes da verdade; Search, Notifications, Activity, Audit e NEXACT Cloud são integrados por contratos existentes. A projeção é stateless, multi-tenant, paginada e degradável por seção secundária, conforme ADR-0039.
 
 > Encerramento NEX-CON-34A: todas as projeções derivadas revalidam acesso atual, inclusive expiração de participação e status da Equipe. Nenhum cache de autorização ou domínio paralelo foi introduzido.
+
+> Atualização NEX-CON-35: o NexactCAD Desktop integra-se como cliente autenticado externo à trust boundary. O boundary `/api/v1/cad` reutiliza NEXACT ID, Workspace, Project e Authorization; somente Project Context está habilitado, e o núcleo CAD local permanece disponível offline.

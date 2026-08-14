@@ -1,0 +1,15 @@
+{
+  "capturedAt": "2026-08-14",
+  "environment": "local-node-sqlite-in-memory",
+  "scope": "authenticated-project-context-lookup",
+  "samples": 1000,
+  "milliseconds": {
+    "p50": 0.0027,
+    "p95": 0.0048,
+    "p99": 0.0189
+  },
+  "limitations": [
+    "Synthetic local database measurement; excludes network, NEXACT ID and edge runtime.",
+    "Handshake, Workspace list, Project list and connectivity endpoint require post-deploy telemetry for representative percentiles."
+  ]
+}

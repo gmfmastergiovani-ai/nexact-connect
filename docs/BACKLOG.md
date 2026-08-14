@@ -1,6 +1,6 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 4.9.0 · Data-base: 2026-08-14
+Versão: 5.0.0 · Data-base: 2026-08-14
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
@@ -32,6 +32,8 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | DOC-005 | P1   |   01 | Refinar   | Definir owners e CODEOWNERS por domínio/documento               |
 | DOC-006 | P1   |   01 | Concluído | Validação de links e documentação no CI                         |
 | DOC-007 | P2   |   01 | Refinar   | Criar templates RFC, ADR, threat model, runbook e release       |
+| DOC-008 | P1   |   07 | Bloqueado | EXTERNA — obter continuação do Prompt Mestre da Fase 07 após o item 96; NEX-CON-35 permanece integral e não bloqueado |
+| DOC-009 | P2   |   07 | Bloqueado | EXTERNA — obter continuação do prompt NEX-CON-35 após o início da seção 97 `RELAT`; requisitos técnicos 1–96 foram reconciliados |
 
 ## Fundação e infraestrutura
 
@@ -174,8 +176,9 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 
 | ID      | Pri. | Fase | Estado  | Item / aceite resumido                                        |
 | ------- | ---- | ---: | ------- | ------------------------------------------------------------- |
-| INT-001 | P1   |   07 | Refinar | Contrato versionado e autorização Connect–NexactCAD           |
+| INT-001 | P1   |   07 | Concluído localmente | Sessão NEXACT ID desktop, identidade/instância server-bound, capability negotiation conservadora, discovery e Project Context revalidado no NEX-CON-35 |
 | INT-002 | P1   |   07 | Refinar | DNX, comentários e revisão com compatibilidade/degradação     |
+| INT-007 | P1   |   07 | Bloqueado | EXTERNA — incorporar adapter/painel do NEX-CON-35 e executar QA Electron no workspace oficial `NextCAD`; nenhuma alteração cross-repo foi presumida |
 | INT-003 | P1   |   09 | Refinar | Modelo scopes, instalação, revogação e webhooks de apps       |
 | INT-004 | P1   |   09 | Refinar | Contrato Partner Hub e responsabilidades comerciais           |
 | INT-005 | P2   |   09 | Refinar | Catálogo/revisão de apps e processo de incidentes de parceiro |
@@ -223,6 +226,8 @@ Os itens abaixo registram uma iniciativa futura e não autorizam implementação
 
 ## Changelog
 
+- 5.0.0 — NEX-CON-35: boundary CAD v1, sessão NEXACT ID, instância mínima sem fingerprint invasivo, capabilities, discovery, Project Context, cliente/painel de referência, Threat Model e gate especializado consolidados; incorporação no repositório desktop registrada em INT-007.
+
 - 1.0.0 — Backlog inicial derivado dos documentos NEX-CON-00 a 04.
 - 1.1.0 — NEX-CON-10A: hardening concluído e pendências reclassificadas por prontidão.
 - 1.2.0 — NEX-CON-11: grupos concluídos; transferência de propriedade registrada para evolução.
@@ -264,6 +269,7 @@ Os itens abaixo registram uma iniciativa futura e não autorizam implementação
 - 4.7.0 — NEX-CON-34: Central Técnica como projeção autorizada, filtros, summary queries, paginação, Search por providers técnicos, Central de Trabalho, migration `0034`, segurança e observabilidade concluídos localmente.
 - 4.8.0 — NEX-CON-34A: Fase 06 consolidada; revalidação de notificações e acesso via Equipe, versão posterior em `FILE_VERSION`, inventário, gate integrado e QA final sem P0/P1 internas abertas.
 - 4.9.0 — Continuação NEX-CON-34A: itens 81–109 reconciliados; performance de 13 famílias, dependências produção/tooling, condicionantes externos, classificação de dívida, relatório final e encerramento local da Fase 06 consolidados.
+- 5.0.0 — NEX-CON-35: CAD Integration Core com sessão desktop NEXACT ID, identidade NexactCAD server-owned, capability negotiation, compatibilidade e Project Context autorizado concluído localmente; truncatura do Prompt Mestre registrada em DOC-008.
 - **F06-N34-DECISION-CENTER** — Concluído no NEX-CON-34 com filtros e visão transversal sem criar Decision Store paralelo.
 - **FUT-CAD-DECISION** — Integrar futuramente DNX Version → Review → Decision sem antecipar NexactCAD.
 - **FUT-DECISION-POLICY** — Permitir políticas configuráveis de segregação Author/Reviewer/Approver e self-approval por Workspace.

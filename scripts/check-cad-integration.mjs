@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { performance } from "node:perf_hooks";
+import { DatabaseSync } from "node:sqlite";
+
+const read=(path)=>readFileSync(new URL(`../${path}`,import.meta.url),"utf8");
+const migration=read("drizzle/0035_cad_integration_core.sql");
+const repository=read("app/modules/cad-integration/infrastructure/d1-cad-integration-repository.ts");
+const service=read("app/modules/cad-integration/application/cad-integration-service.ts");
+const domain=read("app/modules/cad-integration/domain/cad-integration.ts");
+const sessionRoute=read("app/api/v1/cad/session/route.ts");
+const authGuard=read("app/modules/cad-integration/api/require-cad-session.ts");
+const client=read("app/modules/cad-integration/client/nexactcad-connect-client.ts");
+
+for(const table of ["cad_application_instances","cad_integration_sessions","cad_project_contexts"])assert.match(migration,new RegExp(`CREATE TABLE IF NOT EXISTS .${table}.`));
+for(const route of ["session","capabilities","workspaces","projects","project-context","connectivity","instance"])assert.match(read(`app/api/v1/cad/${route}/route.ts`),/withApiHandler/);
+for(const route of ["capabilities","workspaces","projects","project-context","connectivity","instance"])assert.match(read(`app/api/v1/cad/${route}/route.ts`),/requireCadSession/);
+
+assert.match(service,/CAD_CLIENT_INCOMPATIBLE/);
+assert.match(service,/server-controlled/);
+assert.match(service,/negotiateCadCapabilities/);
+assert.match(domain,/CAD_IMPLEMENTED_CAPABILITIES = \["projectContext"\]/);
+assert.match(domain,/"cloudSync"/);
+assert.match(service,/projects\.findById\(projectId, session\.userId\)/);
+assert.match(service,/projects\.findById\(current\.projectId, session\.userId\)/);
+assert.match(service,/remoteWritesAllowed: project\.status !== "archived" && project\.capabilities\.edit/);
+assert.match(sessionRoute,/identity\.service\.login/);
+assert.match(sessionRoute,/nexactcad-instance:\$\{client\.applicationInstanceId\}/);
+assert.doesNotMatch(sessionRoute,/device\.fingerprint|hardware|MAC|CPU|serial/i);
+assert.match(sessionRoute,/Object\.keys\(body\).*key!=="client"/);
+assert.match(sessionRoute,/cad_registration_failed/);
+assert.match(authGuard,/findByToken\(token\)/);
+assert.match(repository,/instance\.userId!==userId/);
+assert.match(repository,/cad\.instance\.binding_denied/);
+assert.match(repository,/cad\.instance\.revoked/);
+assert.match(repository,/cad\.project_context\.selected/);
+assert.match(migration,/FOREIGN KEY \(`application_instance_id`,`user_id`\)/);
+assert.match(migration,/FOREIGN KEY \(`auth_session_id`,`user_id`\)/);
+assert.match(client,/timeoutMs/);
+assert.match(client,/\[250,750\]/);
+assert.match(client,/options\.retry&&\(!options\.method\|\|options\.method==="GET"\)\?3:1/);
+assert.doesNotMatch(client,/console\.(?:log|error|warn)/);
+
+const db=new DatabaseSync(":memory:");
+db.exec(`PRAGMA foreign_keys=ON;
+CREATE TABLE user_profiles(id TEXT PRIMARY KEY);
+CREATE TABLE auth_sessions(id TEXT PRIMARY KEY);
+CREATE TABLE workspace_contexts(id TEXT PRIMARY KEY);
+CREATE TABLE projects(id TEXT PRIMARY KEY);
+INSERT INTO user_profiles VALUES ('user-a'),('user-b');
+INSERT INTO auth_sessions VALUES ('auth-a'),('auth-b');
+INSERT INTO workspace_contexts VALUES ('workspace-a'),('workspace-b');
+INSERT INTO projects VALUES ('project-a'),('project-b');`);
+db.exec(migration);
+const insertInstance=db.prepare("INSERT INTO cad_application_instances(id,user_id,application_id,application_version,platform,first_seen_at,last_seen_at,status) VALUES (?,?,?,?,?,?,?,'active')");
+insertInstance.run("instance-a","user-a","nexactcad.desktop","1.4.0","windows","now","now");
+assert.throws(()=>insertInstance.run("instance-b","user-b","spoofed.privileged","99.0.0","windows","now","now"),/constraint/i,"application identity is server constrained");
+const insertSession=db.prepare("INSERT INTO cad_integration_sessions(id,auth_session_id,user_id,application_instance_id,application_version,platform,capabilities_json,status,created_at,last_seen_at) VALUES (?,?,?,?,?,?,?,'connected','now','now')");
+assert.throws(()=>insertSession.run("cad-cross-user","auth-b","user-b","instance-a","1.4.0","windows","[]"),/constraint/i,"instance spoofing cannot cross users");
+insertSession.run("cad-a","auth-a","user-a","instance-a","1.4.0","windows",'["projectContext"]');
+const insertContext=db.prepare("INSERT INTO cad_project_contexts(auth_session_id,user_id,workspace_id,project_id,selected_at,revalidated_at) VALUES (?,?,?,?,?,?)");
+assert.throws(()=>insertContext.run("auth-a","user-b","workspace-b","project-b","now","now"),/constraint/i,"Project Context cannot cross the authenticated user");
+insertContext.run("auth-a","user-a","workspace-a","project-a","now","now");
+db.prepare("UPDATE cad_application_instances SET status='revoked',revoked_at='now' WHERE id='instance-a' AND user_id='user-a'").run();
+const revoked=db.prepare("SELECT status,revoked_at revokedAt FROM cad_application_instances WHERE id='instance-a'").get();assert.equal(revoked.status,"revoked");assert.equal(revoked.revokedAt,"now");
+
+const timings=[];const lookup=db.prepare("SELECT c.project_id FROM cad_project_contexts c JOIN cad_integration_sessions s ON s.auth_session_id=c.auth_session_id AND s.user_id=c.user_id WHERE c.auth_session_id=? AND s.status='connected'");
+for(let index=0;index<1000;index+=1){const started=performance.now();lookup.get("auth-a");timings.push(performance.now()-started);}
+timings.sort((a,b)=>a-b);const percentile=(value)=>Number(timings[Math.ceil((value/100)*timings.length)-1].toFixed(4));
+const latency={p50:percentile(50),p95:percentile(95),p99:percentile(99)};
+assert.ok(latency.p99<25,"local authorization lookup p99 must remain bounded");
+db.close();
+console.log(`CAD Integration Core: auth, capabilities, payload, instance IDOR, Project Context isolation, revocation, offline client and compatibility contracts passed. Local auth lookup ms p50=${latency.p50} p95=${latency.p95} p99=${latency.p99}.`);
