@@ -156,12 +156,14 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | PRJ-006 | P2 | 05+ | Refinar | Fluxo administrativo para vincular grupo existente ao Project, exigindo mesmo Workspace e validação cross-binding |
 | PRJ-007 | P2 | futura | Refinar | Acesso externo/guest a Project e arquivos somente após contrato NEXACT ID, política DPO, expiração e auditoria |
 | PRJ-008 | P1 | 05 | Concluído | Revogação multi-origem sincroniza Project, conversa e Group gerenciado; expiração aplicada em Search; P0/P1 internas zeradas no NEX-CON-29A |
-| TEC-001 | P1 | 06 | Refinar | Semântica de comentário, revisão e aprovação técnica |
+| TEC-001 | P1 | 06 | Parcial | Comentário, pendência e solicitação concluídos no NEX-CON-31; revisão e aprovação seguem NEX-CON-32/33 |
 | TEC-002 | P1 | 06 | Refinar | Evidência/versionamento e vínculo conversa–artefato–decisão |
 | TEC-003 | P1 | 06 | Concluído localmente | Core de Contexto Técnico, múltiplos contextos opcionais, `TEC-###`, referências tipadas, policy, histórico, Search, Activity e notificação de atribuição |
 | TEC-004 | P2 | 06+ | Refinar | Referências múltiplas mantendo uma referência principal histórica e autorização por recurso |
 | TEC-005 | P2 | contínua | Refinar | Política corporativa configurável de retenção/expurgo dos conteúdos técnicos com DPO e legal hold |
 | TEC-006 | P2 | 07 | Refinar | Tipos de referência DNX/desenho/entidade CAD somente após contrato seguro NexactCAD |
+| TEC-007 | P2 | 06+ | Refinar | Preferências de notificação granulares por Projeto/Technical Context |
+| TEC-008 | P2 | 06+ | Refinar | Métricas e SLOs produtivos agregados para respostas, denies e latência, sem ranking individual |
 
 ## Integrações e marketplace
 
@@ -251,3 +253,4 @@ Os itens abaixo registram uma iniciativa futura e não autorizam implementação
 - 4.1.0 — NEX-CON-29: Activity Feed como projeção autorizada, timelines, Central de Trabalho, recentes mínimos, migration `0029` e contrato futuro Work Intelligence concluídos localmente.
 - 4.2.0 — NEX-CON-29A: Fase 05 consolidada com lifecycle de Team, confirmação destrutiva, revogação multi-origem, Group de Project gerenciado, expiração em Search, inventário e gate sem P0/P1 internas.
 - 4.3.0 — NEX-CON-30: Core de Contexto Técnico concluído localmente, com migration `0030`, numeração concorrente, idempotência, referência histórica, autorização Project-scoped e integrações transversais.
+- 4.4.0 — NEX-CON-31: colaboração técnica concluída localmente, com migration `0031`, respostas idempotentes, edição otimista, menções autorizadas, anexos Project Cloud e lifecycle por tipo.

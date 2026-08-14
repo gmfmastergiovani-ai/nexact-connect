@@ -37,5 +37,6 @@
 | [ADR-0033](ADR-0033-PROJECT-COMO-CONTEXTO-AGREGADOR.md) | Project agrega Cloud, conversas e Search sem duplicar motores | Aceita |
 | [ADR-0034](ADR-0034-ACTIVITY-COMO-PROJECAO-AUTORIZADA-DE-EVENTOS.md) | Activity projeta eventos existentes com autorização atual; Audit e Work Intelligence permanecem separados | Aceita |
 | [ADR-0035](ADR-0035-CONTEXTO-TECNICO-E-NUMERACAO.md) | Contextos técnicos opcionais, numeração local concorrente e referência histórica tipada | Aceita |
+| [ADR-0036](ADR-0036-RESPOSTA-TECNICA-TRANSACIONAL.md) | Resposta técnica transacional, autoria imutável e isolamento Project Cloud | Aceita |
 
 ADRs são imutáveis após aceitos. Uma decisão substituída recebe novo ADR e referência explícita ao anterior.

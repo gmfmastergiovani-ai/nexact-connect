@@ -24,6 +24,7 @@ export class D1NotificationRepository implements NotificationRepositoryPort {
     if(event.targetUserId&&event.targetUserId!==event.actorUserId) ids.add(event.targetUserId);
     if(event.type==="GroupCreated") return [];
     if(["GroupInviteCreated","GroupRoleChanged","GroupMemberRemoved"].includes(event.type)) return [...ids];
+    if(["TechnicalResponseCreated","TechnicalMentioned"].includes(event.type)) return [...ids];
     let query="";
     if(event.type==="MessageCreated"||event.contextType==="conversation") query="SELECT user_id AS userId FROM conversation_participants WHERE conversation_id=? AND archived_at IS NULL";
     if(event.contextType==="group") query="SELECT user_id AS userId FROM group_memberships WHERE group_id=? AND status='active'";

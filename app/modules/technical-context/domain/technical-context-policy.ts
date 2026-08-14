@@ -6,10 +6,11 @@ export function technicalCapabilities(access:TechnicalAccess):readonly Technical
   const explicitlyAuthorized=access.owner||managers.has(access.workspaceRole)||Boolean(access.directRole)||Boolean(access.teamRole)||["workspace","organization","public"].includes(access.projectVisibility);
   if(!explicitlyAuthorized)return[];
   const role=access.owner?"owner":managers.has(access.workspaceRole)?access.workspaceRole:access.directRole??access.teamRole??access.workspaceRole;
-  if(access.projectStatus==="archived")return["VIEW_TECHNICAL_CONTEXT"];
-  if(managers.has(role))return["VIEW_TECHNICAL_CONTEXT","CREATE_TECHNICAL_ITEM","EDIT_TECHNICAL_ITEM","ASSIGN_TECHNICAL_ITEM","CHANGE_TECHNICAL_STATUS","ARCHIVE_TECHNICAL_ITEM"];
-  if(role==="editor")return["VIEW_TECHNICAL_CONTEXT","CREATE_TECHNICAL_ITEM","EDIT_TECHNICAL_ITEM","CHANGE_TECHNICAL_STATUS"];
-  if(role==="contributor")return["VIEW_TECHNICAL_CONTEXT","CREATE_TECHNICAL_ITEM"];
-  if(role==="viewer"||["workspace","organization","public"].includes(access.projectVisibility))return["VIEW_TECHNICAL_CONTEXT"];
+  const view:TechnicalCapability[]=["VIEW_TECHNICAL_CONTEXT","VIEW_TECHNICAL_ITEM"];
+  if(access.projectStatus==="archived")return view;
+  if(managers.has(role))return[...view,"CREATE_TECHNICAL_ITEM","EDIT_TECHNICAL_ITEM","RESPOND_TECHNICAL_ITEM","ASSIGN_TECHNICAL_ITEM","CHANGE_PRIORITY","CHANGE_DUE_DATE","CHANGE_TECHNICAL_STATUS","RESOLVE_TECHNICAL_ITEM","REOPEN_TECHNICAL_ITEM","ARCHIVE_TECHNICAL_ITEM"];
+  if(role==="editor")return[...view,"CREATE_TECHNICAL_ITEM","EDIT_TECHNICAL_ITEM","RESPOND_TECHNICAL_ITEM","CHANGE_PRIORITY","CHANGE_DUE_DATE","CHANGE_TECHNICAL_STATUS","RESOLVE_TECHNICAL_ITEM","REOPEN_TECHNICAL_ITEM"];
+  if(role==="contributor")return[...view,"CREATE_TECHNICAL_ITEM","RESPOND_TECHNICAL_ITEM"];
+  if(role==="viewer"||["workspace","organization","public"].includes(access.projectVisibility))return view;
   return[];
 }

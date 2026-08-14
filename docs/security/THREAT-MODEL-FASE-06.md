@@ -16,5 +16,10 @@ Ativos: conteúdo profissional, responsáveis, referências e histórico. Fronte
 | lost update | `expectedVersion` | conflito 409 |
 | XSS | normalização, bloqueio de HTML ativo e render React | service/UI |
 | vazamento via Search/deep link | provider autorizado + filtro contextual | Search + revogação QA |
+| response/author spoofing | autoria exclusiva da sessão e allowlist estrita | service + QA |
+| replay com payload divergente | idempotency key + fingerprint canônico | repository + QA |
+| anexo/menção cross-tenant | Project Participation e Project Cloud revalidados | repository + QA |
+| resposta versus resolução concorrente | condição na revisão/status do item | batch D1 + QA |
+| persistência parcial | writes condicionados no mesmo batch D1 | teste de falha intermediária |
 
 Privacidade: dados minimizados, logs sem conteúdo integral, retenção corporativa permanece backlog. Métricas não podem ser usadas como proxy isolado de produtividade individual.

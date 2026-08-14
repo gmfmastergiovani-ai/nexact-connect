@@ -7,7 +7,8 @@ export type DomainEventType =
   | "CommunityMemberBanned" | "CommunityRoleChanged" | "CommunityReportCreated"
   | "CommunityReplyCreated" | "CommunityMentioned" | "CommunityContentModerated"
   | "ProjectCreated" | "ProjectUpdated" | "ProjectStatusChanged" | "ProjectArchived"
-  | "TechnicalItemCreated" | "TechnicalItemAssigned" | "TechnicalItemStatusChanged" | "TechnicalItemCancelled";
+  | "TechnicalItemCreated" | "TechnicalItemAssigned" | "TechnicalItemStatusChanged" | "TechnicalItemCancelled"
+  | "TechnicalResponseCreated" | "TechnicalResponseUpdated" | "TechnicalMentioned" | "TechnicalItemResolved" | "TechnicalItemReopened";
 
 export interface DomainEvent {
   id: string;

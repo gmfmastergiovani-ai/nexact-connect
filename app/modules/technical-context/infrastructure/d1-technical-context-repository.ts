@@ -13,15 +13,18 @@ import {
 import { technicalCapabilities } from "../domain/technical-context-policy";
 import type {
   CreateTechnicalItem,
+  TechnicalAttachmentView,
   TechnicalContextRepository,
   TechnicalContextView,
   TechnicalItemView,
+  TechnicalResponseView,
 } from "../application/ports";
 type Row = Record<string, unknown>;
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const priorityOrder =
   "CASE ti.priority WHEN 'critical' THEN 4 WHEN 'high' THEN 3 WHEN 'normal' THEN 2 ELSE 1 END";
+const terminalStatuses = ["resolved", "closed", "cancelled"] as const;
 function caps(row: Row): readonly TechnicalCapability[] {
   return technicalCapabilities({
     projectStatus: String(row.projectStatus),
@@ -64,9 +67,11 @@ function itemView(row: Row): TechnicalItemView {
     status: row.status as never,
     assigneeId: row.assigneeId ? String(row.assigneeId) : null,
     assigneeName: row.assigneeName ? String(row.assigneeName) : null,
+    assigneeAvailable: Boolean(row.assigneeId) && Boolean(row.assigneeAvailable),
     createdBy: String(row.createdBy),
     createdByName: String(row.createdByName),
     dueAt: row.dueAt ? String(row.dueAt) : null,
+    overdue: Boolean(row.dueAt) && Date.parse(String(row.dueAt)) < Date.now() && !["resolved","closed","cancelled"].includes(String(row.status)),
     resourceType: row.resourceType as never,
     resourceId: String(row.resourceId),
     resourceLabel: String(row.resourceLabel ?? "Recurso técnico"),
@@ -121,7 +126,7 @@ export class D1TechnicalContextRepository
     const rows = await this.db
       .prepare(
         `SELECT tc.id,tc.workspace_id workspaceId,tc.project_id projectId,tc.name,tc.description,tc.status,tc.created_by createdBy,tc.created_at createdAt,tc.updated_at updatedAt,tc.archived_at archivedAt,
-  (SELECT COUNT(*) FROM technical_items ti WHERE ti.technical_context_id=tc.id AND ti.archived_at IS NULL AND ti.status IN ('open','in_progress')) openItems,
+  (SELECT COUNT(*) FROM technical_items ti WHERE ti.technical_context_id=tc.id AND ti.archived_at IS NULL AND ti.status IN ('open','in_progress','answered','reopened')) openItems,
   a.projectStatus,a.projectVisibility,a.workspaceStatus,a.workspaceRole,a.owner,a.directRole,a.teamRole FROM technical_contexts tc JOIN (${accessSelect}) a ON true WHERE tc.project_id=? AND tc.archived_at IS NULL ORDER BY tc.updated_at DESC`,
       )
       .bind(userId, userId, userId, userId, projectId, projectId)
@@ -193,7 +198,7 @@ export class D1TechnicalContextRepository
     const row = await this.db
       .prepare(
         `SELECT tc.id,tc.workspace_id workspaceId,tc.project_id projectId,tc.name,tc.description,tc.status,tc.created_by createdBy,tc.created_at createdAt,tc.updated_at updatedAt,tc.archived_at archivedAt,
- (SELECT COUNT(*) FROM technical_items ti WHERE ti.technical_context_id=tc.id AND ti.archived_at IS NULL AND ti.status IN ('open','in_progress')) openItems,a.projectStatus,a.projectVisibility,a.workspaceStatus,a.workspaceRole,a.owner,a.directRole,a.teamRole FROM technical_contexts tc JOIN (${accessSelect}) a ON true WHERE tc.id=?`,
+ (SELECT COUNT(*) FROM technical_items ti WHERE ti.technical_context_id=tc.id AND ti.archived_at IS NULL AND ti.status IN ('open','in_progress','answered','reopened')) openItems,a.projectStatus,a.projectVisibility,a.workspaceStatus,a.workspaceRole,a.owner,a.directRole,a.teamRole FROM technical_contexts tc JOIN (${accessSelect}) a ON true WHERE tc.id=?`,
       )
       .bind(userId, userId, userId, userId, context.projectId, id)
       .first<Row>();
@@ -207,7 +212,7 @@ export class D1TechnicalContextRepository
       return null;
     const open = await this.db
       .prepare(
-        "SELECT COUNT(*) count FROM technical_items WHERE technical_context_id=? AND archived_at IS NULL AND status IN ('open','in_progress')",
+        "SELECT COUNT(*) count FROM technical_items WHERE technical_context_id=? AND archived_at IS NULL AND status IN ('open','in_progress','answered','reopened')",
       )
       .bind(id)
       .first<{ count: number }>();
@@ -251,6 +256,10 @@ export class D1TechnicalContextRepository
       status?: string;
       priority?: string;
       assigneeId?: string;
+      createdBy?: string;
+      overdue?: boolean;
+      from?: string;
+      to?: string;
       sort: string;
       direction: "asc" | "desc";
       limit: number;
@@ -273,11 +282,15 @@ export class D1TechnicalContextRepository
       ["status", "ti.status"],
       ["priority", "ti.priority"],
       ["assigneeId", "ti.assignee_id"],
+      ["createdBy", "ti.created_by"],
     ] as const)
       if (query[key]) {
         where.push(`${column}=?`);
         values.push(query[key]);
       }
+    if(query.overdue){where.push("ti.due_at IS NOT NULL AND ti.due_at<CURRENT_TIMESTAMP AND ti.status NOT IN ('resolved','closed','cancelled')");}
+    if(query.from){where.push("ti.created_at>=?");values.push(query.from);}
+    if(query.to){where.push("ti.created_at<=?");values.push(query.to);}
     const offset = Math.max(0, Math.min(Number(query.cursor ?? 0) || 0, 10000));
     const order =
       query.sort === "created"
@@ -461,8 +474,25 @@ export class D1TechnicalContextRepository
           )
           .bind(id)
           .all<Row>()
-      ).results;
-    return { ...item, history };
+      ).results,
+      responseIds = (
+        await this.db
+          .prepare("SELECT id FROM technical_responses WHERE technical_item_id=? AND status='active' ORDER BY created_at,id")
+          .bind(id)
+          .all<{ id: string }>()
+      ).results,
+      responses = (
+        await Promise.all(responseIds.map((response) => this.responseView(response.id)))
+      ).filter((response): response is TechnicalResponseView => response !== null),
+      attachmentRows = await this.db
+        .prepare(
+          `SELECT ta.id,ta.file_id fileId,lf.display_name displayName,lf.size_bytes sizeBytes,ta.created_at createdAt
+           FROM technical_attachments ta JOIN logical_files lf ON lf.id=ta.file_id AND lf.status='active'
+           WHERE ta.technical_item_id=? AND ta.technical_response_id IS NULL ORDER BY ta.created_at,ta.id`,
+        )
+        .bind(id)
+        .all<{ id:string;fileId:string;displayName:string;sizeBytes:number;createdAt:string }>();
+    return { ...item, history, responses, attachments:attachmentRows.results.map((attachment)=>({...attachment,sizeBytes:Number(attachment.sizeBytes),downloadHref:`/api/v1/cloud/files/${attachment.fileId}/content`})) };
   }
   async updateItem(
     id: string,
@@ -480,6 +510,16 @@ export class D1TechnicalContextRepository
     const current = await this.getItem(id, userId);
     if (!current || !current.capabilities.includes("EDIT_TECHNICAL_ITEM"))
       return null;
+    if (
+      input.priority !== undefined &&
+      !current.capabilities.includes("CHANGE_PRIORITY")
+    )
+      throw new ForbiddenError("Priority capability is required");
+    if (
+      input.dueAt !== undefined &&
+      !current.capabilities.includes("CHANGE_DUE_DATE")
+    )
+      throw new ForbiddenError("Due date capability is required");
     if (
       input.assigneeId !== undefined &&
       !current.capabilities.includes("ASSIGN_TECHNICAL_ITEM")
@@ -564,14 +604,23 @@ export class D1TechnicalContextRepository
     correlationId: string,
   ) {
     const current = await this.getItem(id, userId);
-    if (!current || !current.capabilities.includes("CHANGE_TECHNICAL_STATUS"))
+    const capability = ["resolved", "closed"].includes(toStatus)
+      ? "RESOLVE_TECHNICAL_ITEM"
+      : toStatus === "reopened"
+        ? "REOPEN_TECHNICAL_ITEM"
+        : "CHANGE_TECHNICAL_STATUS";
+    if (!current || !current.capabilities.includes(capability))
       return null;
-    if (!canTransitionTechnicalItem(current.status, toStatus))
+    if (!canTransitionTechnicalItem(current.type, current.status, toStatus))
       throw new ValidationError(
         `Invalid technical transition: ${current.status} -> ${toStatus}`,
       );
-    if (toStatus === "cancelled" && !reason)
-      throw new ValidationError("Cancellation reason is required");
+    if (["cancelled", "reopened"].includes(toStatus) && !reason)
+      throw new ValidationError(
+        toStatus === "cancelled"
+          ? "Cancellation reason is required"
+          : "Reopening reason is required",
+      );
     const expected = expectedVersion ?? current.version,
       now = new Date().toISOString();
     const result = await this.db
@@ -586,10 +635,7 @@ export class D1TechnicalContextRepository
         "Technical item changed after it was loaded",
         409,
       );
-    const action =
-      toStatus === "cancelled"
-        ? "TechnicalItemCancelled"
-        : "TechnicalItemStatusChanged";
+    const action = toStatus === "cancelled" ? "TechnicalItemCancelled" : toStatus === "reopened" ? "TechnicalItemReopened" : ["resolved","closed"].includes(toStatus) ? "TechnicalItemResolved" : "TechnicalItemStatusChanged";
     await this.db.batch([
       this.history(
         id,
@@ -605,7 +651,7 @@ export class D1TechnicalContextRepository
         userId,
         toStatus === "cancelled"
           ? "technical_item.cancelled"
-          : "technical_item.status_changed",
+          : toStatus === "reopened" ? "technical_item.reopened" : ["resolved","closed"].includes(toStatus) ? "technical_item.resolved" : "technical_item.status_changed",
         "technical_item",
         id,
         correlationId,
@@ -628,7 +674,7 @@ export class D1TechnicalContextRepository
     const current = await this.getItem(id, userId);
     if (!current || !current.capabilities.includes("ARCHIVE_TECHNICAL_ITEM"))
       return null;
-    if (!["closed", "cancelled"].includes(current.status))
+    if (!["resolved", "closed", "cancelled"].includes(current.status))
       throw new ValidationError(
         "Only closed or cancelled items can be archived",
       );
@@ -665,8 +711,523 @@ export class D1TechnicalContextRepository
       version: current.version + 1,
     };
   }
+  async createResponse(
+    itemId: string,
+    userId: string,
+    input: {
+      body: string;
+      mentionUserIds: string[];
+      attachmentFileIds: string[];
+      idempotencyKey?: string;
+      expectedItemVersion?: number;
+    },
+    correlationId: string,
+  ): Promise<TechnicalResponseView | null> {
+    const item = await this.getItem(itemId, userId);
+    if (!item || !item.capabilities.includes("RESPOND_TECHNICAL_ITEM"))
+      return null;
+    if (terminalStatuses.includes(item.status as (typeof terminalStatuses)[number]))
+      throw new ForbiddenError("The technical item no longer accepts responses");
+
+    const mentionUserIds = [...new Set(input.mentionUserIds)].sort(),
+      attachmentFileIds = [...new Set(input.attachmentFileIds)].sort(),
+      requestFingerprint = JSON.stringify({
+        body: input.body,
+        mentionUserIds,
+        attachmentFileIds,
+      });
+    if (input.idempotencyKey) {
+      const replay = await this.db
+        .prepare(
+          "SELECT id,metadata_json metadataJson FROM technical_responses WHERE technical_item_id=? AND author_user_id=? AND idempotency_key=?",
+        )
+        .bind(itemId, userId, input.idempotencyKey)
+        .first<{ id: string; metadataJson: string }>();
+      if (replay) {
+        const metadata = this.metadata(replay.metadataJson);
+        if (metadata.requestFingerprint !== requestFingerprint)
+          throw new AppError(
+            "IDEMPOTENCY_CONFLICT",
+            "Idempotency key was already used for a different response",
+            409,
+          );
+        return this.responseView(replay.id);
+      }
+    }
+
+    for (const mentionedUserId of mentionUserIds) {
+      if (!UUID.test(mentionedUserId) || !(await this.isProjectUser(item.projectId, mentionedUserId)))
+        throw new ValidationError("Mentioned user must have active Project access");
+    }
+    const attachments: TechnicalAttachmentView[] = [];
+    for (const fileId of attachmentFileIds) {
+      if (!UUID.test(fileId)) throw new NotFoundError("Technical attachment");
+      const attachment = await this.projectAttachment(item.projectId, fileId);
+      if (!attachment) throw new NotFoundError("Technical attachment");
+      attachments.push(attachment);
+    }
+
+    const id = crypto.randomUUID(),
+      expectedItemVersion = input.expectedItemVersion ?? item.version,
+      now = new Date().toISOString(),
+      metadataJson = JSON.stringify({ requestFingerprint, expectedItemVersion }),
+      responseEventId = `TechnicalResponseCreated:${id}:1`,
+      statements: D1PreparedStatement[] = [
+        this.db
+          .prepare(
+            `INSERT INTO technical_responses (id,technical_item_id,project_id,author_user_id,body,status,metadata_json,idempotency_key,version,created_at,updated_at)
+             SELECT ?,ti.id,ti.project_id,?,?,'active',?,?,1,?,? FROM technical_items ti
+             WHERE ti.id=? AND ti.project_id=? AND ti.version=? AND ti.archived_at IS NULL AND ti.status NOT IN ('resolved','closed','cancelled')`,
+          )
+          .bind(
+            id,
+            userId,
+            input.body,
+            metadataJson,
+            input.idempotencyKey ?? null,
+            now,
+            now,
+            itemId,
+            item.projectId,
+            expectedItemVersion,
+          ),
+      ];
+    for (const mentionedUserId of mentionUserIds) {
+      statements.push(
+        this.db
+          .prepare(
+            "INSERT INTO technical_mentions (id,technical_item_id,technical_response_id,mentioned_user_id,mentioned_by_user_id,created_at) SELECT ?,technical_item_id,id,?,?,? FROM technical_responses WHERE id=?",
+          )
+          .bind(crypto.randomUUID(), mentionedUserId, userId, now, id),
+      );
+      statements.push(
+        this.conditionalResponseEvent(
+          `TechnicalMentioned:${id}:${mentionedUserId}`,
+          "TechnicalMentioned",
+          id,
+          userId,
+          item.projectId,
+          correlationId,
+          { workspaceId: item.workspaceId, itemId, targetUserId: mentionedUserId },
+        ),
+      );
+    }
+    for (const attachment of attachments) {
+      statements.push(
+        this.db
+          .prepare(
+            "INSERT INTO technical_attachments (id,technical_item_id,technical_response_id,file_id,attached_by_user_id,created_at) SELECT ?,technical_item_id,id,?,?,? FROM technical_responses WHERE id=?",
+          )
+          .bind(crypto.randomUUID(), attachment.fileId, userId, now, id),
+      );
+    }
+    statements.push(
+      this.db
+        .prepare(
+          `UPDATE technical_items SET status=CASE WHEN type IN ('issue','request','review') AND status='in_progress' THEN 'answered' ELSE status END,updated_at=?,version=version+1
+           WHERE id=? AND version=? AND EXISTS (SELECT 1 FROM technical_responses WHERE id=? AND technical_item_id=technical_items.id)`,
+        )
+        .bind(now, itemId, expectedItemVersion, id),
+      this.conditionalResponseHistory(
+        id,
+        item.technicalContextId,
+        userId,
+        "TechnicalResponseCreated",
+        item.status,
+        item.status === "in_progress" && ["issue", "request", "review"].includes(item.type)
+          ? "answered"
+          : item.status,
+        now,
+      ),
+      this.conditionalResponseAudit(
+        id,
+        userId,
+        "technical_response.created",
+        correlationId,
+        { projectId: item.projectId, workspaceId: item.workspaceId, itemId },
+      ),
+      this.conditionalResponseEvent(
+        responseEventId,
+        "TechnicalResponseCreated",
+        id,
+        userId,
+        item.projectId,
+        correlationId,
+        {
+          workspaceId: item.workspaceId,
+          itemId,
+          targetUserId: item.createdBy === userId ? null : item.createdBy,
+        },
+      ),
+    );
+    try {
+      const results = await this.db.batch(statements);
+      if (Number(results[0]?.meta.changes ?? 0) !== 1)
+        throw new AppError(
+          "TECHNICAL_VERSION_CONFLICT",
+          "Technical item changed before the response was saved",
+          409,
+          { currentVersion: (await this.getItem(itemId, userId))?.version },
+        );
+    } catch (error) {
+      if (input.idempotencyKey) {
+        const replay = await this.db
+          .prepare(
+            "SELECT id,metadata_json metadataJson FROM technical_responses WHERE technical_item_id=? AND author_user_id=? AND idempotency_key=?",
+          )
+          .bind(itemId, userId, input.idempotencyKey)
+          .first<{ id: string; metadataJson: string }>();
+        if (replay) {
+          if (this.metadata(replay.metadataJson).requestFingerprint !== requestFingerprint)
+            throw new AppError(
+              "IDEMPOTENCY_CONFLICT",
+              "Idempotency key was already used for a different response",
+              409,
+            );
+          return this.responseView(replay.id);
+        }
+      }
+      throw error;
+    }
+    return this.responseView(id);
+  }
+
+  async updateResponse(
+    responseId: string,
+    userId: string,
+    input: { body: string; expectedVersion: number },
+    correlationId: string,
+  ): Promise<TechnicalResponseView | null> {
+    if (!UUID.test(responseId)) return null;
+    const context = await this.db
+      .prepare(
+        `SELECT tr.id,tr.technical_item_id itemId,tr.project_id projectId,tr.author_user_id authorId,tr.version,
+                ti.technical_context_id technicalContextId,ti.workspace_id workspaceId,ti.status itemStatus
+         FROM technical_responses tr JOIN technical_items ti ON ti.id=tr.technical_item_id
+         WHERE tr.id=? AND tr.status='active' AND ti.archived_at IS NULL`,
+      )
+      .bind(responseId)
+      .first<{
+        id: string;
+        itemId: string;
+        projectId: string;
+        authorId: string;
+        version: number;
+        technicalContextId: string;
+        workspaceId: string;
+        itemStatus: string;
+      }>();
+    if (!context) return null;
+    const access = await this.access(context.projectId, userId);
+    if (!access || !access.capabilities.includes("RESPOND_TECHNICAL_ITEM"))
+      return null;
+    if (context.authorId !== userId)
+      throw new ForbiddenError("Only the response author can edit it");
+    if (terminalStatuses.includes(context.itemStatus as (typeof terminalStatuses)[number]))
+      throw new ForbiddenError("Responses of a completed item are immutable");
+    const now = new Date().toISOString(),
+      nextVersion = input.expectedVersion + 1,
+      eventId = `TechnicalResponseUpdated:${responseId}:${nextVersion}`;
+    const results = await this.db.batch([
+      this.db
+        .prepare(
+          `UPDATE technical_responses SET body=?,version=version+1,edited_at=?,updated_at=?
+           WHERE id=? AND technical_item_id=? AND project_id=? AND author_user_id=? AND version=? AND status='active'
+           AND EXISTS (SELECT 1 FROM technical_items ti WHERE ti.id=technical_responses.technical_item_id AND ti.archived_at IS NULL AND ti.status NOT IN ('resolved','closed','cancelled'))`,
+        )
+        .bind(
+          input.body,
+          now,
+          now,
+          responseId,
+          context.itemId,
+          context.projectId,
+          userId,
+          input.expectedVersion,
+        ),
+      this.db
+        .prepare(
+          `INSERT INTO technical_item_history (id,technical_item_id,technical_context_id,actor_user_id,action,from_status,to_status,reason,changes_json,occurred_at)
+           SELECT ?,technical_item_id,?,?,'TechnicalResponseUpdated',?,?,NULL,?,? FROM technical_responses WHERE id=? AND version=? AND edited_at=?`,
+        )
+        .bind(
+          crypto.randomUUID(),
+          context.technicalContextId,
+          userId,
+          context.itemStatus,
+          context.itemStatus,
+          JSON.stringify({ responseId, fields: ["body"], responseVersion: nextVersion }),
+          now,
+          responseId,
+          nextVersion,
+          now,
+        ),
+      this.db
+        .prepare(
+          `INSERT INTO audit_events (id,actor_id,action,resource_type,resource_id,outcome,correlation_id,origin,context_json,occurred_at)
+           SELECT ?,?,'technical_response.updated','technical_response',?,'success',?,'connect-api',?,? FROM technical_responses WHERE id=? AND version=? AND edited_at=?`,
+        )
+        .bind(
+          crypto.randomUUID(),
+          userId,
+          responseId,
+          correlationId,
+          JSON.stringify({
+            projectId: context.projectId,
+            workspaceId: context.workspaceId,
+            itemId: context.itemId,
+            fields: ["body"],
+          }),
+          now,
+          responseId,
+          nextVersion,
+          now,
+        ),
+      this.conditionalResponseEvent(
+        eventId,
+        "TechnicalResponseUpdated",
+        responseId,
+        userId,
+        context.projectId,
+        correlationId,
+        { workspaceId: context.workspaceId, itemId: context.itemId, responseVersion: nextVersion },
+        nextVersion,
+        now,
+      ),
+    ]);
+    if (Number(results[0]?.meta.changes ?? 0) !== 1)
+      throw new AppError(
+        "TECHNICAL_RESPONSE_VERSION_CONFLICT",
+        "Technical response changed after it was loaded",
+        409,
+        { currentVersion: (await this.responseView(responseId))?.version },
+      );
+    return this.responseView(responseId);
+  }
+  async addItemAttachment(
+    itemId: string,
+    userId: string,
+    fileId: string,
+    correlationId: string,
+  ): Promise<TechnicalAttachmentView | null> {
+    const item = await this.getItem(itemId, userId);
+    if (!item || !item.capabilities.includes("RESPOND_TECHNICAL_ITEM"))
+      return null;
+    if (!UUID.test(fileId) || !(await this.projectAttachment(item.projectId, fileId)))
+      return null;
+    if (terminalStatuses.includes(item.status as (typeof terminalStatuses)[number]))
+      throw new ForbiddenError("The technical item no longer accepts attachments");
+    const existing = await this.db
+      .prepare("SELECT id FROM technical_attachments WHERE technical_item_id=? AND technical_response_id IS NULL AND file_id=?")
+      .bind(itemId, fileId)
+      .first<{ id: string }>();
+    if (existing) {
+      const attachment = await this.projectAttachment(item.projectId, fileId);
+      return attachment ? { ...attachment, id: existing.id } : null;
+    }
+    const id = crypto.randomUUID(), now = new Date().toISOString();
+    const results = await this.db.batch([
+      this.db.prepare(
+        `INSERT OR IGNORE INTO technical_attachments (id,technical_item_id,technical_response_id,file_id,attached_by_user_id,created_at)
+         SELECT ?,ti.id,NULL,?, ?,? FROM technical_items ti WHERE ti.id=? AND ti.project_id=? AND ti.archived_at IS NULL AND ti.status NOT IN ('resolved','closed','cancelled')`,
+      ).bind(id,fileId,userId,now,itemId,item.projectId),
+      this.db.prepare(
+        `INSERT INTO technical_item_history (id,technical_item_id,technical_context_id,actor_user_id,action,from_status,to_status,reason,changes_json,occurred_at)
+         SELECT ?,technical_item_id,?,?, 'TechnicalAttachmentAdded',?,?,NULL,?,? FROM technical_attachments WHERE id=?`,
+      ).bind(crypto.randomUUID(),item.technicalContextId,userId,item.status,item.status,JSON.stringify({attachmentId:id,fileId}),now,id),
+      this.db.prepare(
+        `INSERT INTO audit_events (id,actor_id,action,resource_type,resource_id,outcome,correlation_id,origin,context_json,occurred_at)
+         SELECT ?,?,'technical_attachment.created','technical_attachment',?,'success',?,'connect-api',?,? FROM technical_attachments WHERE id=?`,
+      ).bind(crypto.randomUUID(),userId,id,correlationId,JSON.stringify({itemId,projectId:item.projectId,workspaceId:item.workspaceId,fileId}),now,id),
+    ]);
+    if (Number(results[0]?.meta.changes ?? 0) !== 1) {
+      const replay = await this.db.prepare("SELECT id FROM technical_attachments WHERE technical_item_id=? AND technical_response_id IS NULL AND file_id=?").bind(itemId,fileId).first<{id:string}>();
+      if (!replay) return null;
+      const attachment = await this.projectAttachment(item.projectId,fileId);
+      return attachment ? {...attachment,id:replay.id} : null;
+    }
+    const attachment = await this.projectAttachment(item.projectId,fileId);
+    return attachment ? {...attachment,id} : null;
+  }
+  private metadata(value: string): Record<string, unknown> {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      return parsed && typeof parsed === "object"
+        ? (parsed as Record<string, unknown>)
+        : {};
+    } catch {
+      return {};
+    }
+  }
+  private async projectAttachment(
+    projectId: string,
+    fileId: string,
+  ): Promise<TechnicalAttachmentView | null> {
+    const row = await this.db
+      .prepare(
+        `SELECT lf.id fileId,lf.display_name displayName,lf.size_bytes sizeBytes,lf.created_at createdAt
+         FROM logical_files lf JOIN cloud_spaces cs ON cs.id=lf.cloud_space_id
+         WHERE lf.id=? AND lf.status='active' AND cs.scope_type='project' AND cs.scope_id=?`,
+      )
+      .bind(fileId, projectId)
+      .first<{
+        fileId: string;
+        displayName: string;
+        sizeBytes: number;
+        createdAt: string;
+      }>();
+    return row
+      ? {
+          id: row.fileId,
+          fileId: row.fileId,
+          displayName: row.displayName,
+          sizeBytes: Number(row.sizeBytes),
+          createdAt: row.createdAt,
+          downloadHref: `/api/v1/cloud/files/${row.fileId}/content`,
+        }
+      : null;
+  }
+  private async responseView(
+    responseId: string,
+  ): Promise<TechnicalResponseView | null> {
+    const row = await this.db
+      .prepare(
+        `SELECT tr.id,tr.technical_item_id technicalItemId,tr.author_user_id authorId,u.display_name authorName,
+                tr.body,tr.version,tr.created_at createdAt,tr.updated_at updatedAt,tr.edited_at editedAt
+         FROM technical_responses tr JOIN user_profiles u ON u.id=tr.author_user_id
+         WHERE tr.id=? AND tr.status='active'`,
+      )
+      .bind(responseId)
+      .first<{
+        id: string;
+        technicalItemId: string;
+        authorId: string;
+        authorName: string;
+        body: string;
+        version: number;
+        createdAt: string;
+        updatedAt: string;
+        editedAt: string | null;
+      }>();
+    if (!row) return null;
+    const [mentionRows, attachmentRows] = await Promise.all([
+      this.db
+        .prepare(
+          `SELECT tm.mentioned_user_id userId,u.display_name displayName FROM technical_mentions tm
+           JOIN user_profiles u ON u.id=tm.mentioned_user_id WHERE tm.technical_response_id=? ORDER BY u.display_name`,
+        )
+        .bind(responseId)
+        .all<{ userId: string; displayName: string }>(),
+      this.db
+        .prepare(
+          `SELECT ta.id,ta.file_id fileId,lf.display_name displayName,lf.size_bytes sizeBytes,ta.created_at createdAt
+           FROM technical_attachments ta JOIN logical_files lf ON lf.id=ta.file_id AND lf.status='active'
+           WHERE ta.technical_response_id=? ORDER BY ta.created_at,ta.id`,
+        )
+        .bind(responseId)
+        .all<{
+          id: string;
+          fileId: string;
+          displayName: string;
+          sizeBytes: number;
+          createdAt: string;
+        }>(),
+    ]);
+    return {
+      ...row,
+      version: Number(row.version),
+      mentions: mentionRows.results,
+      attachments: attachmentRows.results.map((attachment) => ({
+        ...attachment,
+        sizeBytes: Number(attachment.sizeBytes),
+        downloadHref: `/api/v1/cloud/files/${attachment.fileId}/content`,
+      })),
+    };
+  }
+  private conditionalResponseHistory(
+    responseId: string,
+    contextId: string,
+    actorId: string,
+    action: string,
+    fromStatus: string,
+    toStatus: string,
+    now: string,
+  ) {
+    return this.db
+      .prepare(
+        `INSERT INTO technical_item_history (id,technical_item_id,technical_context_id,actor_user_id,action,from_status,to_status,reason,changes_json,occurred_at)
+         SELECT ?,technical_item_id,?,?,?, ?,?,NULL,?,? FROM technical_responses WHERE id=?`,
+      )
+      .bind(
+        crypto.randomUUID(),
+        contextId,
+        actorId,
+        action,
+        fromStatus,
+        toStatus,
+        JSON.stringify({ responseId }),
+        now,
+        responseId,
+      );
+  }
+  private conditionalResponseAudit(
+    responseId: string,
+    actorId: string,
+    action: string,
+    correlationId: string,
+    context: Record<string, unknown>,
+  ) {
+    return this.db
+      .prepare(
+        `INSERT INTO audit_events (id,actor_id,action,resource_type,resource_id,outcome,correlation_id,origin,context_json,occurred_at)
+         SELECT ?,?,?,'technical_response',?,'success',?,'connect-api',?,? FROM technical_responses WHERE id=?`,
+      )
+      .bind(
+        crypto.randomUUID(),
+        actorId,
+        action,
+        responseId,
+        correlationId,
+        JSON.stringify(context),
+        new Date().toISOString(),
+        responseId,
+      );
+  }
+  private conditionalResponseEvent(
+    eventId: string,
+    type: string,
+    responseId: string,
+    actorId: string,
+    projectId: string,
+    correlationId: string,
+    payload: Record<string, unknown>,
+    responseVersion?: number,
+    editedAt?: string,
+  ) {
+    const condition = responseVersion === undefined
+      ? "id=?"
+      : "id=? AND version=? AND edited_at=?";
+    const bindings: unknown[] = [
+      eventId,
+      type,
+      responseId,
+      actorId,
+      projectId,
+      JSON.stringify(payload),
+      correlationId,
+      new Date().toISOString(),
+      responseId,
+    ];
+    if (responseVersion !== undefined) bindings.push(responseVersion, editedAt);
+    return this.db
+      .prepare(
+        `INSERT INTO domain_events (id,event_type,aggregate_id,actor_user_id,context_type,context_id,payload_json,correlation_id,status,occurred_at)
+         SELECT ?,?,?,?,'project',?,?,?,'pending',? FROM technical_responses WHERE ${condition}`,
+      )
+      .bind(...bindings);
+  }
   private itemSelect() {
-    return `SELECT ti.id,ti.technical_context_id technicalContextId,ti.workspace_id workspaceId,ti.project_id projectId,ti.sequence,ti.number,ti.type,ti.title,ti.description,ti.priority,ti.status,ti.assignee_id assigneeId,assignee.display_name assigneeName,ti.created_by createdBy,author.display_name createdByName,ti.due_at dueAt,ti.resource_type resourceType,ti.resource_id resourceId,ti.resource_label resourceLabel,ti.resource_version resourceVersion,ti.version,ti.created_at createdAt,ti.updated_at updatedAt,ti.archived_at archivedAt,a.projectStatus,a.projectVisibility,a.workspaceStatus,a.workspaceRole,a.owner,a.directRole,a.teamRole FROM technical_items ti JOIN user_profiles author ON author.id=ti.created_by LEFT JOIN user_profiles assignee ON assignee.id=ti.assignee_id JOIN (${accessSelect}) a ON true`;
+    return `SELECT ti.id,ti.technical_context_id technicalContextId,ti.workspace_id workspaceId,ti.project_id projectId,ti.sequence,ti.number,ti.type,ti.title,ti.description,ti.priority,ti.status,ti.assignee_id assigneeId,assignee.display_name assigneeName,CASE WHEN ti.assignee_id IS NOT NULL AND EXISTS(SELECT 1 FROM projects ap JOIN workspace_memberships awm ON awm.workspace_id=ap.workspace_id AND awm.user_id=ti.assignee_id AND awm.status='active' WHERE ap.id=ti.project_id AND (ap.owner_user_id=ti.assignee_id OR awm.role IN ('owner','administrator') OR ap.visibility IN ('workspace','organization','public') OR EXISTS(SELECT 1 FROM project_memberships apm WHERE apm.project_id=ap.id AND apm.user_id=ti.assignee_id AND apm.status='active' AND (apm.expires_at IS NULL OR apm.expires_at>CURRENT_TIMESTAMP)) OR EXISTS(SELECT 1 FROM project_team_participations apt JOIN workspace_team_memberships atm ON atm.team_id=apt.team_id AND atm.user_id=ti.assignee_id AND atm.status='active' JOIN workspace_teams awt ON awt.id=apt.team_id AND awt.status='active' WHERE apt.project_id=ap.id AND apt.status='active'))) THEN 1 ELSE 0 END assigneeAvailable,ti.created_by createdBy,author.display_name createdByName,ti.due_at dueAt,ti.resource_type resourceType,ti.resource_id resourceId,ti.resource_label resourceLabel,ti.resource_version resourceVersion,ti.version,ti.created_at createdAt,ti.updated_at updatedAt,ti.archived_at archivedAt,a.projectStatus,a.projectVisibility,a.workspaceStatus,a.workspaceRole,a.owner,a.directRole,a.teamRole FROM technical_items ti JOIN user_profiles author ON author.id=ti.created_by LEFT JOIN user_profiles assignee ON assignee.id=ti.assignee_id JOIN (${accessSelect}) a ON true`;
   }
   private async isProjectUser(projectId: string, userId: string) {
     const access = await this.access(projectId, userId);

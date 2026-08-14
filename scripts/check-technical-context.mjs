@@ -33,11 +33,11 @@ assert.match(qa,/technical reference must preserve V1 after V2/);
 
 const base={projectStatus:"active",projectVisibility:"restricted",workspaceStatus:"active",workspaceRole:"contributor",owner:false,directRole:null,teamRole:null};
 assert.deepEqual(technicalCapabilities(base),[],"Workspace membership alone cannot reveal a restricted Project");
-assert.deepEqual(technicalCapabilities({...base,directRole:"viewer"}),["VIEW_TECHNICAL_CONTEXT"]);
+assert.deepEqual(technicalCapabilities({...base,directRole:"viewer"}),["VIEW_TECHNICAL_CONTEXT","VIEW_TECHNICAL_ITEM"]);
 assert.ok(technicalCapabilities({...base,directRole:"editor"}).includes("EDIT_TECHNICAL_ITEM"));
-assert.deepEqual(technicalCapabilities({...base,projectStatus:"archived",directRole:"editor"}),["VIEW_TECHNICAL_CONTEXT"]);
-assert.equal(canTransitionTechnicalItem("open","in_progress"),true);
-assert.equal(canTransitionTechnicalItem("closed","open"),false);
+assert.deepEqual(technicalCapabilities({...base,projectStatus:"archived",directRole:"editor"}),["VIEW_TECHNICAL_CONTEXT","VIEW_TECHNICAL_ITEM"]);
+assert.equal(canTransitionTechnicalItem("issue","open","in_progress"),true);
+assert.equal(canTransitionTechnicalItem("request","closed","open"),false);
 
 const db=new DatabaseSync(":memory:");
 db.exec(`PRAGMA foreign_keys=ON;

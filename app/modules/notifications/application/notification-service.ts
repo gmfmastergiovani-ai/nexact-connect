@@ -34,6 +34,11 @@ const descriptor: Record<DomainEvent["type"], { category: NotificationCategory; 
   TechnicalItemAssigned: { category:"administrative", title:(a)=>`${a} atribuiu um item técnico a você`, summary:"Há uma nova responsabilidade no Contexto Técnico do Projeto.", priority:"high" },
   TechnicalItemStatusChanged: { category:"administrative", title:(a)=>`${a} alterou um item técnico`, summary:"O estado de um item técnico do Projeto foi atualizado.", priority:"normal" },
   TechnicalItemCancelled: { category:"administrative", title:(a)=>`${a} cancelou um item técnico`, summary:"Um item técnico do Projeto foi cancelado com justificativa.", priority:"normal" },
+  TechnicalResponseCreated: { category:"mentions", title:(a)=>`${a} respondeu a um item técnico`, summary:"Há uma nova resposta formal em um item técnico autorizado.", priority:"normal" },
+  TechnicalResponseUpdated: { category:"administrative", title:(a)=>`${a} editou uma resposta técnica`, summary:"Uma resposta técnica foi editada com rastreabilidade.", priority:"low" },
+  TechnicalMentioned: { category:"mentions", title:(a)=>`${a} mencionou você em um item técnico`, summary:"Você foi mencionado em uma colaboração técnica autorizada.", priority:"high" },
+  TechnicalItemResolved: { category:"administrative", title:(a)=>`${a} resolveu um item técnico`, summary:"Um item técnico acompanhado foi resolvido.", priority:"normal" },
+  TechnicalItemReopened: { category:"administrative", title:(a)=>`${a} reabriu um item técnico`, summary:"Um item técnico voltou a exigir acompanhamento.", priority:"high" },
 };
 
 const href = (event: DomainEvent) => event.type.startsWith("Access") ? "/cloud?shared=with_me" : event.contextType === "conversation" ? `/conversations?context=${event.contextId}` : event.contextType === "group" ? `/groups?context=${event.contextId}` : event.contextType === "project" ? `/projects/${event.contextId}` : event.contextType === "community" ? "/communities" : "/settings";
