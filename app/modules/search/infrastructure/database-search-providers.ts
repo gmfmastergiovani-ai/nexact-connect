@@ -80,10 +80,36 @@ export function databaseSearchProviders(db: D1Database): SearchProvider[] {
       (q) => values(q, 4, 4),
     ),
     new DatabaseSearchProvider(
+      "technical_contexts",
+      db,
+      `SELECT tc.id,tc.name title,substr(tc.description,1,180) summary,p.name context,tc.updated_at date,${score("tc.name")} score,'/projects/'||p.id||'#project-technical' href FROM technical_contexts tc JOIN projects p ON p.id=tc.project_id JOIN workspace_contexts w ON w.id=p.workspace_id AND w.status!='deleted' JOIN workspace_memberships wm ON wm.workspace_id=p.workspace_id AND wm.user_id=? AND wm.status='active' WHERE tc.archived_at IS NULL AND (p.visibility IN ('workspace','organization','public') OR p.owner_user_id=? OR wm.role IN ('owner','administrator') OR EXISTS(SELECT 1 FROM project_memberships pm WHERE pm.project_id=p.id AND pm.user_id=? AND pm.status='active' AND (pm.expires_at IS NULL OR pm.expires_at>CURRENT_TIMESTAMP)) OR EXISTS(SELECT 1 FROM project_team_participations pt JOIN workspace_team_memberships tm ON tm.team_id=pt.team_id AND tm.user_id=? AND tm.status='active' JOIN workspace_teams wt ON wt.id=tm.team_id AND wt.status='active' WHERE pt.project_id=p.id AND pt.status='active')) AND (lower(tc.name) LIKE lower(?) OR lower(tc.description) LIKE lower(?)) AND (? IS NULL OR tc.updated_at>=?) ORDER BY score DESC,date DESC LIMIT 50`,
+      (q) => values(q, 4, 2),
+    ),
+    new DatabaseSearchProvider(
       "technical_items",
       db,
       `SELECT ti.id,ti.number||' · '||ti.title title,substr(COALESCE(NULLIF(ti.description,''),(SELECT tr.body FROM technical_responses tr WHERE tr.technical_item_id=ti.id AND tr.status='active' ORDER BY tr.created_at DESC LIMIT 1)),1,180) summary,p.name context,ti.updated_at date,${score("ti.title")} score,'/projects/'||p.id||'?technicalItem='||ti.id||'#project-technical' href FROM technical_items ti JOIN technical_contexts tc ON tc.id=ti.technical_context_id AND tc.archived_at IS NULL JOIN projects p ON p.id=ti.project_id JOIN workspace_contexts w ON w.id=p.workspace_id AND w.status!='deleted' JOIN workspace_memberships wm ON wm.workspace_id=p.workspace_id AND wm.user_id=? AND wm.status='active' LEFT JOIN user_profiles assignee ON assignee.id=ti.assignee_id WHERE ti.archived_at IS NULL AND (p.visibility IN ('workspace','organization','public') OR p.owner_user_id=? OR wm.role IN ('owner','administrator') OR EXISTS(SELECT 1 FROM project_memberships pm WHERE pm.project_id=p.id AND pm.user_id=? AND pm.status='active' AND (pm.expires_at IS NULL OR pm.expires_at>CURRENT_TIMESTAMP)) OR EXISTS(SELECT 1 FROM project_team_participations pt JOIN workspace_team_memberships tm ON tm.team_id=pt.team_id AND tm.user_id=? AND tm.status='active' JOIN workspace_teams wt ON wt.id=tm.team_id AND wt.status='active' WHERE pt.project_id=p.id AND pt.status='active')) AND (lower(ti.title) LIKE lower(?) OR lower(ti.description) LIKE lower(?) OR lower(ti.number) LIKE lower(?) OR lower(ti.type) LIKE lower(?) OR lower(ti.status) LIKE lower(?) OR lower(COALESCE(assignee.display_name,'')) LIKE lower(?) OR EXISTS(SELECT 1 FROM technical_responses tr WHERE tr.technical_item_id=ti.id AND tr.status='active' AND lower(tr.body) LIKE lower(?))) AND (? IS NULL OR ti.updated_at>=?) ORDER BY score DESC,date DESC LIMIT 50`,
       (q) => values(q, 4, 7),
+    ),
+    new DatabaseSearchProvider(
+      "technical_reviews",
+      db,
+      `SELECT r.id,r.number||' · '||r.title title,substr(r.resource_display_name||COALESCE(' · V'||r.original_version_number,'')||' · '||r.status,1,180) summary,p.name context,r.updated_at date,${score("r.title")} score,'/projects/'||p.id||'?technicalReview='||r.id||'#project-technical' href
+       FROM technical_reviews r JOIN technical_contexts tc ON tc.id=r.technical_context_id AND tc.archived_at IS NULL JOIN projects p ON p.id=r.project_id JOIN workspace_contexts w ON w.id=p.workspace_id AND w.status!='deleted' JOIN workspace_memberships wm ON wm.workspace_id=p.workspace_id AND wm.user_id=? AND wm.status='active'
+       WHERE (p.visibility IN ('workspace','organization','public') OR p.owner_user_id=? OR wm.role IN ('owner','administrator') OR EXISTS(SELECT 1 FROM project_memberships pm WHERE pm.project_id=p.id AND pm.user_id=? AND pm.status='active' AND (pm.expires_at IS NULL OR pm.expires_at>CURRENT_TIMESTAMP)) OR EXISTS(SELECT 1 FROM project_team_participations pt JOIN workspace_team_memberships tm ON tm.team_id=pt.team_id AND tm.user_id=? AND tm.status='active' JOIN workspace_teams wt ON wt.id=tm.team_id AND wt.status='active' WHERE pt.project_id=p.id AND pt.status='active'))
+       AND (lower(r.title) LIKE lower(?) OR lower(r.number) LIKE lower(?) OR lower(r.status) LIKE lower(?) OR lower(r.resource_display_name) LIKE lower(?) OR CAST(COALESCE(r.original_version_number,0) AS TEXT) LIKE ? OR EXISTS(SELECT 1 FROM technical_review_assignments ra JOIN user_profiles ru ON ru.id=ra.reviewer_id WHERE ra.review_id=r.id AND ra.status='active' AND lower(ru.display_name) LIKE lower(?)))
+       AND (? IS NULL OR r.updated_at>=?) ORDER BY score DESC,date DESC LIMIT 50`,
+      (q) => values(q, 4, 6),
+    ),
+    new DatabaseSearchProvider(
+      "technical_decisions",
+      db,
+      `SELECT d.id,d.number||' · '||upper(d.decision_type) title,substr(d.resource_display_name||COALESCE(' · V'||d.version_number,'')||CASE WHEN d.rationale<>'' THEN ' · '||d.rationale ELSE '' END,1,180) summary,p.name context,d.decided_at date,${score("d.number")} score,'/projects/'||p.id||'?technicalDecision='||d.id||'#project-technical' href
+       FROM technical_decisions d JOIN projects p ON p.id=d.project_id JOIN workspace_contexts w ON w.id=p.workspace_id AND w.status!='deleted' JOIN workspace_memberships wm ON wm.workspace_id=p.workspace_id AND wm.user_id=? AND wm.status='active' JOIN user_profiles du ON du.id=d.decided_by
+       WHERE (p.visibility IN ('workspace','organization','public') OR p.owner_user_id=? OR wm.role IN ('owner','administrator') OR EXISTS(SELECT 1 FROM project_memberships pm WHERE pm.project_id=p.id AND pm.user_id=? AND pm.status='active' AND (pm.expires_at IS NULL OR pm.expires_at>CURRENT_TIMESTAMP)) OR EXISTS(SELECT 1 FROM project_team_participations pt JOIN workspace_team_memberships tm ON tm.team_id=pt.team_id AND tm.user_id=? AND tm.status='active' JOIN workspace_teams wt ON wt.id=tm.team_id AND wt.status='active' WHERE pt.project_id=p.id AND pt.status='active'))
+       AND (lower(d.number) LIKE lower(?) OR lower(d.decision_type) LIKE lower(?) OR lower(d.resource_display_name) LIKE lower(?) OR CAST(COALESCE(d.version_number,0) AS TEXT) LIKE ? OR lower(du.display_name) LIKE lower(?) OR lower(d.rationale) LIKE lower(?))
+       AND (? IS NULL OR d.decided_at>=?) ORDER BY score DESC,date DESC LIMIT 50`,
+      (q) => values(q, 4, 6),
     ),
     new DatabaseSearchProvider(
       "communities",

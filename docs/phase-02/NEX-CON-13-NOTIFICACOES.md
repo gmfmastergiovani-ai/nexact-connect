@@ -59,3 +59,6 @@ A retenção permanece configurável e depende da política LGPD. Métricas futu
 ## Extensão NEX-CON-22
 
 `CommunityReplyCreated` notifica o autor da discussão e `CommunityMentioned` notifica somente a identidade mencionada que possua Membership ativa. Mensagens comuns não geram fan-out para toda a Comunidade. A ação de moderação possui evento administrativo direcionável; preferências existentes de mensagens, menções e administração continuam sendo respeitadas.
+# Integração NEX-CON-34
+
+A Central Técnica navega para as notificações e deep links já existentes. Ações técnicas continuam usando a deduplicação por evento, destinatário e canal introduzida no NEX-CON-31; a Central não cria notificações próprias nem permite que uma notificação antiga contorne revogação atual.

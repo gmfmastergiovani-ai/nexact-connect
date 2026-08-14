@@ -336,3 +336,8 @@ As decisões normativas estão em `docs/adr`: monólito modular, workspace como 
 - 1.3.0 — NEX-CON-29: Activity projeta `domain_events` com autorização atual; Audit Log permanece governança separada. A Central agrega serviços existentes com falha parcial, e Work Intelligence permanece contrato sem coleta (ADR-0034).
 > Atualização Fase 05/NEX-CON-29A: `Workspace → Project → Membership/Team → Authorization → Connect + Cloud → Activity` foi auditado sem ciclos. Group contextual é adapter gerenciado pelo Project e não uma fronteira paralela de autorização.
 > Atualização Fase 06/NEX-CON-30: `Technical Context` é módulo do Project e agrupa `Technical Item`; não substitui Conversation, Cloud, Search, Notification, Activity ou Audit. As integrações reutilizam serviços existentes por adapters autorizados.
+# Evolução arquitetural — Central Técnica
+
+Na Fase 06, a Central Técnica adota o padrão de read projection autorizada: Technical Context, Items, Reviews/Cycles e Decisions permanecem fontes da verdade; Search, Notifications, Activity, Audit e NEXACT Cloud são integrados por contratos existentes. A projeção é stateless, multi-tenant, paginada e degradável por seção secundária, conforme ADR-0039.
+
+> Encerramento NEX-CON-34A: todas as projeções derivadas revalidam acesso atual, inclusive expiração de participação e status da Equipe. Nenhum cache de autorização ou domínio paralelo foi introduzido.

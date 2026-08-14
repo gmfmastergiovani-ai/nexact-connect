@@ -67,11 +67,15 @@ function itemView(row: Row): TechnicalItemView {
     status: row.status as never,
     assigneeId: row.assigneeId ? String(row.assigneeId) : null,
     assigneeName: row.assigneeName ? String(row.assigneeName) : null,
-    assigneeAvailable: Boolean(row.assigneeId) && Boolean(row.assigneeAvailable),
+    assigneeAvailable:
+      Boolean(row.assigneeId) && Boolean(row.assigneeAvailable),
     createdBy: String(row.createdBy),
     createdByName: String(row.createdByName),
     dueAt: row.dueAt ? String(row.dueAt) : null,
-    overdue: Boolean(row.dueAt) && Date.parse(String(row.dueAt)) < Date.now() && !["resolved","closed","cancelled"].includes(String(row.status)),
+    overdue:
+      Boolean(row.dueAt) &&
+      Date.parse(String(row.dueAt)) < Date.now() &&
+      !["resolved", "closed", "cancelled"].includes(String(row.status)),
     resourceType: row.resourceType as never,
     resourceId: String(row.resourceId),
     resourceLabel: String(row.resourceLabel ?? "Recurso técnico"),
@@ -288,9 +292,19 @@ export class D1TechnicalContextRepository
         where.push(`${column}=?`);
         values.push(query[key]);
       }
-    if(query.overdue){where.push("ti.due_at IS NOT NULL AND ti.due_at<CURRENT_TIMESTAMP AND ti.status NOT IN ('resolved','closed','cancelled')");}
-    if(query.from){where.push("ti.created_at>=?");values.push(query.from);}
-    if(query.to){where.push("ti.created_at<=?");values.push(query.to);}
+    if (query.overdue) {
+      where.push(
+        "ti.due_at IS NOT NULL AND ti.due_at<CURRENT_TIMESTAMP AND ti.status NOT IN ('resolved','closed','cancelled')",
+      );
+    }
+    if (query.from) {
+      where.push("ti.created_at>=?");
+      values.push(query.from);
+    }
+    if (query.to) {
+      where.push("ti.created_at<=?");
+      values.push(query.to);
+    }
     const offset = Math.max(0, Math.min(Number(query.cursor ?? 0) || 0, 10000));
     const order =
       query.sort === "created"
@@ -391,39 +405,39 @@ export class D1TechnicalContextRepository
       );
     try {
       await this.db.batch([
-      item,
-      this.history(
-        id,
-        contextId,
-        userId,
-        "TechnicalItemCreated",
-        null,
-        "open",
-        null,
-        now,
-      ),
-      this.audit(
-        userId,
-        "technical_item.created",
-        "technical_item",
-        id,
-        correlationId,
-        {
-          projectId: context.projectId,
-          workspaceId: context.workspaceId,
-          number,
-          resourceType: input.resourceType,
-          resourceId: input.resourceId,
-        },
-      ),
-      this.event(
-        "TechnicalItemCreated",
-        id,
-        userId,
-        context.projectId,
-        correlationId,
-        { workspaceId: context.workspaceId, number },
-      ),
+        item,
+        this.history(
+          id,
+          contextId,
+          userId,
+          "TechnicalItemCreated",
+          null,
+          "open",
+          null,
+          now,
+        ),
+        this.audit(
+          userId,
+          "technical_item.created",
+          "technical_item",
+          id,
+          correlationId,
+          {
+            projectId: context.projectId,
+            workspaceId: context.workspaceId,
+            number,
+            resourceType: input.resourceType,
+            resourceId: input.resourceId,
+          },
+        ),
+        this.event(
+          "TechnicalItemCreated",
+          id,
+          userId,
+          context.projectId,
+          correlationId,
+          { workspaceId: context.workspaceId, number },
+        ),
       ]);
     } catch (error) {
       if (input.idempotencyKey) {
@@ -477,13 +491,19 @@ export class D1TechnicalContextRepository
       ).results,
       responseIds = (
         await this.db
-          .prepare("SELECT id FROM technical_responses WHERE technical_item_id=? AND status='active' ORDER BY created_at,id")
+          .prepare(
+            "SELECT id FROM technical_responses WHERE technical_item_id=? AND status='active' ORDER BY created_at,id",
+          )
           .bind(id)
           .all<{ id: string }>()
       ).results,
       responses = (
-        await Promise.all(responseIds.map((response) => this.responseView(response.id)))
-      ).filter((response): response is TechnicalResponseView => response !== null),
+        await Promise.all(
+          responseIds.map((response) => this.responseView(response.id)),
+        )
+      ).filter(
+        (response): response is TechnicalResponseView => response !== null,
+      ),
       attachmentRows = await this.db
         .prepare(
           `SELECT ta.id,ta.file_id fileId,lf.display_name displayName,lf.size_bytes sizeBytes,ta.created_at createdAt
@@ -491,8 +511,23 @@ export class D1TechnicalContextRepository
            WHERE ta.technical_item_id=? AND ta.technical_response_id IS NULL ORDER BY ta.created_at,ta.id`,
         )
         .bind(id)
-        .all<{ id:string;fileId:string;displayName:string;sizeBytes:number;createdAt:string }>();
-    return { ...item, history, responses, attachments:attachmentRows.results.map((attachment)=>({...attachment,sizeBytes:Number(attachment.sizeBytes),downloadHref:`/api/v1/cloud/files/${attachment.fileId}/content`})) };
+        .all<{
+          id: string;
+          fileId: string;
+          displayName: string;
+          sizeBytes: number;
+          createdAt: string;
+        }>();
+    return {
+      ...item,
+      history,
+      responses,
+      attachments: attachmentRows.results.map((attachment) => ({
+        ...attachment,
+        sizeBytes: Number(attachment.sizeBytes),
+        downloadHref: `/api/v1/cloud/files/${attachment.fileId}/content`,
+      })),
+    };
   }
   async updateItem(
     id: string,
@@ -609,8 +644,7 @@ export class D1TechnicalContextRepository
       : toStatus === "reopened"
         ? "REOPEN_TECHNICAL_ITEM"
         : "CHANGE_TECHNICAL_STATUS";
-    if (!current || !current.capabilities.includes(capability))
-      return null;
+    if (!current || !current.capabilities.includes(capability)) return null;
     if (!canTransitionTechnicalItem(current.type, current.status, toStatus))
       throw new ValidationError(
         `Invalid technical transition: ${current.status} -> ${toStatus}`,
@@ -635,7 +669,14 @@ export class D1TechnicalContextRepository
         "Technical item changed after it was loaded",
         409,
       );
-    const action = toStatus === "cancelled" ? "TechnicalItemCancelled" : toStatus === "reopened" ? "TechnicalItemReopened" : ["resolved","closed"].includes(toStatus) ? "TechnicalItemResolved" : "TechnicalItemStatusChanged";
+    const action =
+      toStatus === "cancelled"
+        ? "TechnicalItemCancelled"
+        : toStatus === "reopened"
+          ? "TechnicalItemReopened"
+          : ["resolved", "closed"].includes(toStatus)
+            ? "TechnicalItemResolved"
+            : "TechnicalItemStatusChanged";
     await this.db.batch([
       this.history(
         id,
@@ -651,7 +692,11 @@ export class D1TechnicalContextRepository
         userId,
         toStatus === "cancelled"
           ? "technical_item.cancelled"
-          : toStatus === "reopened" ? "technical_item.reopened" : ["resolved","closed"].includes(toStatus) ? "technical_item.resolved" : "technical_item.status_changed",
+          : toStatus === "reopened"
+            ? "technical_item.reopened"
+            : ["resolved", "closed"].includes(toStatus)
+              ? "technical_item.resolved"
+              : "technical_item.status_changed",
         "technical_item",
         id,
         correlationId,
@@ -718,6 +763,7 @@ export class D1TechnicalContextRepository
       body: string;
       mentionUserIds: string[];
       attachmentFileIds: string[];
+      presentedFileVersionId?: string | null;
       idempotencyKey?: string;
       expectedItemVersion?: number;
     },
@@ -726,8 +772,14 @@ export class D1TechnicalContextRepository
     const item = await this.getItem(itemId, userId);
     if (!item || !item.capabilities.includes("RESPOND_TECHNICAL_ITEM"))
       return null;
-    if (terminalStatuses.includes(item.status as (typeof terminalStatuses)[number]))
-      throw new ForbiddenError("The technical item no longer accepts responses");
+    if (
+      terminalStatuses.includes(
+        item.status as (typeof terminalStatuses)[number],
+      )
+    )
+      throw new ForbiddenError(
+        "The technical item no longer accepts responses",
+      );
 
     const mentionUserIds = [...new Set(input.mentionUserIds)].sort(),
       attachmentFileIds = [...new Set(input.attachmentFileIds)].sort(),
@@ -735,6 +787,7 @@ export class D1TechnicalContextRepository
         body: input.body,
         mentionUserIds,
         attachmentFileIds,
+        presentedFileVersionId: input.presentedFileVersionId ?? null,
       });
     if (input.idempotencyKey) {
       const replay = await this.db
@@ -756,8 +809,13 @@ export class D1TechnicalContextRepository
     }
 
     for (const mentionedUserId of mentionUserIds) {
-      if (!UUID.test(mentionedUserId) || !(await this.isProjectUser(item.projectId, mentionedUserId)))
-        throw new ValidationError("Mentioned user must have active Project access");
+      if (
+        !UUID.test(mentionedUserId) ||
+        !(await this.isProjectUser(item.projectId, mentionedUserId))
+      )
+        throw new ValidationError(
+          "Mentioned user must have active Project access",
+        );
     }
     const attachments: TechnicalAttachmentView[] = [];
     for (const fileId of attachmentFileIds) {
@@ -767,16 +825,60 @@ export class D1TechnicalContextRepository
       attachments.push(attachment);
     }
 
+    const review = await this.db
+      .prepare(
+        `SELECT r.id,r.status,r.requested_by requestedBy,r.file_id fileId,r.current_cycle currentCycle,r.version,
+                ti.review_cycle_id reviewCycleId
+         FROM technical_items ti JOIN technical_reviews r ON r.id=ti.review_id
+         WHERE ti.id=? AND r.project_id=?`,
+      )
+      .bind(itemId, item.projectId)
+      .first<{
+        id: string;
+        status: string;
+        requestedBy: string;
+        fileId: string | null;
+        currentCycle: number;
+        version: number;
+        reviewCycleId: string | null;
+      }>();
+    const reviewResponse = Boolean(
+      review &&
+        review.status === "changes_requested" &&
+        review.requestedBy === userId,
+    );
+    let presentedVersion: { id: string; versionNumber: number } | null = null;
+    if (input.presentedFileVersionId) {
+      if (!reviewResponse || !review?.fileId)
+        throw new ValidationError(
+          "A corrected version can only answer a change request",
+        );
+      presentedVersion = await this.db
+        .prepare(
+          `SELECT v.id,v.version_number versionNumber FROM cloud_file_versions v
+           JOIN logical_files lf ON lf.id=v.file_id AND lf.status='active'
+           JOIN cloud_spaces cs ON cs.id=lf.cloud_space_id AND cs.scope_type='project' AND cs.scope_id=? AND cs.status='active'
+           WHERE v.id=? AND v.file_id=? AND v.status='active'`,
+        )
+        .bind(item.projectId, input.presentedFileVersionId, review.fileId)
+        .first<{ id: string; versionNumber: number }>();
+      if (!presentedVersion) throw new NotFoundError("Corrected file version");
+    }
+
     const id = crypto.randomUUID(),
+      nextReviewCycleId = crypto.randomUUID(),
       expectedItemVersion = input.expectedItemVersion ?? item.version,
       now = new Date().toISOString(),
-      metadataJson = JSON.stringify({ requestFingerprint, expectedItemVersion }),
+      metadataJson = JSON.stringify({
+        requestFingerprint,
+        expectedItemVersion,
+      }),
       responseEventId = `TechnicalResponseCreated:${id}:1`,
       statements: D1PreparedStatement[] = [
         this.db
           .prepare(
-            `INSERT INTO technical_responses (id,technical_item_id,project_id,author_user_id,body,status,metadata_json,idempotency_key,version,created_at,updated_at)
-             SELECT ?,ti.id,ti.project_id,?,?,'active',?,?,1,?,? FROM technical_items ti
+            `INSERT INTO technical_responses (id,technical_item_id,project_id,author_user_id,body,status,metadata_json,idempotency_key,version,created_at,updated_at,review_cycle_id)
+             SELECT ?,ti.id,ti.project_id,?,?,'active',?,?,1,?,?,ti.review_cycle_id FROM technical_items ti
              WHERE ti.id=? AND ti.project_id=? AND ti.version=? AND ti.archived_at IS NULL AND ti.status NOT IN ('resolved','closed','cancelled')`,
           )
           .bind(
@@ -808,7 +910,11 @@ export class D1TechnicalContextRepository
           userId,
           item.projectId,
           correlationId,
-          { workspaceId: item.workspaceId, itemId, targetUserId: mentionedUserId },
+          {
+            workspaceId: item.workspaceId,
+            itemId,
+            targetUserId: mentionedUserId,
+          },
         ),
       );
     }
@@ -834,7 +940,8 @@ export class D1TechnicalContextRepository
         userId,
         "TechnicalResponseCreated",
         item.status,
-        item.status === "in_progress" && ["issue", "request", "review"].includes(item.type)
+        item.status === "in_progress" &&
+          ["issue", "request", "review"].includes(item.type)
           ? "answered"
           : item.status,
         now,
@@ -860,6 +967,109 @@ export class D1TechnicalContextRepository
         },
       ),
     );
+    if (reviewResponse && review) {
+      const nextReviewVersion = review.version + 1;
+      statements.push(
+        this.db
+          .prepare(
+            `UPDATE technical_review_cycles SET status='completed',presented_file_version_id=?,completed_at=?,version=version+1,updated_at=? WHERE id=? AND review_id=? AND sequence=? AND status='waiting_response' AND EXISTS(SELECT 1 FROM technical_responses WHERE id=?)`,
+          )
+          .bind(
+            presentedVersion?.id ?? null,
+            now,
+            now,
+            review.reviewCycleId,
+            review.id,
+            review.currentCycle,
+            id,
+          ),
+        this.db
+          .prepare(
+            `INSERT INTO technical_review_cycles (id,review_id,sequence,status,summary,version,metadata_json,created_at,updated_at) SELECT ?,?,?,'open','Resposta recebida',1,?, ?,? WHERE EXISTS(SELECT 1 FROM technical_responses WHERE id=?)`,
+          )
+          .bind(
+            nextReviewCycleId,
+            review.id,
+            review.currentCycle + 1,
+            JSON.stringify({
+              presentedFileVersionId: presentedVersion?.id ?? null,
+              presentedVersionNumber: presentedVersion?.versionNumber ?? null,
+            }),
+            now,
+            now,
+            id,
+          ),
+        this.db
+          .prepare(
+            `UPDATE technical_reviews SET status='responded',current_cycle=current_cycle+1,version=version+1,updated_at=? WHERE id=? AND version=? AND status='changes_requested' AND EXISTS(SELECT 1 FROM technical_responses WHERE id=?)`,
+          )
+          .bind(now, review.id, review.version, id),
+        this.db
+          .prepare(
+            `UPDATE technical_items SET review_cycle_id=? WHERE id=? AND EXISTS(SELECT 1 FROM technical_reviews WHERE id=? AND version=?)`,
+          )
+          .bind(nextReviewCycleId, itemId, review.id, nextReviewVersion),
+        this.db
+          .prepare(
+            `INSERT INTO technical_item_history (id,technical_item_id,technical_context_id,actor_user_id,action,from_status,to_status,reason,changes_json,occurred_at) SELECT ?,?,?,?,'TechnicalReviewResponded','changes_requested','responded',NULL,?,? WHERE EXISTS(SELECT 1 FROM technical_reviews WHERE id=? AND version=?)`,
+          )
+          .bind(
+            crypto.randomUUID(),
+            itemId,
+            item.technicalContextId,
+            userId,
+            JSON.stringify({
+              reviewId: review.id,
+              completedCycle: review.currentCycle,
+              newCycle: review.currentCycle + 1,
+              presentedFileVersionId: presentedVersion?.id ?? null,
+            }),
+            now,
+            review.id,
+            nextReviewVersion,
+          ),
+        this.db
+          .prepare(
+            `INSERT INTO audit_events (id,actor_id,action,resource_type,resource_id,outcome,correlation_id,origin,context_json,occurred_at) SELECT ?,?,'technical_review.respond','technical_review',?,'success',?,'connect-api',?,? WHERE EXISTS(SELECT 1 FROM technical_reviews WHERE id=? AND version=?)`,
+          )
+          .bind(
+            crypto.randomUUID(),
+            userId,
+            review.id,
+            correlationId,
+            JSON.stringify({
+              projectId: item.projectId,
+              workspaceId: item.workspaceId,
+              cycle: review.currentCycle + 1,
+              presentedFileVersionId: presentedVersion?.id ?? null,
+            }),
+            now,
+            review.id,
+            nextReviewVersion,
+          ),
+        this.db
+          .prepare(
+            `INSERT INTO domain_events (id,event_type,aggregate_id,actor_user_id,context_type,context_id,payload_json,correlation_id,status,occurred_at) SELECT ?,'ReviewResponded',?,?, 'project',?,?,?,'pending',? WHERE EXISTS(SELECT 1 FROM technical_reviews WHERE id=? AND version=?)`,
+          )
+          .bind(
+            `TechnicalReview:respond:${review.id}:${nextReviewVersion}`,
+            review.id,
+            userId,
+            item.projectId,
+            JSON.stringify({
+              targetUserId: item.assigneeId,
+              metadata: {
+                cycle: review.currentCycle + 1,
+                presentedVersionNumber: presentedVersion?.versionNumber ?? null,
+              },
+            }),
+            correlationId,
+            now,
+            review.id,
+            nextReviewVersion,
+          ),
+      );
+    }
     try {
       const results = await this.db.batch(statements);
       if (Number(results[0]?.meta.changes ?? 0) !== 1)
@@ -878,7 +1088,10 @@ export class D1TechnicalContextRepository
           .bind(itemId, userId, input.idempotencyKey)
           .first<{ id: string; metadataJson: string }>();
         if (replay) {
-          if (this.metadata(replay.metadataJson).requestFingerprint !== requestFingerprint)
+          if (
+            this.metadata(replay.metadataJson).requestFingerprint !==
+            requestFingerprint
+          )
             throw new AppError(
               "IDEMPOTENCY_CONFLICT",
               "Idempotency key was already used for a different response",
@@ -923,7 +1136,11 @@ export class D1TechnicalContextRepository
       return null;
     if (context.authorId !== userId)
       throw new ForbiddenError("Only the response author can edit it");
-    if (terminalStatuses.includes(context.itemStatus as (typeof terminalStatuses)[number]))
+    if (
+      terminalStatuses.includes(
+        context.itemStatus as (typeof terminalStatuses)[number],
+      )
+    )
       throw new ForbiddenError("Responses of a completed item are immutable");
     const now = new Date().toISOString(),
       nextVersion = input.expectedVersion + 1,
@@ -956,7 +1173,11 @@ export class D1TechnicalContextRepository
           userId,
           context.itemStatus,
           context.itemStatus,
-          JSON.stringify({ responseId, fields: ["body"], responseVersion: nextVersion }),
+          JSON.stringify({
+            responseId,
+            fields: ["body"],
+            responseVersion: nextVersion,
+          }),
           now,
           responseId,
           nextVersion,
@@ -990,7 +1211,11 @@ export class D1TechnicalContextRepository
         userId,
         context.projectId,
         correlationId,
-        { workspaceId: context.workspaceId, itemId: context.itemId, responseVersion: nextVersion },
+        {
+          workspaceId: context.workspaceId,
+          itemId: context.itemId,
+          responseVersion: nextVersion,
+        },
         nextVersion,
         now,
       ),
@@ -1013,41 +1238,86 @@ export class D1TechnicalContextRepository
     const item = await this.getItem(itemId, userId);
     if (!item || !item.capabilities.includes("RESPOND_TECHNICAL_ITEM"))
       return null;
-    if (!UUID.test(fileId) || !(await this.projectAttachment(item.projectId, fileId)))
+    if (
+      !UUID.test(fileId) ||
+      !(await this.projectAttachment(item.projectId, fileId))
+    )
       return null;
-    if (terminalStatuses.includes(item.status as (typeof terminalStatuses)[number]))
-      throw new ForbiddenError("The technical item no longer accepts attachments");
+    if (
+      terminalStatuses.includes(
+        item.status as (typeof terminalStatuses)[number],
+      )
+    )
+      throw new ForbiddenError(
+        "The technical item no longer accepts attachments",
+      );
     const existing = await this.db
-      .prepare("SELECT id FROM technical_attachments WHERE technical_item_id=? AND technical_response_id IS NULL AND file_id=?")
+      .prepare(
+        "SELECT id FROM technical_attachments WHERE technical_item_id=? AND technical_response_id IS NULL AND file_id=?",
+      )
       .bind(itemId, fileId)
       .first<{ id: string }>();
     if (existing) {
       const attachment = await this.projectAttachment(item.projectId, fileId);
       return attachment ? { ...attachment, id: existing.id } : null;
     }
-    const id = crypto.randomUUID(), now = new Date().toISOString();
+    const id = crypto.randomUUID(),
+      now = new Date().toISOString();
     const results = await this.db.batch([
-      this.db.prepare(
-        `INSERT OR IGNORE INTO technical_attachments (id,technical_item_id,technical_response_id,file_id,attached_by_user_id,created_at)
+      this.db
+        .prepare(
+          `INSERT OR IGNORE INTO technical_attachments (id,technical_item_id,technical_response_id,file_id,attached_by_user_id,created_at)
          SELECT ?,ti.id,NULL,?, ?,? FROM technical_items ti WHERE ti.id=? AND ti.project_id=? AND ti.archived_at IS NULL AND ti.status NOT IN ('resolved','closed','cancelled')`,
-      ).bind(id,fileId,userId,now,itemId,item.projectId),
-      this.db.prepare(
-        `INSERT INTO technical_item_history (id,technical_item_id,technical_context_id,actor_user_id,action,from_status,to_status,reason,changes_json,occurred_at)
+        )
+        .bind(id, fileId, userId, now, itemId, item.projectId),
+      this.db
+        .prepare(
+          `INSERT INTO technical_item_history (id,technical_item_id,technical_context_id,actor_user_id,action,from_status,to_status,reason,changes_json,occurred_at)
          SELECT ?,technical_item_id,?,?, 'TechnicalAttachmentAdded',?,?,NULL,?,? FROM technical_attachments WHERE id=?`,
-      ).bind(crypto.randomUUID(),item.technicalContextId,userId,item.status,item.status,JSON.stringify({attachmentId:id,fileId}),now,id),
-      this.db.prepare(
-        `INSERT INTO audit_events (id,actor_id,action,resource_type,resource_id,outcome,correlation_id,origin,context_json,occurred_at)
+        )
+        .bind(
+          crypto.randomUUID(),
+          item.technicalContextId,
+          userId,
+          item.status,
+          item.status,
+          JSON.stringify({ attachmentId: id, fileId }),
+          now,
+          id,
+        ),
+      this.db
+        .prepare(
+          `INSERT INTO audit_events (id,actor_id,action,resource_type,resource_id,outcome,correlation_id,origin,context_json,occurred_at)
          SELECT ?,?,'technical_attachment.created','technical_attachment',?,'success',?,'connect-api',?,? FROM technical_attachments WHERE id=?`,
-      ).bind(crypto.randomUUID(),userId,id,correlationId,JSON.stringify({itemId,projectId:item.projectId,workspaceId:item.workspaceId,fileId}),now,id),
+        )
+        .bind(
+          crypto.randomUUID(),
+          userId,
+          id,
+          correlationId,
+          JSON.stringify({
+            itemId,
+            projectId: item.projectId,
+            workspaceId: item.workspaceId,
+            fileId,
+          }),
+          now,
+          id,
+        ),
     ]);
     if (Number(results[0]?.meta.changes ?? 0) !== 1) {
-      const replay = await this.db.prepare("SELECT id FROM technical_attachments WHERE technical_item_id=? AND technical_response_id IS NULL AND file_id=?").bind(itemId,fileId).first<{id:string}>();
+      const replay = await this.db
+        .prepare(
+          "SELECT id FROM technical_attachments WHERE technical_item_id=? AND technical_response_id IS NULL AND file_id=?",
+        )
+        .bind(itemId, fileId)
+        .first<{ id: string }>();
       if (!replay) return null;
-      const attachment = await this.projectAttachment(item.projectId,fileId);
-      return attachment ? {...attachment,id:replay.id} : null;
+      const attachment = await this.projectAttachment(item.projectId, fileId);
+      return attachment ? { ...attachment, id: replay.id } : null;
     }
-    const attachment = await this.projectAttachment(item.projectId,fileId);
-    return attachment ? {...attachment,id} : null;
+    const attachment = await this.projectAttachment(item.projectId, fileId);
+    return attachment ? { ...attachment, id } : null;
   }
   private metadata(value: string): Record<string, unknown> {
     try {
@@ -1204,9 +1474,10 @@ export class D1TechnicalContextRepository
     responseVersion?: number,
     editedAt?: string,
   ) {
-    const condition = responseVersion === undefined
-      ? "id=?"
-      : "id=? AND version=? AND edited_at=?";
+    const condition =
+      responseVersion === undefined
+        ? "id=?"
+        : "id=? AND version=? AND edited_at=?";
     const bindings: unknown[] = [
       eventId,
       type,

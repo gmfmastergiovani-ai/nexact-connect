@@ -40,7 +40,10 @@ function due(value: unknown) {
   return new Date(value).toISOString();
 }
 export class TechnicalContextService {
-  constructor(private readonly repository: TechnicalContextRepository,private readonly events?:EventPublisherPort) {}
+  constructor(
+    private readonly repository: TechnicalContextRepository,
+    private readonly events?: EventPublisherPort,
+  ) {}
   capabilities(projectId: string, userId: string) {
     return this.repository.capabilities(projectId, userId);
   }
@@ -114,21 +117,140 @@ export class TechnicalContextService {
       throw new ValidationError("Invalid technical item filters");
     return this.repository.listItems(contextId, userId, query);
   }
-  async createResponse(itemId:string,userId:string,raw:Record<string,unknown>,correlationId:string,idempotencyKey?:string|null){
-    keys(raw,["body","mentionUserIds","attachmentFileIds","expectedItemVersion"]);
-    const mentionUserIds=Array.isArray(raw.mentionUserIds)?raw.mentionUserIds:[],attachmentFileIds=Array.isArray(raw.attachmentFileIds)?raw.attachmentFileIds:[];
-    if(mentionUserIds.some(x=>typeof x!=="string")||attachmentFileIds.some(x=>typeof x!=="string")||mentionUserIds.length>20||attachmentFileIds.length>10)throw new ValidationError("Invalid technical response references");
-    const key=idempotencyKey?.trim()||undefined;if(key&&!/^[A-Za-z0-9._:-]{8,120}$/.test(key))throw new ValidationError("Invalid idempotency key");
-    const result=await this.repository.createResponse(itemId,userId,{body:clean(raw.body,"body",2,8000),mentionUserIds:[...new Set(mentionUserIds as string[])],attachmentFileIds:[...new Set(attachmentFileIds as string[])],idempotencyKey:key,expectedItemVersion:Number.isInteger(raw.expectedItemVersion)?Number(raw.expectedItemVersion):undefined},correlationId);
-    if(!result)throw new NotFoundError("Technical item");
-    const item=await this.repository.getItem(itemId,userId);if(!item)throw new NotFoundError("Technical item");
-    const responseTarget=item.createdBy!==userId?item.createdBy:item.assigneeId&&item.assigneeId!==userId?item.assigneeId:null;
-    if(responseTarget)await this.events?.publish(event({id:`TechnicalResponseCreated:${result.id}:1`,type:"TechnicalResponseCreated",aggregateId:result.id,actorUserId:userId,targetUserId:responseTarget,correlationId,contextType:"project",contextId:item.projectId,metadata:{itemId,number:item.number}}));
-    for(const mention of result.mentions)if(mention.userId!==userId&&mention.userId!==responseTarget)await this.events?.publish(event({id:`TechnicalMentioned:${result.id}:${mention.userId}`,type:"TechnicalMentioned",aggregateId:result.id,actorUserId:userId,targetUserId:mention.userId,correlationId,contextType:"project",contextId:item.projectId,metadata:{itemId,number:item.number}}));
+  async createResponse(
+    itemId: string,
+    userId: string,
+    raw: Record<string, unknown>,
+    correlationId: string,
+    idempotencyKey?: string | null,
+  ) {
+    keys(raw, [
+      "body",
+      "mentionUserIds",
+      "attachmentFileIds",
+      "presentedFileVersionId",
+      "expectedItemVersion",
+    ]);
+    const mentionUserIds = Array.isArray(raw.mentionUserIds)
+        ? raw.mentionUserIds
+        : [],
+      attachmentFileIds = Array.isArray(raw.attachmentFileIds)
+        ? raw.attachmentFileIds
+        : [];
+    if (
+      mentionUserIds.some((x) => typeof x !== "string") ||
+      attachmentFileIds.some((x) => typeof x !== "string") ||
+      mentionUserIds.length > 20 ||
+      attachmentFileIds.length > 10
+    )
+      throw new ValidationError("Invalid technical response references");
+    const key = idempotencyKey?.trim() || undefined;
+    if (key && !/^[A-Za-z0-9._:-]{8,120}$/.test(key))
+      throw new ValidationError("Invalid idempotency key");
+    if (
+      raw.presentedFileVersionId !== undefined &&
+      raw.presentedFileVersionId !== null &&
+      typeof raw.presentedFileVersionId !== "string"
+    )
+      throw new ValidationError("Invalid presentedFileVersionId");
+    const result = await this.repository.createResponse(
+      itemId,
+      userId,
+      {
+        body: clean(raw.body, "body", 2, 8000),
+        mentionUserIds: [...new Set(mentionUserIds as string[])],
+        attachmentFileIds: [...new Set(attachmentFileIds as string[])],
+        presentedFileVersionId:
+          typeof raw.presentedFileVersionId === "string" &&
+          raw.presentedFileVersionId
+            ? raw.presentedFileVersionId
+            : null,
+        idempotencyKey: key,
+        expectedItemVersion: Number.isInteger(raw.expectedItemVersion)
+          ? Number(raw.expectedItemVersion)
+          : undefined,
+      },
+      correlationId,
+    );
+    if (!result) throw new NotFoundError("Technical item");
+    const item = await this.repository.getItem(itemId, userId);
+    if (!item) throw new NotFoundError("Technical item");
+    const responseTarget =
+      item.createdBy !== userId
+        ? item.createdBy
+        : item.assigneeId && item.assigneeId !== userId
+          ? item.assigneeId
+          : null;
+    if (responseTarget)
+      await this.events?.publish(
+        event({
+          id: `TechnicalResponseCreated:${result.id}:1`,
+          type: "TechnicalResponseCreated",
+          aggregateId: result.id,
+          actorUserId: userId,
+          targetUserId: responseTarget,
+          correlationId,
+          contextType: "project",
+          contextId: item.projectId,
+          metadata: { itemId, number: item.number },
+        }),
+      );
+    for (const mention of result.mentions)
+      if (mention.userId !== userId && mention.userId !== responseTarget)
+        await this.events?.publish(
+          event({
+            id: `TechnicalMentioned:${result.id}:${mention.userId}`,
+            type: "TechnicalMentioned",
+            aggregateId: result.id,
+            actorUserId: userId,
+            targetUserId: mention.userId,
+            correlationId,
+            contextType: "project",
+            contextId: item.projectId,
+            metadata: { itemId, number: item.number },
+          }),
+        );
     return result;
   }
-  async updateResponse(responseId:string,userId:string,raw:Record<string,unknown>,correlationId:string){keys(raw,["body","expectedVersion"]);if(!Number.isInteger(raw.expectedVersion))throw new ValidationError("Invalid expectedVersion");const result=await this.repository.updateResponse(responseId,userId,{body:clean(raw.body,"body",2,8000),expectedVersion:Number(raw.expectedVersion)},correlationId);if(!result)throw new NotFoundError("Technical response");return result;}
-  async addItemAttachment(itemId:string,userId:string,raw:Record<string,unknown>,correlationId:string){keys(raw,["fileId"]);if(typeof raw.fileId!=="string")throw new ValidationError("Invalid fileId");const result=await this.repository.addItemAttachment(itemId,userId,raw.fileId,correlationId);if(!result)throw new NotFoundError("Technical item or Project file");return result;}
+  async updateResponse(
+    responseId: string,
+    userId: string,
+    raw: Record<string, unknown>,
+    correlationId: string,
+  ) {
+    keys(raw, ["body", "expectedVersion"]);
+    if (!Number.isInteger(raw.expectedVersion))
+      throw new ValidationError("Invalid expectedVersion");
+    const result = await this.repository.updateResponse(
+      responseId,
+      userId,
+      {
+        body: clean(raw.body, "body", 2, 8000),
+        expectedVersion: Number(raw.expectedVersion),
+      },
+      correlationId,
+    );
+    if (!result) throw new NotFoundError("Technical response");
+    return result;
+  }
+  async addItemAttachment(
+    itemId: string,
+    userId: string,
+    raw: Record<string, unknown>,
+    correlationId: string,
+  ) {
+    keys(raw, ["fileId"]);
+    if (typeof raw.fileId !== "string")
+      throw new ValidationError("Invalid fileId");
+    const result = await this.repository.addItemAttachment(
+      itemId,
+      userId,
+      raw.fileId,
+      correlationId,
+    );
+    if (!result) throw new NotFoundError("Technical item or Project file");
+    return result;
+  }
   async createItem(
     contextId: string,
     userId: string,
@@ -179,7 +301,20 @@ export class TechnicalContextService {
       correlationId,
     );
     if (!result) throw new NotFoundError("Technical context");
-    if(input.assigneeId)await this.events?.publish(event({id:`TechnicalItemAssigned:${result.id}:${result.version}`,type:"TechnicalItemAssigned",aggregateId:result.id,actorUserId:userId,targetUserId:input.assigneeId,correlationId,contextType:"project",contextId:result.projectId,metadata:{number:result.number}}));
+    if (input.assigneeId)
+      await this.events?.publish(
+        event({
+          id: `TechnicalItemAssigned:${result.id}:${result.version}`,
+          type: "TechnicalItemAssigned",
+          aggregateId: result.id,
+          actorUserId: userId,
+          targetUserId: input.assigneeId,
+          correlationId,
+          contextType: "project",
+          contextId: result.projectId,
+          metadata: { number: result.number },
+        }),
+      );
     return result;
   }
   async getItem(id: string, userId: string) {
@@ -238,7 +373,20 @@ export class TechnicalContextService {
       correlationId,
     );
     if (!result) throw new NotFoundError("Technical item");
-    if(input.assigneeId)await this.events?.publish(event({id:`TechnicalItemAssigned:${result.id}:${result.version}`,type:"TechnicalItemAssigned",aggregateId:result.id,actorUserId:userId,targetUserId:input.assigneeId,correlationId,contextType:"project",contextId:result.projectId,metadata:{number:result.number}}));
+    if (input.assigneeId)
+      await this.events?.publish(
+        event({
+          id: `TechnicalItemAssigned:${result.id}:${result.version}`,
+          type: "TechnicalItemAssigned",
+          aggregateId: result.id,
+          actorUserId: userId,
+          targetUserId: input.assigneeId,
+          correlationId,
+          contextType: "project",
+          contextId: result.projectId,
+          metadata: { number: result.number },
+        }),
+      );
     return result;
   }
   async transitionItem(

@@ -17,3 +17,7 @@ O ator vem da sessão/evento confiável. `workspaceId` e `projectId` são deriva
 Toda consulta exige membership atual do Workspace. Cada Project é reautorizado antes da projeção. Deep links passam pela autorização do recurso de destino. O histórico não concede conhecimento atual após revogação.
 
 Cursor: `<occurredAt>|<eventId>`, ordenação decrescente estável por horário e ID, limite máximo de 50. Filtros: categoria, período, ator e tipo de recurso. Mensagens repetidas são agregadas na visualização; o evento original permanece preservado.
+
+## Integração NEX-CON-34
+
+Eventos técnicos de alto valor — pendência criada/resolvida, Review solicitada/concluída, changes requested, nova rodada, Decision emitida e reabertura — permanecem projeções do event store existente. Activity é resumo operacional; Technical History é processo detalhado; Audit Log é governança. Contagens da Central Técnica não são gravadas como Activity nem usadas como produtividade.

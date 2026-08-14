@@ -24,14 +24,28 @@ export class D1NotificationRepository implements NotificationRepositoryPort {
     if(event.targetUserId&&event.targetUserId!==event.actorUserId) ids.add(event.targetUserId);
     if(event.type==="GroupCreated") return [];
     if(["GroupInviteCreated","GroupRoleChanged","GroupMemberRemoved"].includes(event.type)) return [...ids];
-    if(["TechnicalResponseCreated","TechnicalMentioned"].includes(event.type)) return [...ids];
+    const technicalTargetOnly=new Set([
+      "TechnicalItemAssigned",
+      "TechnicalResponseCreated",
+      "TechnicalMentioned",
+      "ReviewRequested",
+      "ReviewChangesRequested",
+      "ReviewResponded",
+      "ReviewCompleted",
+    ]).has(event.type);
     let query="";
     if(event.type==="MessageCreated"||event.contextType==="conversation") query="SELECT user_id AS userId FROM conversation_participants WHERE conversation_id=? AND archived_at IS NULL";
     if(event.contextType==="group") query="SELECT user_id AS userId FROM group_memberships WHERE group_id=? AND status='active'";
-    if(event.contextType==="project") query=`SELECT pm.user_id AS userId FROM project_memberships pm WHERE pm.project_id=? AND pm.status='active'
-      UNION SELECT tm.user_id FROM project_team_participations pt JOIN workspace_team_memberships tm ON tm.team_id=pt.team_id AND tm.status='active' WHERE pt.project_id=? AND pt.status='active'
+    if(event.contextType==="project") query=`SELECT pm.user_id AS userId FROM project_memberships pm WHERE pm.project_id=? AND pm.status='active' AND (pm.expires_at IS NULL OR pm.expires_at>CURRENT_TIMESTAMP)
+      UNION SELECT tm.user_id FROM project_team_participations pt JOIN workspace_team_memberships tm ON tm.team_id=pt.team_id AND tm.status='active' JOIN workspace_teams wt ON wt.id=pt.team_id AND wt.status='active' WHERE pt.project_id=? AND pt.status='active'
       UNION SELECT wm.user_id FROM projects p JOIN workspace_memberships wm ON wm.workspace_id=p.workspace_id AND wm.status='active' WHERE p.id=? AND (p.visibility IN ('workspace','organization','public') OR wm.role IN ('owner','administrator'))`;
-    if(query){ const values=event.contextType==="project"?[event.contextId,event.contextId,event.contextId]:[event.contextId]; const rows=await this.db.prepare(query).bind(...values).all<{userId:string}>(); for(const row of rows.results) if(row.userId!==event.actorUserId) ids.add(row.userId); }
+    if(query){
+      const values=event.contextType==="project"?[event.contextId,event.contextId,event.contextId]:[event.contextId];
+      const rows=await this.db.prepare(query).bind(...values).all<{userId:string}>();
+      const authorized=new Set(rows.results.map(row=>row.userId));
+      if(technicalTargetOnly) return [...ids].filter(userId=>authorized.has(userId));
+      for(const userId of authorized) if(userId!==event.actorUserId) ids.add(userId);
+    }
     return [...ids];
   }
   async preferences(userId:string){ const row=await this.db.prepare(`SELECT messages,groups,mentions,files,invitations,administrative,in_app AS inApp,push,email,desktop,mobile FROM notification_preferences WHERE user_id=?`).bind(userId).first<Record<string,unknown>>(); return prefRow(row); }

@@ -9,7 +9,10 @@ export type SearchType =
   | "channels"
   | "discussions"
   | "community_content"
-  | "technical_items";
+  | "technical_contexts"
+  | "technical_items"
+  | "technical_reviews"
+  | "technical_decisions";
 export interface SearchResult {
   type: SearchType;
   id: string;

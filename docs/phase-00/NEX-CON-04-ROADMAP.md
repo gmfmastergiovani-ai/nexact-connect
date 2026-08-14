@@ -1,8 +1,8 @@
 # NEX-CON-04 — Roadmap Oficial
 
 Status: aprovado como plano executivo inicial  
-Versão: 1.1.0
-Data-base: 2026-08-12
+Versão: 1.5.0
+Data-base: 2026-08-14
 Unidade de planejamento: fases por resultado; datas dependem de capacidade e discovery
 
 ## 1. Visão geral
@@ -52,11 +52,15 @@ Resultado: gestão governada de arquivos no serviço compartilhado.
 Inclui: upload, download, sincronização, versões, preview, backup/lifecycle e compartilhamento externo.  
 Gate: contrato Cloud estável; scan/quarentena; reconciliação; restore; custo e quotas observáveis.
 
+Estado: **concluída tecnicamente com ressalvas externas — NEX-CON-15 a 19A validados; scanning, KMS, backup/PITR e observabilidade corporativa permanecem gates de beta/produção**.
+
 ### Fase 04 — Comunidades
 
 Resultado: comunidades descobríveis e moderáveis, incluindo CAD Connect.  
 Inclui: criação, categorias, membros, moderação, denúncia e busca inteligente com escopo.  
 Gate: políticas e ferramentas de moderação; proteção contra abuso; piloto controlado e métricas de saúde.
+
+Estado: **concluída tecnicamente com ressalvas externas — NEX-CON-20 a 24A validados e publicados**.
 
 ### Fase 05 — Projetos e Workspaces
 
@@ -64,13 +68,15 @@ Resultado: colaboração estruturada por workspace e projeto.
 Inclui: workspaces completos, projetos, equipes, papéis, permissões, convidados, histórico e administração básica.  
 Gate: matriz RBAC/escopos validada; testes multi-organização; trilha administrativa; jornadas de onboarding aprovadas.
 
-Situação em 2026-08-13: NEX-CON-25 a NEX-CON-29 concluídos localmente. Workspace é a raiz; Project é a unidade de trabalho e contexto agregador. Activity Feed autorizado e Central de Trabalho estão prontos; somente NEX-CON-29A permanece pendente para consolidar a fase.
+Estado: **concluída — NEX-CON-25 a 29A validados e publicados**. Workspace é a raiz; Project é a unidade de trabalho e contexto agregador.
 
 ### Fase 06 — Contexto Técnico
 
 Resultado: decisões e conteúdo ligados a artefatos e fluxos técnicos.  
 Inclui: conversas vinculadas, comentários técnicos, revisões, aprovações e histórico técnico.  
 Gate: estados e evidências inequívocos; versionamento; retenção e assinatura/aceite conforme necessidade descoberta.
+
+Estado em 2026-08-14: **concluída tecnicamente com ressalvas externas — NEX-CON-30 a 34A validados; NEX-CON-32 a 34A aguardam publicação autorizada**. Não há P0/P1 interna conhecida.
 
 ### Fase 07 — Integração com NexactCAD
 
@@ -262,6 +268,10 @@ Riscos de cronograma dominantes: dependência de ID/Cloud/CAD; escopo; autoriza�
 
 Métricas evitam ranking individual e não coletam conteúdo desnecessário. Baselines e metas serão definidas com dados reais.
 
+### Metodologia oficial de progresso
+
+As doze fases 00–11 possuem peso executivo igual. O percentual geral é `soma dos percentuais das fases ÷ 12`. Com as fases 00–06 em 100% e 07–11 em 0%, o progresso geral é `700 ÷ 12 = 58,3%`. Condicionantes externos de beta/produção aparecem como ressalvas e não são ocultados pelo percentual de desenvolvimento.
+
 ## 15. Governança
 
 - **Product Council:** visão, prioridade, resultado e aceite de fase.
@@ -290,3 +300,4 @@ Mudanças relevantes usam proposta → análise de impacto → ADR/RFC → aprov
 - 1.2.0 — Fase 05 concluída localmente no NEX-CON-29A; publicação consolidada permanece condicionada a autorização explícita antes da Fase 06.
 - 1.3.0 — NEX-CON-30 concluído localmente: Core de Contexto Técnico, migration `0030`, API, UI, Search, Activity, Notification e controles multi-tenant; publicação condicionada à autorização explícita.
 - 1.4.0 — NEX-CON-31 concluído localmente: comentários, pendências, solicitações, respostas idempotentes, menções, anexos Cloud, lifecycle e hardening concorrente; NEX-CON-32 não iniciado.
+- 1.5.0 — Fase 06 encerrada tecnicamente no NEX-CON-34A: Reviews/Cycles, Decisions, Central Técnica, Search, revalidação de acesso, performance, QA e relatório final concluídos; progresso geral 58,3%; Fase 07 não iniciada.

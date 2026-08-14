@@ -63,3 +63,6 @@ O ranqueamento privilegia correspondência exata, prefixo e correspondência par
 ## Evolução
 
 Esta baseline consulta D1 diretamente. Índice dedicado, stemming, tolerância a erro, telemetria detalhada, cache e busca semântica permanecem no backlog e deverão preservar o mesmo contrato de provider e as mesmas garantias de autorização.
+# Integração NEX-CON-34
+
+O Search Service existente passa a expor providers distintos para `technical_contexts`, `technical_items`, `technical_reviews` e `technical_decisions`. Número, título, descrição, status, responsável, reviewer, decisor, recurso, versão e resultado são pesquisáveis somente após autorização por Project. Escopos global, Workspace e Project continuam aplicados pelo filtro contextual; não existe Technical Search paralelo.

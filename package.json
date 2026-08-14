@@ -26,8 +26,13 @@
     "check:phase05": "node scripts/check-phase-05-hardening.mjs",
     "check:technical": "node --experimental-sqlite --experimental-strip-types scripts/check-technical-context.mjs",
     "check:technical-responses": "node --experimental-sqlite scripts/check-technical-responses.mjs",
+    "check:technical-reviews": "node --experimental-sqlite --experimental-strip-types scripts/check-technical-reviews.mjs",
+    "check:technical-decisions": "node --experimental-sqlite --experimental-strip-types scripts/check-technical-decisions.mjs",
+    "check:technical-center": "node --experimental-sqlite --experimental-transform-types scripts/check-technical-center.mjs",
+    "check:phase06": "node --experimental-sqlite --experimental-transform-types scripts/check-phase-06-hardening.mjs",
+    "check:phase06:performance": "node --experimental-sqlite scripts/check-phase-06-performance.mjs",
     "test:api": "node scripts/qa-api.mjs",
-    "check": "npm run lint && npm run typecheck && npm run check:architecture && npm run check:docs && npm run check:security && npm run check:cloud && npm run check:communities && npm run check:workspaces && npm run check:projects && npm run check:access && npm run check:integration && npm run check:activity && npm run check:phase05 && npm run check:technical && npm run check:technical-responses && npm test && npm run check:performance",
+    "check": "npm run lint && npm run typecheck && npm run check:architecture && npm run check:docs && npm run check:security && npm run check:cloud && npm run check:communities && npm run check:workspaces && npm run check:projects && npm run check:access && npm run check:integration && npm run check:activity && npm run check:phase05 && npm run check:technical && npm run check:technical-responses && npm run check:technical-reviews && npm run check:technical-decisions && npm run check:technical-center && npm run check:phase06 && npm run check:phase06:performance && npm test && npm run check:performance",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {

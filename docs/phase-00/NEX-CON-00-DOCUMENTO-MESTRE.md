@@ -253,3 +253,4 @@ O Connect deverá tornar invisível a fronteira entre conversar, consultar, revi
 
 - 1.0.0 — Documento inicial consolidado na Fase 00.
 - 1.1.0 — Fase 05 consolidada: Workspace reafirmado como raiz; Project como unidade de trabalho; Team, Group, Community, Activity e Audit mantidos distintos; Work Intelligence permanece futuro.
+- 1.2.0 — Fase 06 consolidada: Contexto Técnico, Items, Responses, Reviews/Cycles, Decisions e Central Técnica formam a cadeia profissional rastreável; Approval não é assinatura digital e Work Intelligence permanece futuro.
