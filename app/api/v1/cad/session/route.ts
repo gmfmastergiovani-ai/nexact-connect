@@ -25,5 +25,5 @@ export const POST = withApiHandler(async(request)=>{
   }
 });
 
-export const GET=withApiHandler(async(request)=>{const {session}=await requireCadSession(request);return ok({session:session.cad},request);});
-export const DELETE=withApiHandler(async(request)=>{const {identity,repository,token,session}=await requireCadSession(request);await repository.revokeSession(session.authSessionId,session.userId,correlation(request));await identity.sessions.revoke(token,"cad_logout",correlation(request));return ok({revoked:true},request);});
+export const GET=withApiHandler(async(request)=>{const {db,session}=await requireCadSession(request);await enforceRateLimit(db,"cad.session.read",`${session.userId}:${session.cad.applicationInstanceId}`,60,60);return ok({session:session.cad},request);});
+export const DELETE=withApiHandler(async(request)=>{const {db,identity,repository,token,session}=await requireCadSession(request);await enforceRateLimit(db,"cad.session.logout",`${session.userId}:${session.cad.applicationInstanceId}`,10,60);await repository.revokeSession(session.authSessionId,session.userId,correlation(request));await identity.sessions.revoke(token,"cad_logout",correlation(request));return ok({revoked:true},request);});

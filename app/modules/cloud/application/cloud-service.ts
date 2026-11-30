@@ -94,7 +94,7 @@ export class CloudService {
     return { space, breadcrumb, folders, files, page: { folderCursor: foldersPage.nextCursor, fileCursor: filesPage.nextCursor, limit } };
   }
 
-  async upload(userId: string, file: File, folderId: string | null, correlationId: string, idempotencyKey?: string | null) {
+  async upload(userId: string, file: File, folderId: string | null, correlationId: string, idempotencyKey?: string | null, trusted?: { origin?:CloudVersionOrigin; metadata?:CloudMetadata }) {
     const upload = await validateCloudFile(file);
     const context = folderId ? await this.authorize(userId, "folder", folderId, "UPLOAD") : null;
     const space = context ? await this.space(context.cloudSpaceId) : await this.usage(userId);
@@ -110,7 +110,7 @@ export class CloudService {
     let object: Awaited<ReturnType<CloudService["store"]>> | null = null;
     try {
       object = await this.storeInSpace(space, userId, upload, correlationId);
-      const created = await this.repository.createLogicalFile(space.id, userId, object, upload, folderId, correlationId);
+      const created = await this.repository.createLogicalFile(space.id, userId, object, upload, folderId, correlationId, trusted);
       if (idempotencyKey) await this.repository.completeUpload(space.id, userId, clientId, idempotencyKey, created.id, correlationId);
       return created;
     } catch (error) {

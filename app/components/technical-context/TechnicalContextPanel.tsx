@@ -18,6 +18,7 @@ import {
 import { api } from "@/app/lib/client-api";
 import { Button } from "@/app/components/ui/Button";
 import { TechnicalReviewsPanel } from "./TechnicalReviewsPanel";
+import { OpenInNexactCadButton } from "@/app/components/cad/OpenInNexactCadButton";
 
 type Cap =
   | "VIEW_TECHNICAL_CONTEXT"
@@ -70,6 +71,7 @@ type Item = {
   dueAt: string | null;
   overdue: boolean;
   resourceLabel: string;
+  resourceType: string;
   resourceVersion: number | null;
   version: number;
   capabilities: Cap[];
@@ -908,6 +910,7 @@ export function TechnicalContextPanel({ projectId }: { projectId: string }) {
               </div>
             ) : null}
             <footer>
+              {["file","file_version"].includes(detail.resourceType)?<OpenInNexactCadButton intent={{action:"open-technical-item",projectId,technicalItemId:detail.id}}/>:null}
               {detail.capabilities.includes("EDIT_TECHNICAL_ITEM") &&
               !editingItem &&
               !terminal.has(detail.status) ? (

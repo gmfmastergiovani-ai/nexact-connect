@@ -7,8 +7,9 @@ export const CAD_CAPABILITY_CATALOG = [
   "technicalContext",
   "reviews",
   "activity",
+  "deepLinks",
 ] as const;
-export const CAD_IMPLEMENTED_CAPABILITIES = ["projectContext"] as const;
+export const CAD_IMPLEMENTED_CAPABILITIES = ["projectContext","cloudSync","technicalContext","activity","deepLinks"] as const;
 
 export type CadCapability = (typeof CAD_CAPABILITY_CATALOG)[number];
 export type CadCapabilityMap = Readonly<Record<CadCapability, boolean>>;
@@ -19,7 +20,7 @@ export function cadClientVersionCompatible(version:string):boolean {
 }
 
 export function cadCapabilityMap():CadCapabilityMap {
-  const capabilities:Record<CadCapability,boolean>={projectContext:false,cloudSync:false,technicalContext:false,reviews:false,activity:false};
+  const capabilities:Record<CadCapability,boolean>={projectContext:false,cloudSync:false,technicalContext:false,reviews:false,activity:false,deepLinks:false};
   for(const capability of CAD_IMPLEMENTED_CAPABILITIES)capabilities[capability]=true;
   return capabilities;
 }
@@ -27,6 +28,7 @@ export function cadCapabilityMap():CadCapabilityMap {
 export function negotiateCadCapabilities(requested:readonly string[]):readonly CadCapability[] {
   return CAD_IMPLEMENTED_CAPABILITIES.filter(capability=>requested.includes(capability));
 }
+export const cadProjectAllowsRemoteWrites=(status:string,canEdit:boolean)=>status!=="archived"&&canEdit;
 export type CadClientConnectionState =
   | "DISCONNECTED"
   | "CONNECTING"

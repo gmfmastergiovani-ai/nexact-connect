@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { AlertTriangle, BadgeCheck, RotateCcw } from "lucide-react";
 import { Button } from "@/app/components/ui/Button";
 import { api } from "@/app/lib/client-api";
+import { OpenInNexactCadButton } from "@/app/components/cad/OpenInNexactCadButton";
 
 type Decision = {
   id: string;
@@ -39,10 +40,12 @@ const labels = {
 
 export function TechnicalDecisionsPanel({
   review,
+  projectId,
   currentUserId,
   onChanged,
 }: {
   review: ReviewDecisionContext;
+  projectId: string;
   currentUserId: string;
   onChanged: () => Promise<void>;
 }) {
@@ -178,6 +181,7 @@ export function TechnicalDecisionsPanel({
             {decision.rationale ? (
               <blockquote>{decision.rationale}</blockquote>
             ) : null}
+            {decision.versionNumber?<OpenInNexactCadButton intent={{action:"open-decision",projectId,decisionId:decision.id}} label={`Abrir V${decision.versionNumber} no NexactCAD`}/>:null}
           </article>
         ))}
         {!decisions.length ? (

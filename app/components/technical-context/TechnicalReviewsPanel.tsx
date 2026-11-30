@@ -10,6 +10,7 @@ import {
 import { api } from "@/app/lib/client-api";
 import { TechnicalDecisionsPanel } from "./TechnicalDecisionsPanel";
 import { Button } from "@/app/components/ui/Button";
+import { OpenInNexactCadButton } from "@/app/components/cad/OpenInNexactCadButton";
 
 type Participant = { id: string; displayName: string };
 type FileChoice = {
@@ -622,9 +623,11 @@ export function TechnicalReviewsPanel({
             </section>
             <TechnicalDecisionsPanel
               review={detail}
+              projectId={projectId}
               currentUserId={currentUserId}
               onChanged={() => refresh(detail.id)}
             />
+            {detail.originalVersionNumber?<OpenInNexactCadButton intent={{action:"open-review",projectId,reviewId:detail.id}} label={`Abrir V${detail.originalVersionNumber} no NexactCAD`}/>:null}
             <Button
               className="secondary"
               onClick={() => onOpenTechnicalItem(detail.technicalItemId)}

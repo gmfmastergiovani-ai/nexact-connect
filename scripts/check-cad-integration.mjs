@@ -19,11 +19,12 @@ for(const route of ["capabilities","workspaces","projects","project-context","co
 assert.match(service,/CAD_CLIENT_INCOMPATIBLE/);
 assert.match(service,/server-controlled/);
 assert.match(service,/negotiateCadCapabilities/);
-assert.match(domain,/CAD_IMPLEMENTED_CAPABILITIES = \["projectContext"\]/);
+assert.match(domain,/CAD_IMPLEMENTED_CAPABILITIES = \["projectContext","cloudSync","technicalContext","activity","deepLinks"\]/);
 assert.match(domain,/"cloudSync"/);
 assert.match(service,/projects\.findById\(projectId, session\.userId\)/);
 assert.match(service,/projects\.findById\(current\.projectId, session\.userId\)/);
-assert.match(service,/remoteWritesAllowed: project\.status !== "archived" && project\.capabilities\.edit/);
+assert.match(service,/remoteWritesAllowed: cadProjectAllowsRemoteWrites\(project\.status,project\.capabilities\.edit\)/);
+assert.match(domain,/cadProjectAllowsRemoteWrites=.*status!=="archived"&&canEdit/);
 assert.match(sessionRoute,/identity\.service\.login/);
 assert.match(sessionRoute,/nexactcad-instance:\$\{client\.applicationInstanceId\}/);
 assert.doesNotMatch(sessionRoute,/device\.fingerprint|hardware|MAC|CPU|serial/i);

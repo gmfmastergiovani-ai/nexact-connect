@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cadCapabilityMap, cadClientVersionCompatible, negotiateCadCapabilities } from "../app/modules/cad-integration/domain/cad-integration.ts";
+import { cadCapabilityMap, cadClientVersionCompatible, cadProjectAllowsRemoteWrites, negotiateCadCapabilities } from "../app/modules/cad-integration/domain/cad-integration.ts";
 
-test("compatible client receives only capabilities implemented in NEX-CON-35",()=>{
+test("compatible client receives only capabilities implemented through NEX-CON-39",()=>{
   assert.equal(cadClientVersionCompatible("1.4.0"),true);
-  assert.deepEqual(negotiateCadCapabilities(["projectContext","cloudSync","reviews"]),["projectContext"]);
-  assert.deepEqual(cadCapabilityMap(),{projectContext:true,cloudSync:false,technicalContext:false,reviews:false,activity:false});
+  assert.deepEqual(negotiateCadCapabilities(["projectContext","cloudSync","technicalContext","reviews","deepLinks"]),["projectContext","cloudSync","technicalContext","deepLinks"]);
+  assert.deepEqual(cadCapabilityMap(),{projectContext:true,cloudSync:true,technicalContext:true,reviews:false,activity:true,deepLinks:true});
 });
 
 test("old, future-major and malformed clients are incompatible",()=>{
@@ -15,5 +15,11 @@ test("old, future-major and malformed clients are incompatible",()=>{
 });
 
 test("version spoofing cannot enable privileged capabilities",()=>{
-  assert.deepEqual(negotiateCadCapabilities(["cloudSync","technicalContext","reviews","activity","administrator"]),[]);
+  assert.deepEqual(negotiateCadCapabilities(["cloudSync","technicalContext","reviews","activity","deepLinks","administrator"]),["cloudSync","technicalContext","activity","deepLinks"]);
+});
+
+test("archived Project is always remote read-only",()=>{
+  assert.equal(cadProjectAllowsRemoteWrites("active",true),true);
+  assert.equal(cadProjectAllowsRemoteWrites("archived",true),false);
+  assert.equal(cadProjectAllowsRemoteWrites("active",false),false);
 });

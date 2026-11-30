@@ -16,7 +16,7 @@ export interface ActivityItem {
   resourceId: string;
   timestamp: string;
   summary: string;
-  source: "connect-web" | "connect-api" | "nexact-cloud";
+  source: "connect-web" | "connect-api" | "nexact-cloud" | "nexactcad-desktop";
   visibility: "workspace" | "project";
   href: string;
   data: Readonly<Record<string, string | number | boolean | null>>;

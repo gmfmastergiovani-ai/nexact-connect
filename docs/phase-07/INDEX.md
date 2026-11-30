@@ -1,6 +1,17 @@
 # Fase 07 — Integração NexactCAD
 
 - [NEX-CON-35](NEX-CON-35-CAD-INTEGRATION-CORE.md)
+- [NEX-CON-36](NEX-CON-36-PROJETOS-DNX-CLOUD.md)
+- [NEX-CON-37](NEX-CON-37-CONTEXTO-TECNICO-NEXACTCAD.md)
+- [NEX-CON-38](NEX-CON-38-PRESENCA-ATIVIDADE-COLABORACAO-CAD.md)
+- [NEX-CON-39](NEX-CON-39-EXPERIENCIA-INTEGRADA.md)
+- [NEX-CON-39A — Hardening da Fase 07](NEX-CON-39A-HARDENING-FASE-07.md)
+- [Inventário Técnico](PHASE-07-TECHNICAL-INVENTORY.md)
+- [Deep Link Specification](DEEP-LINK-SPECIFICATION.md)
+- [Installer e Protocol Handler](INSTALLER-PROTOCOL-HANDLER.md)
+- [Presence Model](PRESENCE-MODEL.md)
+- [Activity Event Model](ACTIVITY-EVENT-MODEL.md)
+- [Privacidade CAD](PRIVACY-CAD-COLLABORATION.md)
 - [Arquitetura](ARCHITECTURE.md)
 - [API](CAD-INTEGRATION-API.md)
 - [Autenticação](AUTHENTICATION.md)
@@ -9,3 +20,4 @@
 - [Threat Model](../security/THREAT-MODEL-FASE-07.md)
 - [Roadmap](ROADMAP.md)
 - [Painel Executivo](PAINEL-EXECUTIVO.md)
+- [Relatório Final](../reports/NEX-CON-39A-RELATORIO-FINAL-HARDENING-FASE-07.md)

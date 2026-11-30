@@ -2708,3 +2708,45 @@ export const cadProjectContexts = sqliteTable("cad_project_contexts", {
   index("idx_cad_project_context_user_project").on(table.userId, table.projectId),
   foreignKey({ columns: [table.authSessionId, table.userId], foreignColumns: [cadIntegrationSessions.authSessionId, cadIntegrationSessions.userId] }),
 ]);
+
+export const cadPresenceSessions = sqliteTable("cad_presence_sessions", {
+  id: text("id").primaryKey(),
+  cadSessionId: text("cad_session_id").notNull().references(() => cadIntegrationSessions.id, { onDelete: "cascade" }),
+  authSessionId: text("auth_session_id").notNull().unique().references(() => authSessions.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull().references(() => userProfiles.id, { onDelete: "cascade" }),
+  applicationInstanceId: text("application_instance_id").notNull().references(() => cadApplicationInstances.id, { onDelete: "cascade" }),
+  applicationId: text("application_id").notNull(),
+  applicationVersion: text("application_version").notNull(),
+  workspaceId: text("workspace_id").notNull().references(() => workspaceContexts.id, { onDelete: "cascade" }),
+  projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  fileId: text("file_id").references(() => logicalFiles.id, { onDelete: "set null" }),
+  status: text("status").notNull().default("ACTIVE_IN_PROJECT"),
+  connectedAt: text("connected_at").notNull(),
+  lastSeenAt: text("last_seen_at").notNull(),
+  expiresAt: text("expires_at").notNull(),
+  endedAt: text("ended_at"),
+}, (table) => [
+  index("idx_cad_presence_project_expiry").on(table.projectId, table.status, table.expiresAt),
+  index("idx_cad_presence_file_expiry").on(table.fileId, table.status, table.expiresAt),
+  index("idx_cad_presence_user_project").on(table.userId, table.projectId, table.lastSeenAt),
+]);
+
+export const cadActivityEventReceipts = sqliteTable("cad_activity_event_receipts", {
+  id: text("id").primaryKey(),
+  cadSessionId: text("cad_session_id").notNull().references(() => cadIntegrationSessions.id, { onDelete: "cascade" }),
+  actorUserId: text("actor_user_id").notNull().references(() => userProfiles.id, { onDelete: "cascade" }),
+  workspaceId: text("workspace_id").notNull().references(() => workspaceContexts.id, { onDelete: "cascade" }),
+  projectId: text("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  fileId: text("file_id").references(() => logicalFiles.id, { onDelete: "set null" }),
+  eventType: text("event_type").notNull(),
+  classification: text("classification").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  requestFingerprint: text("request_fingerprint").notNull(),
+  metadataJson: text("metadata_json").notNull().default("{}"),
+  clientOccurredAt: text("client_occurred_at"),
+  serverReceivedAt: text("server_received_at").notNull(),
+}, (table) => [
+  uniqueIndex("uq_cad_activity_event_idempotency").on(table.cadSessionId, table.idempotencyKey),
+  index("idx_cad_activity_project_received").on(table.projectId, table.serverReceivedAt),
+  index("idx_cad_activity_actor_received").on(table.actorUserId, table.serverReceivedAt),
+]);

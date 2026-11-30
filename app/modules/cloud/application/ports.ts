@@ -23,7 +23,7 @@ export interface CloudRepository {
   updateFolder(spaceId:string,userId:string,folderId:string,input:{name?:string;description?:string|null;parentFolderId?:string|null;metadata?:CloudMetadata;expectedVersion?:number;action?:"trash"|"restore"},correlationId:string):Promise<CloudFolder>;
   listFiles(spaceId:string,input:CatalogQuery):Promise<CatalogPage<CloudFile>>;
   findFile(spaceId:string,fileId:string):Promise<CloudFile|null>;
-  createLogicalFile(spaceId:string,userId:string,object:CloudObject,upload:CloudUpload&{originalName:string;displayName:string},folderId:string|null,correlationId:string):Promise<CloudFile>;
+  createLogicalFile(spaceId:string,userId:string,object:CloudObject,upload:CloudUpload&{originalName:string;displayName:string},folderId:string|null,correlationId:string,options?:{origin?:CloudVersionOrigin;metadata?:CloudMetadata}):Promise<CloudFile>;
   updateLogicalFile(spaceId:string,userId:string,fileId:string,input:{name?:string;folderId?:string|null;metadata?:CloudMetadata;expectedVersion?:number;action?:"trash"|"restore"},correlationId:string):Promise<CloudFile>;
   copyLogicalFile(spaceId:string,userId:string,fileId:string,targetFolderId:string|null,name:string|undefined,correlationId:string):Promise<CloudFile>;
   listVersions(spaceId:string,fileId:string,limit:number,cursor?:string|null):Promise<VersionPage>;

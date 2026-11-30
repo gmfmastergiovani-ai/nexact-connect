@@ -1,0 +1,6 @@
+import { ok,withApiHandler } from "@/app/core/http/api-handler";
+import { ValidationError } from "@/app/core/http/errors";
+import { enforceRateLimit } from "@/app/core/security/rate-limit";
+import { requireCadSession } from "@/app/modules/cad-integration/api/require-cad-session";
+const bindingId=(request:Request)=>new URL(request.url).pathname.split("/").at(-2)!;
+export const POST=withApiHandler(async request=>{const {db,cloudService,session}=await requireCadSession(request);await enforceRateLimit(db,"cad.cloud.publish",session.userId,20,60);const form=await request.formData(),keys=[...form.keys()];if(keys.some(key=>!["file","baseRevisionId","expectedRevision","comment","confirmRemoteOverride"].includes(key)))throw new ValidationError("CAD publication contains unsupported fields");const file=form.get("file");if(!(file instanceof File))throw new ValidationError("file is required");return ok(await cloudService.publish(session,bindingId(request),{file,baseRevisionId:String(form.get("baseRevisionId")??""),expectedRevision:String(form.get("expectedRevision")??""),comment:form.get("comment")===null?null:String(form.get("comment")),confirmRemoteOverride:form.get("confirmRemoteOverride")==="true",idempotencyKey:request.headers.get("idempotency-key")??""},request.headers.get("x-correlation-id")!),request,{status:201});});

@@ -1,0 +1,1 @@
+export function hasNativeDnxSignature(bytes:Uint8Array):boolean {try{const value=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes)) as {manifest?:Record<string,unknown>};return value.manifest?.formatId==="DNX"&&value.manifest.applicationId==="NEXACTCAD"&&value.manifest.engineId==="NGE"&&typeof value.manifest.formatVersion==="string";}catch{return false;}}

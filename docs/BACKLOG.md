@@ -1,6 +1,6 @@
 # Backlog Oficial — NEXACT Connect
 
-Versão: 5.0.0 · Data-base: 2026-08-14
+Versão: 5.5.0 · Data-base: 2026-08-14
 Estados: `Proposto`, `Refinar`, `Pronto`, `Em andamento`, `Bloqueado`, `Concluído`, `Arquivado`.  
 Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída` documentalmente.
 
@@ -34,6 +34,11 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | DOC-007 | P2   |   01 | Refinar   | Criar templates RFC, ADR, threat model, runbook e release       |
 | DOC-008 | P1   |   07 | Bloqueado | EXTERNA — obter continuação do Prompt Mestre da Fase 07 após o item 96; NEX-CON-35 permanece integral e não bloqueado |
 | DOC-009 | P2   |   07 | Bloqueado | EXTERNA — obter continuação do prompt NEX-CON-35 após o início da seção 97 `RELAT`; requisitos técnicos 1–96 foram reconciliados |
+| DOC-010 | P1   |   07 | Bloqueado | EXTERNA — obter continuação do prompt NEX-CON-36 após `## 113. TESTE PROJECT ARCHIVED` / `Arqu`; requisitos legíveis 1–112 foram implementados e o item 113 não foi inferido |
+| DOC-011 | P1   |   07 | Bloqueado | EXTERNA — obter continuação do prompt NEX-CON-37 após `## 108. TESTE — PERFORMANCE`; requisitos legíveis 1–107 foram implementados e o item 108 não foi inferido |
+| DOC-012 | P1   |   07 | Bloqueado | EXTERNA — obter continuação do prompt NEX-CON-38 após `event spoofing;` no item 114; requisitos legíveis 1–113 foram implementados e a cauda não foi inferida |
+| DOC-013 | P1   |   07 | Bloqueado | EXTERNA — obter continuação do prompt NEX-CON-39 após `- edição simultânea` no item 116; requisitos legíveis 1–115 foram implementados e a cauda não foi inferida |
+| DOC-014 | P1   |   07 | Bloqueado | EXTERNA — obter continuação do prompt NEX-CON-39A após `Testar arquivo DNX representativo de tamanho elevado dentro dos` no item 120; requisitos legíveis 1–119 foram auditados e a cauda não foi inferida |
 
 ## Fundação e infraestrutura
 
@@ -163,11 +168,11 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | TEC-003 | P1   |       06 | Concluído localmente | Core de Contexto Técnico, múltiplos contextos opcionais, `TEC-###`, referências tipadas, policy, histórico, Search, Activity e notificação de atribuição                |
 | TEC-004 | P2   |      06+ | Refinar              | Referências múltiplas mantendo uma referência principal histórica e autorização por recurso                                                                             |
 | TEC-005 | P2   | contínua | Refinar              | Política corporativa configurável de retenção/expurgo dos conteúdos técnicos com DPO e legal hold                                                                       |
-| TEC-006 | P2   |       07 | Refinar              | Tipos de referência DNX/desenho/entidade CAD somente após contrato seguro NexactCAD                                                                                     |
+| TEC-006 | P2   |       07 | Em andamento         | Referências DNX/File/File Version entregues no NEX-CON-37; CAD_ENTITY permanece bloqueado até identidade persistente de entidades entre versões                          |
 | TEC-007 | P2   |      06+ | Refinar              | Preferências de notificação granulares por Projeto/Technical Context                                                                                                    |
 | TEC-008 | P2   |      06+ | Refinar              | Métricas e SLOs produtivos agregados para respostas, denies e latência, sem ranking individual                                                                          |
 | TEC-009 | P2   |      06+ | Refinar              | Lembretes de Review próxima do vencimento/vencida quando houver scheduler corporativo, preservando deduplicação e preferências                                          |
-| TEC-010 | P2   |       07 | Refinar              | Extensão DNX/Version/Review após contrato funcional seguro com NexactCAD, sem comparação semântica antecipada                                                           |
+| TEC-010 | P2   |       07 | Concluído localmente | Integração DNX Version → Review → Response → Decision por versão concluída no NEX-CON-37, sem merge/comparação semântica antecipada                                      |
 | TEC-011 | P1   |       06 | Concluído localmente | Central Técnica autorizada, summary queries, filtros/paginação, Search técnico, Project/Work Center, revogação e QA multi-tenant                                         |
 | TEC-012 | P1   |      06A | Bloqueado            | EXTERNA — obter e reconciliar o conteúdo ausente após `## 78. CONTROLE DE` do prompt-fonte NEX-CON-34; ausência documental não representa defeito interno conhecido       |
 | TEC-013 | P1   |      06A | Concluído            | Continuação NEX-CON-34A itens 81–109 recebida e reconciliada no relatório final; dependências, condicionantes, performance, QA e fechamento sincronizados                |
@@ -177,8 +182,12 @@ Nesta baseline, itens futuros permanecem `Refinar`; a Fase 00 está `Concluída`
 | ID      | Pri. | Fase | Estado  | Item / aceite resumido                                        |
 | ------- | ---- | ---: | ------- | ------------------------------------------------------------- |
 | INT-001 | P1   |   07 | Concluído localmente | Sessão NEXACT ID desktop, identidade/instância server-bound, capability negotiation conservadora, discovery e Project Context revalidado no NEX-CON-35 |
-| INT-002 | P1   |   07 | Refinar | DNX, comentários e revisão com compatibilidade/degradação     |
+| INT-002 | P1   |   07 | Concluído localmente | DNX–Project–Cloud, Comments/Issues/Requests, Responses, Reviews e Decisions por versão integrados pelos NEX-CON-36/37; adapter Electron permanece externo |
 | INT-007 | P1   |   07 | Bloqueado | EXTERNA — incorporar adapter/painel do NEX-CON-35 e executar QA Electron no workspace oficial `NextCAD`; nenhuma alteração cross-repo foi presumida |
+| INT-008 | P1   |   07 | Bloqueado | EXTERNA — incorporar ports de arquivo atômico, metadados locais e fila offline do NEX-CON-36 no workspace oficial `NextCAD`, com QA Electron e reconexão real |
+| INT-009 | P1   |   07 | Bloqueado | EXTERNA — incorporar fachada/painel técnico, cache/drafts identity-scoped, deep links e visualizador histórico read-only do NEX-CON-37 no NextCAD; executar QA Electron |
+| INT-010 | P1   |   07 | Bloqueado | EXTERNA — incorporar Presence/heartbeat/event adapter do NEX-CON-38 no NextCAD e executar QA Electron de expiry, switch, offline, revogação e não degradação do núcleo CAD |
+| INT-011 | P1   |   07 | Bloqueado | EXTERNA — incorporar deep-link adapter do NEX-CON-39 no NextCAD; registrar/desregistrar scheme assinado por usuário, single-instance/IPC, cold/warm start e executar QA Electron multi-plataforma |
 | INT-003 | P1   |   09 | Refinar | Modelo scopes, instalação, revogação e webhooks de apps       |
 | INT-004 | P1   |   09 | Refinar | Contrato Partner Hub e responsabilidades comerciais           |
 | INT-005 | P2   |   09 | Refinar | Catálogo/revisão de apps e processo de incidentes de parceiro |
@@ -190,7 +199,7 @@ Os itens abaixo registram uma iniciativa futura e não autorizam implementação
 
 | ID      | Pri. |  Fase | Estado       | Item / aceite resumido                                                                                                                                                                                                                           |
 | ------- | ---- | ----: | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| NWI-001 | P1   | 05/07 | Em andamento | Contrato conceitual e namespaces registrados no NEX-CON-29; versionamento externo, autenticação de aplicações, licenciamento, threat model específico e RIPD seguem pendentes antes da implementação                                             |
+| NWI-001 | P1   | 05/07 | Em andamento | Contrato conceitual e namespaces registrados no NEX-CON-29; NEX-CON-38 adiciona somente sinais Presence/Activity compatíveis, sem Work Session; versionamento externo, licenciamento, threat model específico e RIPD seguem pendentes |
 | NWI-002 | P1   |    07 | Refinar      | Projetar NEXACT Live View sob demanda, restrito à janela autorizada da aplicação; somente leitura por padrão, sem controle remoto implícito, sem transmissão coletiva permanente e sem gravação contínua por padrão                              |
 | NWI-003 | P1   |    07 | Refinar      | Garantir no Live View indicador permanente, espectadores identificados, início/encerramento inequívocos, autorização contextual, revogação imediata, auditoria e controles LGPD; inicialmente compatível apenas com NexactCAD                    |
 | NWI-004 | P1   | 05/07 | Refinar      | Definir NEXACT Worklog para sessões, projeto ativo, arquivo, tempo registrado, eventos relevantes, versões, entregas e histórico, com idempotência, origem, qualidade, retenção e correlação autorizada por workspace/projeto                    |
@@ -226,6 +235,11 @@ Os itens abaixo registram uma iniciativa futura e não autorizam implementação
 
 ## Changelog
 
+- 5.5.0 — NEX-CON-39A: hardening integral da Fase 07 com cinco P1 internas corrigidas, perda-zero, revogação, idempotência, 26 rotas limitadas, teste DNX 16 MiB, inventário e decisão de encerramento; P0/P1 internas zeradas e homologação NextCAD mantida em INT-007–011.
+- 5.4.0 — NEX-CON-39: navegação Connect ↔ NexactCAD com protocolo mínimo, builders centralizados, resolução autenticada, versão histórica read-only, preservação local e fallbacks seguros concluída localmente; cauda ausente registrada em DOC-013 e gate do instalador em INT-011.
+- 5.3.0 — NEX-CON-38: Presence efêmera, TTL/heartbeat, agregação, eventos CAD idempotentes, origem no Activity, privacidade e UI contextual concluídos localmente; cauda ausente registrada em DOC-012 e QA Desktop em INT-010.
+- 5.2.0 — NEX-CON-37: Contexto Técnico contextual no CAD com Items, Responses, Reviews, Decisions por versão, Search, cache/drafts seguros, origem confiável e painel compacto concluído localmente; cauda ausente registrada em DOC-011.
+- 5.1.0 — NEX-CON-36: vínculo DNX–Project–Cloud, associação/publicação idempotentes, versão-base, conflitos sem last-write-wins, histórico e download seguro concluídos localmente; cauda ausente registrada em DOC-010.
 - 5.0.0 — NEX-CON-35: boundary CAD v1, sessão NEXACT ID, instância mínima sem fingerprint invasivo, capabilities, discovery, Project Context, cliente/painel de referência, Threat Model e gate especializado consolidados; incorporação no repositório desktop registrada em INT-007.
 
 - 1.0.0 — Backlog inicial derivado dos documentos NEX-CON-00 a 04.

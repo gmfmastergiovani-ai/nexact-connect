@@ -6,6 +6,7 @@ import {
   CAD_MINIMUM_CLIENT_VERSION,
   cadCapabilityMap,
   cadClientVersionCompatible,
+  cadProjectAllowsRemoteWrites,
   negotiateCadCapabilities,
   type CadClientDescriptor,
   type CadProjectContextView,
@@ -70,7 +71,7 @@ export class CadIntegrationService {
       projectStatus: project.status,
       cloudRootFolderId: project.cloudRootFolderId,
       capabilities: { view: project.capabilities.view, edit: project.capabilities.edit, manage: project.capabilities.manage },
-      remoteWritesAllowed: project.status !== "archived" && project.capabilities.edit,
+      remoteWritesAllowed: cadProjectAllowsRemoteWrites(project.status,project.capabilities.edit),
       selectedAt,
       revalidatedAt: new Date().toISOString(),
     };

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "@/app/lib/client-api";
+import { OpenInNexactCadButton } from "@/app/components/cad/OpenInNexactCadButton";
 type Hub = {
   context: { cloudRootFolderId: string; conversationId: string };
   recentFiles: Array<{
@@ -182,6 +183,7 @@ export function ProjectCollaborationHub({ projectId }: { projectId: string }) {
                       {new Date(file.updatedAt).toLocaleDateString("pt-BR")}
                     </span>
                   </Link>
+                  {file.extension.toLowerCase()==="dnx"?<OpenInNexactCadButton intent={{action:"open-file",projectId,fileId:file.id}} label={`Abrir ${file.name} no NexactCAD`}/>:null}
                 </li>
               ))}
             </ul>
